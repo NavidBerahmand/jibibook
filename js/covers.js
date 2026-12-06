@@ -44,6 +44,10 @@ export function look(b) {
 }
 
 const vars = ([paper, ink, second]) => `--pb-paper:${paper};--pb-ink:${ink};--pb-second:${second}`;
+// Near-black paper: the logo turns over, a white disc with a black bird.
+const lum = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  .reduce((l, c, i) => l + c * [0.2126, 0.7152, 0.0722][i], 0);
+const dark = ([paper]) => (lum(paper) < 0.03 ? ' dark' : '');
 
 // ---- halftone
 const CELL = 2.2, N = 200, SEC = 'translate(0 1)', INK = 'translate(0 -.4)';
@@ -109,11 +113,11 @@ function art(motif, [, , second]) {
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const surname = (a) => (a ?? '').split(/[،,]/)[0].trim().split(/\s+/).at(-1) ?? '';
 const logo = (cls) => `<svg class="${cls}" aria-hidden="true"><use href="#i-logo"/></svg>`;
-const grain = '<i class="grain" aria-hidden="true"></i>';
+const grain = '<i class="pb-grain" aria-hidden="true"></i>';
 
 export function coverHTML(b) {
   const { scheme, motif } = look(b);
-  return `<div class="pb" style="${vars(scheme)}">
+  return `<div class="pb${dark(scheme)}" style="${vars(scheme)}">
     <div class="pb-top"><span class="pb-mark">کتاب جیبی</span></div>
     ${art(motif, scheme)}
     <h3 class="pb-title">${esc(b.title)}</h3>
@@ -124,8 +128,8 @@ export function coverHTML(b) {
 
 export function spineHTML(b) {
   const { scheme } = look(b);
-  return `<div class="ps" style="${vars(scheme)}">
-    <span class="ps-title${b.title.length > 20 ? ' long xl' : b.title.length > 13 ? ' long' : ''}">${esc(b.title)}</span>
+  return `<div class="ps${dark(scheme)}" style="${vars(scheme)}">
+    <span class="ps-title${b.title.length > 24 ? ' long' : ''}">${esc(b.title)}</span>
     <span class="ps-author">${esc(surname(b.author))}</span>
     ${logo('ps-mark')}${grain}
   </div>`;
