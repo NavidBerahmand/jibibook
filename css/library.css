@@ -154,6 +154,9 @@
 .detail { position: fixed; inset: 0; z-index: 60; visibility: hidden; background: var(--sheet); color: var(--l-ink);
   display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; padding: 110px 7vw 56px 6vw; overflow: hidden; }
 .detail.on { visibility: visible; }
+/* While a book's page is open the shelf behind it stays put: no scrolling through, no chaining from the page. */
+html:has(.detail.on) { overflow: hidden; }
+.detail { overscroll-behavior: contain; }
 .d-close { position: absolute; top: 30px; right: 32px; }
 .d-logo { position: absolute; top: 0; left: 0; right: 0; height: 84px; display: grid; place-items: center; align-content: center; pointer-events: none; }
 .d-text { align-self: center; display: grid; gap: 16px; max-width: 540px; }
