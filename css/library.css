@@ -43,12 +43,15 @@
 .stage { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
 .tape { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; cursor: pointer; }
 .face { position: absolute; top: calc(var(--Hpx) / -2); height: var(--Hpx); backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  border-radius: 2px; overflow: hidden; }
+  overflow: hidden; }
 .face::after { content: ''; position: absolute; inset: 0; background: #000; opacity: var(--shade, 0); pointer-events: none; }
 .face.sp { width: var(--ws); left: calc(var(--ws) / -2); transform: translateZ(calc(var(--d) / 2)); }
 .face.cv { width: var(--d); left: calc(var(--d) / -2); transform: rotateY(-90deg) translateZ(calc(var(--ws) / 2));
   box-shadow: 0 30px 60px -28px rgb(0 0 0 / .9); overflow: visible; }
-.face.cv > .pb { border-radius: 2px; }
+/* Worn corners: each a little rounder than the next, as a paperback's get from pockets and shelves. In % of the
+   face, so the curve is the same on a front, a spine and the small fronts in the list. */
+.pb, .face.cv { border-radius: 4% 6.5% 5% 3% / 2.5% 4% 3.1% 1.9%; }
+.ps, .face.sp { border-radius: 14% 19% 16% 12% / 1.9% 2.5% 2.2% 1.6%; }
 
 /* ---- pocket-book cover */
 .pb, .ps { --pb-paper: #efe5cc; --pb-ink: #1b1714; --pb-second: #c8372b;
