@@ -1,4 +1,4 @@
-// «Scan»: a card shows the scan of a word (tapped on a touch screen, or chosen from the selection menu) and CONTEXT words either side.
+// «Scan»: tapping or clicking a word shows a card with the scan of that word and CONTEXT words either side.
 // Near a line's edge the missing words come from the line before or after (on the previous or next
 // page if need be), drawn above or below it as in the printed book.
 
@@ -95,11 +95,9 @@ export function close() {
 }
 
 document.addEventListener('pointerdown', (e) => {
-  if (!e.target.closest('.pop, #selmenu')) close();
-});
-document.addEventListener('selectionchange', () => {  // start fetching the scan while the menu is still on its way
-  const n = getSelection().anchorNode?.parentElement?.closest?.('.w');
-  if (n && book) image(book.dir, entries[+n.dataset.k].page);
+  if (!e.target.closest('.pop')) close();
+  const w = e.target.closest?.('.w');
+  if (w && book) image(book.dir, entries[+w.dataset.k].page);  // start fetching before the click arrives
 });
 document.addEventListener('scroll', close, { capture: true, passive: true });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });

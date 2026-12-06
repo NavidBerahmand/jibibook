@@ -37,12 +37,13 @@
     <p id="libNote"></p>
   </header>
   <div class="books" id="books"></div>
+  <p class="site-ver" id="ver" aria-hidden="true"></p>
 </main>
 
 <section id="reader" class="reader" hidden>
   <header class="chrome-top">
     <button type="button" class="cbtn" id="close" aria-label="بازگشت به کتابخانه"><svg><use href="#i-x"/></svg></button>
-    <p class="ctitle"><span id="cTitle"></span><span id="cLeft"></span></p>
+    <p class="ctitle"><span id="cTitle"></span></p>
     <button type="button" class="cbtn" id="markBtn" aria-label="نشانک گذاشتن روی این صفحه" aria-pressed="false"><svg><use href="#i-mark"/></svg></button>
   </header>
   <div class="viewport" id="viewport">
@@ -142,13 +143,6 @@
   </div>
 </div>
 
-<div class="selmenu" id="selmenu" role="toolbar" aria-label="کار با متن انتخاب‌شده" hidden>
-  <button type="button" data-act="scan" class="lead"><svg><use href="#i-scan"/></svg>اسکن</button>
-  <button type="button" data-act="copy"><svg><use href="#i-copy"/></svg>کپی</button>
-  <button type="button" data-act="share"><svg><use href="#i-share"/></svg>اشتراک</button>
-  <button type="button" data-act="find"><svg><use href="#i-search"/></svg>جست‌وجو</button>
-  <button type="button" data-act="unmark" class="danger"><svg><use href="#i-trash"/></svg>حذف هایلایت</button>
-  <div class="dots" id="dots"></div>
 </div>
 
 <div class="pop" id="pop" role="dialog" aria-label="تصویر اسکن کلمه">

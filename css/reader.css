@@ -20,7 +20,6 @@ body:has(.reader:not([hidden])) { overflow: hidden; background: var(--page); }
 
 .ctitle { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.4; cursor: default; }
 #cTitle { max-width: 100%; font-size: .84rem; font-weight: var(--fw-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .25s; }
-#cLeft { font-size: .74rem; opacity: .6; transition: opacity .25s; }
 
 .bar { grid-area: bar; position: relative; height: 4px; align-self: center; border-radius: 99px; cursor: pointer;
   background: color-mix(in srgb, var(--text) 13%, transparent); transition: opacity .25s; }
@@ -29,7 +28,7 @@ body:has(.reader:not([hidden])) { overflow: hidden; background: var(--page); }
 .pnum { grid-area: num; text-align: center; font-size: .76rem; opacity: .7; font-variant-numeric: tabular-nums; transition: opacity .25s, transform .3s; }
 #moreBtn { grid-area: more; align-self: center; }
 
-.reader:not(.chrome) .cbtn, .reader:not(.chrome) #cLeft, .reader:not(.chrome) .bar { opacity: 0; pointer-events: none; }
+.reader:not(.chrome) .cbtn, .reader:not(.chrome) .bar { opacity: 0; pointer-events: none; }
 .reader:not(.chrome) #cTitle { opacity: .42; font-weight: var(--fw-text); }
 .reader:not(.chrome) .pnum { opacity: .42; transform: translateY(-5px); }
 

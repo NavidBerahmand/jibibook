@@ -8,6 +8,10 @@ import * as panels from './panels.js';
 import * as select from './select.js';
 import { close as closeScan, setBook } from './scan.js';
 import { $, fa, PUNCT } from './util.js';
+
+// Shown small in the library's corner, as in سُرایش. Bump it with every release.
+const VERSION = '1.0.1';
+$('ver').textContent = `نسخه ${fa(VERSION)}`;
 // Spaces are spans of their own so a highlight can colour the stretched space between two justified words.
 const SPACE = Object.assign(document.createElement('span'), { className: 'sp', textContent: ' ' });
 const cache = {};
@@ -56,11 +60,6 @@ function build(book) {
       const f = line.f || '';
       if (!para || f.includes('s') || f === 'c') open(f === 'c' ? 'c' : '');
       if (f === 'c') chapters.push({ title: line.words.map((w) => w.t).join(' '), k: entries.length });
-      if (li === 0) {
-        const pg = Object.assign(document.createElement('span'), { className: 'pg', textContent: fa(page.n) });
-        pg.dataset.page = page.n;
-        para.append(pg);
-      }
       line.words.forEach((w, i) => {
         const s = Object.assign(document.createElement('span'), { className: 'w', textContent: w.t });
         s.dataset.k = entries.length;

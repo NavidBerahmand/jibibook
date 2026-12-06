@@ -82,9 +82,6 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .prose p.c { text-align: center; font-weight: var(--fw-strong); margin: 1.2em 0; }
 .prose p:not(.c) + p.c { break-before: column; }
 .prose p.end { text-align: center; opacity: .45; font-size: .8em; margin-top: 2.5em; }
-.pg { display: inline-block; margin: 0 .35em; padding: 0 .55em; border-radius: 999px; font-size: .58rem; line-height: 1.6; font-weight: 400;
-  color: color-mix(in srgb, var(--text) 55%, transparent); border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
-  vertical-align: .4em; text-indent: 0; user-select: none; -webkit-user-select: none; }
 .w { border-radius: 3px; transition: background-color .2s; }
 .w.active { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 
@@ -100,3 +97,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .pop .lb-x { width: 32px; height: 32px; }
 
 @media (prefers-reduced-motion: reduce) { .pop, .book, .cover { transition: none; animation: none; } }
+
+/* Version, small in the library's corner, as in سُرایش */
+.site-ver { position: fixed; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); margin: 0; font-size: .58rem; line-height: 1;
+  color: var(--muted); opacity: .6; pointer-events: none; user-select: none; -webkit-user-select: none; }

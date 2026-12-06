@@ -6,7 +6,6 @@
 import { get, set } from './store.js';
 import { onApply, settings } from './theme.js';
 import { close as closeScan, showScan } from './scan.js';
-import * as select from './select.js';
 import { $, fa } from './util.js';
 
 const reader = $('reader'), vp = $('viewport'), flow = $('prose');
@@ -102,7 +101,7 @@ export function go(i, anim = true) {
   cur = i;
   if (mode === 'scroll') vp.scrollTo({ top: i * H, behavior: anim && !still.matches ? 'smooth' : 'instant' });
   else place(anim, changed);
-  if (changed) { select.hide(); closeScan(); if (anim) reader.classList.remove('chrome'); }
+  if (changed) { closeScan(); if (anim) reader.classList.remove('chrome'); }
   settle();
 }
 
@@ -134,20 +133,11 @@ function settle(k) {
 function status(a, b) {
   $('pnum').textContent = `${fa(cur + 1)} از ${fa(total)}`;
   $('barFill').style.width = `${total > 1 ? (cur / (total - 1)) * 100 : 100}%`;
-  let left, text;
-  if (book.byHeadings) {
-    left = (chapterPages.find((p) => p > cur) ?? total) - cur - 1;
-    text = left ? `${fa(left)} صفحه تا پایان فصل` : 'آخرین صفحهٔ فصل';
-  } else {
-    left = total - cur - 1;
-    text = left ? `${fa(left)} صفحه تا پایان کتاب` : 'آخرین صفحهٔ کتاب';
-  }
-  $('cLeft').textContent = text;
   document.dispatchEvent(new CustomEvent('reader:page', { detail: { cur, total, a, b } }));
 }
 
 // ---- gestures
-const overlay = () => !!String(getSelection()).trim() || !!document.querySelector('#selmenu:not([hidden]), .popmenu:not([hidden]), .panel:not([hidden])');
+const overlay = () => !!String(getSelection()).trim() || !!document.querySelector('.popmenu:not([hidden]), .panel:not([hidden])');
 const busy = () => overlay() || !!document.querySelector('.pop.open');
 // lastType comes from pointerdown: a tap's click event may call itself a mouse click (so it seemed in Safari on iPhone).
 let down = null, wasBusy = false, covered = false, swallow = false, lastType = 'mouse';
@@ -186,12 +176,10 @@ vp.addEventListener('pointercancel', release);
 
 vp.addEventListener('click', (e) => {
   if (swallow) { swallow = false; return; }
-  // A finger tapping a word shows its scan, with the buttons around the page; another word moves the card to it.
-  const word = lastType !== 'mouse' && !covered && !String(getSelection()).trim() && e.target.closest('.w');
+  // Tapping or clicking a word shows its scan, with the buttons around the page; another word moves the card to it.
+  const word = !covered && !String(getSelection()).trim() && e.target.closest('.w');
   if (word) { showScan(+word.dataset.k); reader.classList.add('chrome'); return; }
   if (wasBusy || String(getSelection()).trim()) return;
-  const hl = e.target.closest('.hl');
-  if (hl) { select.openHighlight(hl); return; }
   const f = (e.clientX - vp.getBoundingClientRect().left) / W;
   if (mode !== 'scroll' && lastType !== 'mouse') {
     if (f < .25) { go(cur + 1); return; }
@@ -218,17 +206,38 @@ addEventListener('keydown', (e) => {
   go(cur + (e.shiftKey && e.key === ' ' ? -1 : next));
 });
 
-// A trackpad sends a long stream of wheel events for one swipe; turn once and wait for the stream to end.
-let wheelSum = 0, wheelLock = false, wheelTimer = null;
+// A sideways trackpad swipe drags the page under the fingers, as a finger does on a phone, and turns it once it has
+// gone far enough; the momentum that follows is ignored until it dies away or the fingers come down again.
+// A mouse wheel, or an up-and-down swipe, turns one page per run of notches.
+let wheelDrag = 0, wheelSum = 0, wheelLock = false, wheelLast = 0, wheelTimer = null;
 vp.addEventListener('wheel', (e) => {
   if (mode === 'scroll' || e.ctrlKey) return;
   e.preventDefault();
+  const side = Math.abs(e.deltaX) > Math.abs(e.deltaY), size = Math.abs(side ? e.deltaX : e.deltaY);
+  if (wheelLock && size > Math.max(8, wheelLast * 2)) wheelLock = false;  // momentum only shrinks: a jump is a new swipe
+  wheelLast = size;
   clearTimeout(wheelTimer);
-  wheelTimer = setTimeout(() => { wheelLock = false; wheelSum = 0; }, 220);
+  wheelTimer = setTimeout(wheelEnd, 140);
   if (wheelLock) return;
-  wheelSum += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? -e.deltaX : e.deltaY;
-  if (Math.abs(wheelSum) > 40) { go(cur + Math.sign(wheelSum)); wheelLock = true; wheelSum = 0; }
+  if (side && mode === 'slide' && e.deltaMode === 0) {
+    wheelDrag -= e.deltaX;
+    const edge = (wheelDrag > 0 && cur === total - 1) || (wheelDrag < 0 && cur === 0);
+    flow.style.transition = 'none';
+    flow.style.transform = `translateX(${cur * n * step + (edge ? wheelDrag / 3 : wheelDrag)}px)`;
+    if (!edge && Math.abs(wheelDrag) > Math.min(W * .2, 140)) wheelTurn(Math.sign(wheelDrag));
+    return;
+  }
+  wheelSum += side ? -e.deltaX : e.deltaY;
+  if (Math.abs(wheelSum) > 40) wheelTurn(Math.sign(wheelSum));
 }, { passive: false });
+function wheelTurn(d) { wheelLock = true; wheelDrag = 0; wheelSum = 0; go(cur + d); }
+function wheelEnd() {
+  wheelLock = false; wheelLast = 0; wheelSum = 0;
+  if (!wheelDrag) return;
+  const d = wheelDrag;
+  wheelDrag = 0;
+  if (Math.abs(d) > Math.min(W * .08, 60)) go(cur + Math.sign(d)); else place(true, false);
+}
 
 let scrollFrame = 0;
 vp.addEventListener('scroll', () => {
