@@ -1,0 +1,15 @@
+# Only the site itself is published; the OCR pipeline, its reports and archives stay local.
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/css/
+!/js/
+!/fonts/
+!/icons/
+!/library/
+library/**/raw.json
+library/**/ocr-report.json
+library/**/report.txt
+library/report.tsv
+.DS_Store

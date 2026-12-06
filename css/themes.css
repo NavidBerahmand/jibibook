@@ -1,0 +1,25 @@
+/* The six page themes: a page colour and a text colour, each with a night version. A tile in the settings
+   panel carries its own theme, so it shows the colours it would give. */
+:root, .tile { --page: #fdfcf8; --text: #2b2e22; }
+:root[data-tn="quiet"], .tile[data-tn="quiet"] { --page: #47493f; --text: #d2d0c2; }
+:root[data-tn="paper"], .tile[data-tn="paper"] { --page: #eeece3; --text: #34372b; }
+:root[data-tn="bold"], .tile[data-tn="bold"] { --page: #ffffff; --text: #1d1f17; }
+:root[data-tn="calm"], .tile[data-tn="calm"] { --page: #efe4cc; --text: #4b3f2a; }
+:root[data-tn="focus"], .tile[data-tn="focus"] { --page: #fbf6ea; --text: #3a3628; }
+
+:root[data-rt="dark"], :root[data-rt="dark"] .tile { --page: #1a1c15; --text: #e2e0d4; }
+:root[data-rt="dark"][data-tn="quiet"], :root[data-rt="dark"] .tile[data-tn="quiet"] { --page: #2a2b25; --text: #a9a798; }
+:root[data-rt="dark"][data-tn="paper"], :root[data-rt="dark"] .tile[data-tn="paper"] { --page: #23251e; --text: #d6d4c7; }
+:root[data-rt="dark"][data-tn="bold"], :root[data-rt="dark"] .tile[data-tn="bold"] { --page: #111209; --text: #f1efe4; }
+:root[data-rt="dark"][data-tn="calm"], :root[data-rt="dark"] .tile[data-tn="calm"] { --page: #2e281d; --text: #d9ccb0; }
+:root[data-rt="dark"][data-tn="focus"], :root[data-rt="dark"] .tile[data-tn="focus"] { --page: #1f1c15; --text: #e6dfcc; }
+
+/* Highlight colours: the solid one for the dots, a see-through one behind the words */
+.c-yellow, .hl-yellow { --hl-solid: #efcb45; --hl: rgb(239 203 69 / .42); }
+.c-green, .hl-green { --hl-solid: #8cc677; --hl: rgb(140 198 119 / .4); }
+.c-blue, .hl-blue { --hl-solid: #79ade3; --hl: rgb(121 173 227 / .4); }
+.c-pink, .hl-pink { --hl-solid: #ec8db2; --hl: rgb(236 141 178 / .4); }
+:root[data-rt="dark"] .hl { --hl: color-mix(in srgb, var(--hl-solid) 34%, transparent); }
+
+/* The light slider: a web page cannot change the screen, so it lays shade over everything instead */
+.dim { position: fixed; inset: 0; z-index: 200; background: #000; opacity: var(--dim, 0); pointer-events: none; }

@@ -1,0 +1,71 @@
+/* The reading screen: a page between two bars of chrome. Tapping the middle of the page shows the buttons;
+   turning a page hides them again, leaving only the title and the page number, faint. */
+.reader { position: fixed; inset: 0; overflow: hidden; background: var(--page); color: var(--text); transition: background-color .3s, color .3s; }
+body:has(.reader:not([hidden])) { overflow: hidden; background: var(--page); }
+
+.chrome-top, .chrome-bot { position: absolute; left: 0; right: 0; z-index: 5; padding-inline: max(14px, env(safe-area-inset-left)); }
+.chrome-top { top: 0; height: calc(env(safe-area-inset-top, 0px) + 60px); padding-top: env(safe-area-inset-top, 0px);
+  display: flex; align-items: center; gap: 12px; }
+.chrome-bot { bottom: 0; height: calc(env(safe-area-inset-bottom, 0px) + 64px); padding-bottom: env(safe-area-inset-bottom, 0px);
+  display: grid; grid-template-columns: 40px 1fr 40px; grid-template-areas: ". bar more" ". num more"; align-content: center; column-gap: 14px; row-gap: 6px; }
+
+.cbtn { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); transition: opacity .25s, background-color .2s, transform .2s; }
+.cbtn:active { transform: scale(.93); }
+.cbtn svg { width: 19px; height: 19px; }
+#close svg { width: 16px; height: 16px; stroke-width: 2.1; }
+#markBtn[aria-pressed="true"] { color: var(--accent); }
+#markBtn[aria-pressed="true"] svg { fill: currentColor; }
+:root[data-rt="dark"] #markBtn[aria-pressed="true"], :root[data-tn="quiet"] #markBtn[aria-pressed="true"] { color: #e0b54a; }
+
+.ctitle { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.4; cursor: default; }
+#cTitle { max-width: 100%; font-size: .84rem; font-weight: var(--fw-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .25s; }
+#cLeft { font-size: .74rem; opacity: .6; transition: opacity .25s; }
+
+.bar { grid-area: bar; position: relative; height: 4px; align-self: center; border-radius: 99px; cursor: pointer;
+  background: color-mix(in srgb, var(--text) 13%, transparent); transition: opacity .25s; }
+.bar::before { content: ''; position: absolute; inset: -12px 0; }
+.bar i { position: absolute; top: 0; bottom: 0; right: 0; min-width: 4px; border-radius: inherit; background: color-mix(in srgb, var(--text) 55%, transparent); transition: width .3s; }
+.pnum { grid-area: num; text-align: center; font-size: .76rem; opacity: .7; font-variant-numeric: tabular-nums; transition: opacity .25s, transform .3s; }
+#moreBtn { grid-area: more; align-self: center; }
+
+.reader:not(.chrome) .cbtn, .reader:not(.chrome) #cLeft, .reader:not(.chrome) .bar { opacity: 0; pointer-events: none; }
+.reader:not(.chrome) #cTitle { opacity: .42; font-weight: var(--fw-text); }
+.reader:not(.chrome) .pnum { opacity: .42; transform: translateY(-5px); }
+
+/* The page: columns as tall as the viewport, overflowing to the left */
+.viewport { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 60px); bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
+  overflow: hidden; touch-action: none; }
+.flow { position: absolute; top: 0; height: 100%; margin: 0; column-fill: auto; will-change: transform; }
+.reader[data-turn="scroll"] .viewport { overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
+.reader[data-turn="scroll"] .flow { position: static; height: auto; margin: 0 auto; padding: 6px 22px 45%; will-change: auto; }
+
+/* Arrows for a mouse, in the margins either side of the text */
+.turn { position: absolute; z-index: 3; top: calc(env(safe-area-inset-top, 0px) + 60px); bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
+  width: var(--side, 0px); display: grid; place-items: center; color: var(--text); opacity: 0; transition: opacity .2s; }
+.t-next { left: 0; }
+.t-prev { right: 0; }
+.t-prev svg { transform: scaleX(-1); }
+.turn svg { width: 26px; height: 26px; stroke-width: 1.5; }
+@media (hover: hover) and (pointer: fine) { .turn:hover { opacity: .5; } }
+@media (pointer: coarse) { .turn { pointer-events: none; } }
+.reader[data-turn="scroll"] .turn { display: none; }
+
+/* Selected text: a wash of the theme's green (--accent), spelled out. With var()/color-mix() here the selection
+   vanished on a phone, so nothing in these rules depends on how a browser resolves them inside ::selection. */
+.prose ::selection { background: rgb(95 101 73 / .38); color: inherit; }
+:root[data-rt="dark"] .prose ::selection { background: rgb(179 185 150 / .42); }
+
+/* Highlights: words and the spaces between them */
+.hl { background: var(--hl); border-radius: 0; cursor: pointer; }
+.w.flash { animation: flash 1.7s ease-out; }
+@keyframes flash { 0%, 45% { background-color: color-mix(in srgb, var(--accent) 38%, transparent); } }
+
+/* Line guide */
+.guide { position: absolute; left: 0; right: 0; z-index: 4; pointer-events: none;
+  box-shadow: 0 0 0 100vmax rgb(10 12 6 / .45); border-block: 1px solid color-mix(in srgb, var(--text) 20%, transparent); }
+.guide .grip { position: absolute; left: 8px; top: 50%; translate: 0 -50%; width: 14px; height: 40px; border-radius: 99px; pointer-events: auto;
+  cursor: ns-resize; touch-action: none; background: var(--page); box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 25%, transparent), 0 2px 8px rgb(0 0 0 / .25); }
+.guide .grip::before { content: ''; position: absolute; inset: -14px -16px; }
+
+@media (prefers-reduced-motion: reduce) { .reader, .cbtn, .pnum, .bar i, .w.flash { transition: none; animation: none; } }
