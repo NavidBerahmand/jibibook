@@ -50,8 +50,8 @@
   box-shadow: 0 30px 60px -28px rgb(0 0 0 / .9); overflow: visible; }
 /* Worn corners: each a little rounder than the next, as a paperback's get from pockets and shelves. In % of the
    face, so the curve is the same on a front, a spine and the small fronts in the list. */
-.pb, .face.cv { border-radius: 4% 6.5% 5% 3% / 2.5% 4% 3.1% 1.9%; }
-.ps, .face.sp { border-radius: 14% 19% 16% 12% / 1.9% 2.5% 2.2% 1.6%; }
+.pb, .face.cv { border-radius: 2% 3.25% 2.5% 1.5% / 1.25% 2% 1.55% .95%; }
+.ps, .face.sp { border-radius: 7% 9.5% 8% 6% / .95% 1.25% 1.1% .8%; }
 
 /* ---- pocket-book cover */
 .pb, .ps { --pb-paper: #efe5cc; --pb-ink: #1b1714; --pb-second: #c8372b;
