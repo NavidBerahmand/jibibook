@@ -12,7 +12,7 @@ import { prepare as prepareCovers } from './covers.js';
 import { $, fa, PUNCT } from './util.js';
 
 // Shown small in the library's footer, as in سُرایش. Bump it with every release.
-const VERSION = '0.2.6';
+const VERSION = '0.2.7';
 $('ver').textContent = `نسخه ${fa(VERSION)}`;
 // Spaces are spans of their own so a highlight can colour the stretched space between two justified words.
 const SPACE = Object.assign(document.createElement('span'), { className: 'sp', textContent: ' ' });
@@ -23,10 +23,19 @@ async function showLibrary() {
   pager.close(); panels.closeAll(); closeScan();
   document.title = 'کتاب جیبی';
   const from = $('reader').hidden ? null : $('cTitle').dataset.id;
-  $('reader').hidden = true; $('lib').hidden = false;
-  const [index, catalog] = await Promise.all([json('library/index.json'), json('library/catalog.json').catch(() => ({})), prepareCovers()]);
-  await library.show(index.map((b) => ({ ...b, ...catalog[b.id] })), from);
-  if (!from) scrollTo(0, 0);
+  // Leaving a book tears down its text, hundreds of thousands of word spans, which holds the page for a moment;
+  // the loading screen covers that the way it covers opening one.
+  if (from) { $('loading').hidden = false; await frame(); }
+  try {
+    $('reader').hidden = true; $('lib').hidden = false;
+    // Dropped rather than kept hidden, so the library's own layouts stay quick and the memory comes back.
+    if (from) $('prose').replaceChildren();
+    const [index, catalog] = await Promise.all([json('library/index.json'), json('library/catalog.json').catch(() => ({})), prepareCovers()]);
+    await library.show(index.map((b) => ({ ...b, ...catalog[b.id] })), from);
+    if (!from) scrollTo(0, 0);
+  } finally {
+    if (from) { await frame(); $('loading').hidden = true; }
+  }
 }
 
 // Paragraphs follow the scan: a line indented at the start opens one, a line stopping short ends it, a centred
