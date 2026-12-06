@@ -8,10 +8,11 @@ import * as panels from './panels.js';
 import * as select from './select.js';
 import { close as closeScan, setBook } from './scan.js';
 import * as library from './library.js';
+import { prepare as prepareCovers } from './covers.js';
 import { $, fa, PUNCT } from './util.js';
 
 // Shown small in the library's footer, as in سُرایش. Bump it with every release.
-const VERSION = '0.2.2';
+const VERSION = '0.2.3';
 $('ver').textContent = `نسخه ${fa(VERSION)}`;
 // Spaces are spans of their own so a highlight can colour the stretched space between two justified words.
 const SPACE = Object.assign(document.createElement('span'), { className: 'sp', textContent: ' ' });
@@ -23,7 +24,7 @@ async function showLibrary() {
   document.title = 'کتاب جیبی';
   const from = $('reader').hidden ? null : $('cTitle').dataset.id;
   $('reader').hidden = true; $('lib').hidden = false;
-  const [index, catalog] = await Promise.all([json('library/index.json'), json('library/catalog.json').catch(() => ({}))]);
+  const [index, catalog] = await Promise.all([json('library/index.json'), json('library/catalog.json').catch(() => ({})), prepareCovers()]);
   await library.show(index.map((b) => ({ ...b, ...catalog[b.id] })), from);
   if (!from) scrollTo(0, 0);
 }
