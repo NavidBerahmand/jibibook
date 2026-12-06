@@ -140,10 +140,10 @@ function status(a, b) {
 const overlay = () => !!String(getSelection()).trim() || !!document.querySelector('.popmenu:not([hidden]), .panel:not([hidden])');
 const busy = () => overlay() || !!document.querySelector('.pop.open');
 // lastType comes from pointerdown: a tap's click event may call itself a mouse click (so it seemed in Safari on iPhone).
-let down = null, wasBusy = false, covered = false, swallow = false, lastType = 'mouse';
+let down = null, wasBusy = false, swallow = false, lastType = 'mouse';
 
 vp.addEventListener('pointerdown', (e) => {
-  wasBusy = busy(); covered = overlay();
+  wasBusy = busy();
   lastType = e.pointerType;
   down = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId, type: e.pointerType, moved: false, dx: 0 };
 });
@@ -176,8 +176,9 @@ vp.addEventListener('pointercancel', release);
 
 vp.addEventListener('click', (e) => {
   if (swallow) { swallow = false; return; }
-  // Tapping or clicking a word shows its scan, with the buttons around the page; another word moves the card to it.
-  const word = !covered && !String(getSelection()).trim() && e.target.closest('.w');
+  // Tapping or clicking a word shows its scan, with the buttons around the page. While the card is open, a tap
+  // anywhere outside it only closes it, so a stray tap on a word doesn't move the card there.
+  const word = !wasBusy && !String(getSelection()).trim() && e.target.closest('.w');
   if (word) { showScan(+word.dataset.k); reader.classList.add('chrome'); return; }
   if (wasBusy || String(getSelection()).trim()) return;
   const f = (e.clientX - vp.getBoundingClientRect().left) / W;
