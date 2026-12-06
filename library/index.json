@@ -12,5 +12,75 @@
   "author": "محمدعلی جمال‌زاده",
   "pages": 10,
   "cover": null
+ },
+ {
+  "id": "modir-madrese",
+  "title": "مدیر مدرسه",
+  "author": "جلال آل‌احمد",
+  "pages": 169,
+  "cover": null
+ },
+ {
+  "id": "noon-valghalam",
+  "title": "نون والقلم",
+  "author": "جلال آل‌احمد",
+  "pages": 195,
+  "cover": null
+ },
+ {
+  "id": "cheshmhayash",
+  "title": "چشم‌هایش",
+  "author": "بزرگ علوی",
+  "pages": 212,
+  "cover": null
+ },
+ {
+  "id": "gharbzadegi",
+  "title": "غرب‌زدگی",
+  "author": "جلال آل‌احمد",
+  "pages": 198,
+  "cover": null
+ },
+ {
+  "id": "azadaran-bayal",
+  "title": "عزاداران بیل",
+  "author": "غلامحسین ساعدی",
+  "pages": 235,
+  "cover": null
+ },
+ {
+  "id": "se-ghatre-khun",
+  "title": "سه قطره خون",
+  "author": "صادق هدایت",
+  "pages": 230,
+  "cover": null
+ },
+ {
+  "id": "ghesse-behrang",
+  "title": "قصه‌های بهرنگ",
+  "author": "صمد بهرنگی",
+  "pages": 365,
+  "cover": null
+ },
+ {
+  "id": "seyr-hekmat",
+  "title": "سیر حکمت در اروپا",
+  "author": "محمدعلی فروغی",
+  "pages": 838,
+  "cover": null
+ },
+ {
+  "id": "siahatname",
+  "title": "سیاحت‌نامهٔ ابراهیم بیگ",
+  "author": "زین‌العابدین مراغه‌ای",
+  "pages": 283,
+  "cover": null
+ },
+ {
+  "id": "hamsayeha",
+  "title": "همسایه‌ها",
+  "author": "احمد محمود",
+  "pages": 480,
+  "cover": null
  }
 ]

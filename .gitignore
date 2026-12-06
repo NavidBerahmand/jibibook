@@ -8,6 +8,7 @@
 !/js/
 !/fonts/
 !/icons/
+!/img/
 !/library/
 library/**/raw.json
 library/**/ocr-report.json
