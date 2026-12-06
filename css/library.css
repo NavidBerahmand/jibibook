@@ -1,6 +1,6 @@
 /* The library: a shelf of pocket books across the first screen, the full list below it. Taken from a
    bookshelf-hero brief and turned right to left: books run leftwards, a book turns out to show its front
-   (on its left side, as a Persian book is bound on the right), labels are Kahroba, titles Parastoo. */
+   (on its left side, as a Persian book is bound on the right), everything set in Kahroba. */
 
 .lib {
   --paper: #efe8da; --sheet: #f6f1e6; --l-ink: #1d1915; --l-muted: #6f665c; --acc: #c8372b;
@@ -24,7 +24,7 @@
 .l-top > :first-child { justify-self: start; }
 .l-top > :last-child { justify-self: end; }
 .logo { display: grid; justify-items: center; gap: 4px; color: var(--acc); }
-.logo b { font: 800 1.45rem/1 "Vazirmatn", var(--ui); letter-spacing: -.01em; }
+.logo b { font: 800 1.45rem/1 var(--ui); letter-spacing: -.01em; }
 .logo small { font: 600 .5rem/1 var(--ui); letter-spacing: .38em; padding-left: .38em; direction: ltr; }
 .l-find { gap: 6px; cursor: pointer; }
 .l-find svg { width: 13px; height: 13px; stroke-width: 2; }
@@ -59,27 +59,38 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .33 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     radial-gradient(120% 90% at 50% 45%, transparent 60%, rgb(60 40 20 / .28));
 }
+/* Wear: rubbed edges and corners, spine creases, scuffs and stains, painted over the ink like the real thing. */
+.pb::before, .ps::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: center / 100% 100% no-repeat; }
+.pb.w0::before { background-image: url(../img/wear-c0.webp); }
+.pb.w1::before { background-image: url(../img/wear-c1.webp); }
+.pb.w2::before { background-image: url(../img/wear-c2.webp); }
+.ps.w0::before { background-image: url(../img/wear-s0.webp); }
+.ps.w1::before { background-image: url(../img/wear-s1.webp); }
+.ps.w2::before { background-image: url(../img/wear-s2.webp); }
+.fx::before { transform: scaleX(-1); }
+.fy::before { transform: scaleY(-1); }
+.fx.fy::before { transform: scale(-1); }
 .pb-top { display: flex; justify-content: space-between; align-items: center; }
-.pb-mark { font: 700 5.4cqw/1 "Vazirmatn", var(--ui); padding: 1.6cqw 2.6cqw 2cqw; border: .7cqw solid currentColor; }
-.pb-no { font: 800 7cqw/1 "Vazirmatn", var(--ui); color: var(--pb-second); }
+.pb-mark { font: 700 5.4cqw/1 var(--ui); padding: 1.6cqw 2.6cqw 2cqw; border: .7cqw solid currentColor; }
+.pb-no { font: 800 7cqw/1 var(--ui); color: var(--pb-second); }
 .pb-art { flex: 1; width: 100%; height: auto; min-height: 0; margin: 5cqw 0 3cqw; }
 .pb-art .pl1 { fill: var(--pb-ink); stroke: var(--pb-ink); opacity: .9; }
 .pb-art .pl2 { fill: var(--pb-second); stroke: var(--pb-second); mix-blend-mode: multiply; }
 .pb-art .pl3 { fill: var(--pb-ink); stroke: var(--pb-ink); }
-.pb-title { margin: 0; font: 800 11.5cqw/1.12 "Vazirmatn", var(--ui); letter-spacing: -.02em; text-wrap: balance; }
+.pb-title { margin: 0; font: 800 11.5cqw/1.12 var(--ui); letter-spacing: -.02em; text-wrap: balance; }
 .pb-author { margin-top: 2.4cqw; font: 600 5.6cqw/1.3 var(--ui); opacity: .82; }
 .pb-seal { position: absolute; left: 7cqw; bottom: 7cqw; display: grid; place-items: center; width: 15cqw; height: 15cqw; border-radius: 50%;
-  background: var(--pb-second); color: var(--pb-paper); font: 800 4cqw/1 "Vazirmatn", var(--ui); transform: rotate(-12deg); }
+  background: var(--pb-second); color: var(--pb-paper); font: 800 4cqw/1 var(--ui); transform: rotate(-12deg); }
 
 .ps { display: flex; flex-direction: column; align-items: center; }
-.ps-no { width: 100%; padding: 14cqw 0 10cqw; text-align: center; background: var(--pb-second); color: var(--pb-paper); font: 800 38cqw/1 "Vazirmatn", var(--ui); }
+.ps-no { width: 100%; padding: 14cqw 0 10cqw; text-align: center; background: var(--pb-second); color: var(--pb-paper); font: 800 38cqw/1 var(--ui); }
 .ps-title { flex: 1; min-height: 0; margin-top: 14cqw; writing-mode: vertical-rl; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font: 800 46cqw/1 "Vazirmatn", var(--ui); letter-spacing: -.01em; }
+  font: 800 46cqw/1 var(--ui); letter-spacing: -.01em; }
 .ps-title.long { font-size: 34cqw; }
 .ps-title.xl { font-size: 29cqw; }
 .ps-author { writing-mode: vertical-rl; margin: 10cqw 0; font: 600 26cqw/1 var(--ui); opacity: .8; white-space: nowrap; }
 .ps-mark { display: grid; place-items: center; width: 62cqw; aspect-ratio: 1; margin-bottom: 16cqw; border-radius: 50%; border: 5cqw solid currentColor;
-  font: 800 30cqw/1 "Vazirmatn", var(--ui); }
+  font: 800 30cqw/1 var(--ui); }
 
 /* ---- open ring, caption, arrows */
 /* straddles the front's open (left) edge, clear of the cover's own seal and number */
@@ -90,7 +101,7 @@
 .cap .m { position: relative; overflow: hidden; width: min(84vw, 760px); text-align: center; }
 .cap .m > span { display: block; }
 .cap .m > span + span { position: absolute; inset: 0; }
-.c-title { font: 600 2rem/1.25 "Parastoo", var(--ui); }
+.c-title { font: 600 2rem/1.25 var(--ui); }
 .c-sub { color: var(--acc); font-weight: 500; }
 .c-meta { font: 500 .74rem/1.3 var(--ui); color: var(--l-muted); }
 .arr { position: absolute; z-index: 20; top: calc(50% + var(--H) / 2 + 36px); width: 44px; height: 44px; display: grid; place-items: center; }
@@ -103,14 +114,14 @@
 /* ---- the full list */
 .catalog { position: relative; z-index: 5; max-width: 980px; margin: 0 auto; padding: 40px 28px 90px; }
 .cat-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 30px; padding-bottom: 18px; border-bottom: 1px solid var(--rule); }
-.cat-head h2 { font: 600 1.9rem/1.2 "Parastoo", var(--ui); }
+.cat-head h2 { font: 600 1.9rem/1.2 var(--ui); }
 .l-search { display: flex; align-items: center; gap: 8px; height: 40px; min-width: min(100%, 320px); padding: 0 12px; border: 1px solid var(--rule); }
 .l-search svg { width: 16px; height: 16px; flex: none; color: var(--l-muted); }
 .l-search input { flex: 1; min-width: 0; border: 0; background: none; color: inherit; font: 400 .95rem var(--ui); outline: none; user-select: text; -webkit-user-select: text; }
 .cat-list { list-style: none; margin: 0; padding: 0; }
 .cat-list a { display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 18px; padding: 14px 4px; border-bottom: 1px solid color-mix(in srgb, var(--rule) 25%, transparent); }
 .cat-list .mini { width: 46px; aspect-ratio: 11 / 18; box-shadow: 0 6px 14px -8px rgb(0 0 0 / .6); border-radius: 1px; overflow: hidden; }
-.cat-list b { display: block; font: 600 1.15rem/1.4 "Parastoo", var(--ui); }
+.cat-list b { display: block; font: 600 1.15rem/1.4 var(--ui); }
 .cat-list small { color: var(--l-muted); font-size: .84rem; }
 .cat-list .pct { font-size: .78rem; color: var(--l-muted); font-variant-numeric: tabular-nums; }
 @media (hover: hover) { .cat-list a:hover b { color: var(--acc); } }
@@ -154,9 +165,9 @@
 .d-text .m { overflow: hidden; }
 .d-text .m > * { display: block; }
 .d-sub { color: var(--acc); }
-.d-title { font: 600 clamp(44px, 5.4vw, 84px)/1.1 "Parastoo", var(--ui); letter-spacing: -.01em; }
+.d-title { font: 600 clamp(44px, 5.4vw, 84px)/1.1 var(--ui); letter-spacing: -.01em; }
 .d-meta { color: var(--l-muted); }
-.d-blurb { font: 400 1.08rem/1.95 "Parastoo", var(--ui); max-width: 42ch; }
+.d-blurb { font: 400 1.08rem/1.95 var(--ui); max-width: 42ch; }
 .d-credit { color: var(--l-muted); font-size: .84rem; line-height: 1.7; }
 .d-read { display: inline-flex !important; align-items: center; gap: 10px; width: max-content; height: 46px; margin-top: 8px; padding: 0 22px;
   border: 1px solid var(--acc); color: var(--acc); font: 700 .9rem/1 var(--ui); }
