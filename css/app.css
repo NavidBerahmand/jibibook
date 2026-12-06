@@ -91,7 +91,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
   transition: opacity .2s, transform .35s cubic-bezier(.22,1,.36,1); pointer-events: none; }
 :root[data-rt="dark"] .pop { background: var(--surface); }
 .pop.open { opacity: 1; transform: none; pointer-events: auto; }
-.pop canvas { display: block; width: 100%; height: auto; border-radius: 12px; }
+.pop canvas { display: block; max-width: 100%; height: auto; margin-left: auto; border-radius: 12px; }
 .pop-top { display: flex; align-items: center; justify-content: space-between; margin: -4px -2px 8px 0; }
 .pop .label { font-size: .74rem; color: var(--muted); margin: 0 4px; }
 .pop .lb-x { width: 32px; height: 32px; }
