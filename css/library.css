@@ -45,7 +45,8 @@
 .face { position: absolute; top: calc(var(--Hpx) / -2); height: var(--Hpx); backface-visibility: hidden; -webkit-backface-visibility: hidden;
   overflow: hidden; }
 .face::after { content: ''; position: absolute; inset: 0; background: #000; opacity: var(--shade, 0); pointer-events: none; }
-.face.sp { width: var(--ws); left: calc(var(--ws) / -2); transform: translateZ(calc(var(--d) / 2)); }
+.face.sp { width: var(--ws); left: calc(var(--ws) / -2); transform: translateZ(calc(var(--d) / 2));
+  box-shadow: 0 30px 50px -26px rgb(0 0 0 / .95); }  /* each book's own shadow on the shelf, as the fronts have */
 .face.cv { width: var(--d); left: calc(var(--d) / -2); transform: rotateY(-90deg) translateZ(calc(var(--ws) / 2));
   box-shadow: 0 30px 60px -28px rgb(0 0 0 / .9); overflow: visible; }
 /* Worn corners: each a little rounder than the next, as a paperback's get from pockets and shelves. In % of the
