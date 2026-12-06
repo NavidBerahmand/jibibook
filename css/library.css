@@ -66,37 +66,30 @@
 .pb::before { background-image: url(../img/wear-cover.png); }
 .ps::before { background-image: url(../img/wear-spine.png); }
 .pb-top { display: flex; justify-content: space-between; align-items: center; }
-.pb-mark { font: 700 5.4cqw/1 var(--ui); padding: 1.6cqw 2.6cqw 2cqw; border: .7cqw solid currentColor; }
-.pb-no { font: 800 7cqw/1 var(--ui); color: var(--pb-second); }
+.pb-mark { font: 800 5.4cqw/1 var(--ui); letter-spacing: -.01em; }
 .pb-art { flex: 1; width: 100%; height: auto; min-height: 0; margin: 5cqw 0 3cqw; }
-.pb-art .pl1 { fill: var(--pb-ink); stroke: var(--pb-ink); opacity: .9; }
-.pb-art .pl2 { fill: var(--pb-second); stroke: var(--pb-second); mix-blend-mode: multiply; }
-.pb-art .pl3 { fill: var(--pb-ink); stroke: var(--pb-ink); }
+.pb-art .ink { fill: var(--pb-ink); stroke: var(--pb-ink); stroke-linecap: butt; stroke-linejoin: miter; }  /* square ends, as cut, not the icons' round ones */
 .pb-title { margin: 0; font: 800 11.5cqw/1.12 var(--ui); letter-spacing: -.02em; text-wrap: balance; }
-.pb-author { margin-top: 2.4cqw; font: 600 5.6cqw/1.3 var(--ui); opacity: .82; }
-.pb-seal { position: absolute; left: 7cqw; bottom: 7cqw; display: grid; place-items: center; width: 15cqw; height: 15cqw; border-radius: 50%;
-  background: var(--pb-second); color: var(--pb-paper); font: 800 4cqw/1 var(--ui); transform: rotate(-12deg); }
+.pb-author { margin-top: 6cqw; font: 600 5.6cqw/1.3 var(--ui); opacity: .82; }
+.pb-seal { position: absolute; left: 7cqw; bottom: 7cqw; width: 15cqw; height: 15cqw; }
+.pb.dark, .ps.dark { --lg-bg: #fff; --lg-fg: #231f20; }
+/* The house grain over the whole face and spine, in overlay at 30 %. */
+.pb-grain { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: .3; mix-blend-mode: overlay;
+  background: url(../img/grain.jpg) center / cover; }
 
 .ps { display: flex; flex-direction: column; align-items: center; }
-.ps-no { width: 100%; padding: 14cqw 0 10cqw; text-align: center; background: var(--pb-second); color: var(--pb-paper); font: 800 38cqw/1 var(--ui); }
-.ps-title { flex: 1; min-height: 0; margin-top: 14cqw; writing-mode: vertical-rl; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font: 800 46cqw/1 var(--ui); letter-spacing: -.01em; }
-.ps-title.long { font-size: 34cqw; }
-.ps-title.xl { font-size: 29cqw; }
-.ps-author { writing-mode: vertical-rl; margin: 10cqw 0; font: 600 26cqw/1 var(--ui); opacity: .8; white-space: nowrap; }
-.ps-mark { display: grid; place-items: center; width: 62cqw; aspect-ratio: 1; margin-bottom: 16cqw; border-radius: 50%; border: 5cqw solid currentColor;
-  font: 800 30cqw/1 var(--ui); }
+.ps-title { flex: 1; min-height: 0; margin-top: 40cqw; writing-mode: vertical-rl; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  text-align: left; font: 800 36cqw/1.5 var(--ui); letter-spacing: -.01em; }  /* left is the top here; one size for every title; the line-height keeps the letters uncut */
+.ps-title.long { font-size: 30cqw; }
+.ps-author { writing-mode: vertical-rl; margin: 10cqw 0 28cqw; font: 600 32cqw/1.4 var(--ui); opacity: .8; white-space: nowrap; }
+.ps-mark { flex: none; width: 58cqw; height: 58cqw; margin-bottom: 16cqw; }
 
-/* ---- open ring, caption, arrows */
-/* straddles the front's open (left) edge, clear of the cover's own seal and number */
-.play { position: absolute; z-index: 20; left: calc(50% - var(--d) / 2 - 4px); top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; display: grid; place-items: center;
-  border: 1px solid var(--acc); color: var(--acc); background: color-mix(in srgb, var(--paper) 75%, transparent); transform: scale(0); }
-.play svg { width: 13px; height: 13px; fill: currentColor; stroke: none; margin-right: 2px; }
+/* ---- caption, arrows */
 .cap { position: absolute; z-index: 20; left: 50%; top: calc(50% + var(--H) / 2 + 30px); transform: translateX(-50%); display: grid; justify-items: center; gap: 9px; pointer-events: none; }
 .cap .m { position: relative; overflow: hidden; width: min(84vw, 760px); text-align: center; }
 .cap .m > span { display: block; }
 .cap .m > span + span { position: absolute; inset: 0; }
-.c-title { font: 600 2rem/1.25 var(--ui); }
+.c-title { font: 600 2rem/1.6 var(--ui); }
 .c-sub { color: var(--acc); font-weight: 500; }
 .c-meta { font: 500 .74rem/1.3 var(--ui); color: var(--l-muted); }
 .arr { position: absolute; z-index: 20; top: calc(50% + var(--H) / 2 + 36px); width: 44px; height: 44px; display: grid; place-items: center; }

@@ -11,7 +11,7 @@ const B = (r) => (Math.abs(r) < 1 ? (r + Math.sin(Math.PI * r) / Math.PI) / 2 : 
 const mod = (a, n) => ((a % n) + n) % n;
 const LEAN = 4.5, PERSPECTIVE = 2200;
 
-export function createShelf({ root, shelf, stage, play, onActive, onOpen }) {
+export function createShelf({ root, shelf, stage, onActive, onOpen }) {
   let books = [], N = 0, L = 0, els = [], lifts = [];
   let s = 0, T = 0, active = -1, hover = -1;
   let H = 0, ws = 0, d = 0, gap = 0, W = 0, cy = 0;
@@ -23,7 +23,7 @@ export function createShelf({ root, shelf, stage, play, onActive, onOpen }) {
     root.append(probe);
     H = probe.getBoundingClientRect().height;
     probe.remove();
-    ws = H * 0.17; d = H * (4.25 / 6.87); gap = H * 0.03; W = innerWidth;  // d: a mass-market paperback's front
+    ws = H * 0.136; d = H * (4.25 / 6.87); gap = H * 0.03; W = innerWidth;  // d: a mass-market paperback's front
     for (const [k, v] of [['--Hpx', H], ['--ws', ws], ['--d', d]]) root.style.setProperty(k, `${v}px`);
     where();
     still = 0;
@@ -93,7 +93,6 @@ export function createShelf({ root, shelf, stage, play, onActive, onOpen }) {
       it.sp.style.setProperty('--shade', (o * 0.55).toFixed(3));
       it.cv.style.setProperty('--shade', ((1 - o) * 0.5).toFixed(3));
     }
-    play.style.transform = `scale(${isOpen ? 0 : smooth(Math.max(0, 1 - Math.abs(T - s) * 3))})`;
   }
   requestAnimationFrame(frame);
 
