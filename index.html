@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>کتابخانه</title>
+<title>کتاب جیبی</title>
 <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
 <!-- Added to a phone's home screen, the library opens on its own, without the browser's bars -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="کتابخانه">
+<meta name="apple-mobile-web-app-title" content="کتاب جیبی">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f5f2e8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1a1c15" media="(prefers-color-scheme: dark)">
@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="css/themes.css">
 <link rel="stylesheet" href="css/reader.css">
 <link rel="stylesheet" href="css/sheets.css">
+<link rel="stylesheet" href="css/library.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -41,12 +42,51 @@
 </svg>
 
 <main id="lib" class="lib" hidden>
-  <header class="page-title">
-    <h1>کتابخانه</h1>
-    <p id="libNote"></p>
-  </header>
-  <div class="books" id="books"></div>
-  <p class="site-ver" id="ver" aria-hidden="true"></p>
+  <section class="hero" aria-label="قفسهٔ کتاب‌ها">
+    <header class="l-top">
+      <span class="lbl" id="count"></span>
+      <h1 class="logo"><b>کتاب جیبی</b><small>JIBIBOOK</small></h1>
+      <button type="button" class="lbl box l-find" id="find"><svg><use href="#i-search"/></svg>جست‌وجو</button>
+    </header>
+    <nav class="l-tabs" id="tabs" aria-label="قفسه‌ها"><span class="ind" aria-hidden="true"></span></nav>
+    <div class="shelf" id="shelf"><div class="stage" id="stage" aria-hidden="true"></div></div>
+    <button type="button" class="play" id="play" aria-label="باز کردن کتاب"><svg viewBox="0 0 12 12"><path d="M10 1L2 6l8 5z"/></svg></button>
+    <div class="cap" aria-live="polite">
+      <div class="m" id="capT" data-cls="c-title"></div>
+      <div class="m" id="capA" data-cls="c-sub lbl"></div>
+      <div class="m" id="capM" data-cls="c-meta"></div>
+    </div>
+    <button type="button" class="arr prev" id="prev" aria-label="کتاب قبلی"><svg viewBox="0 0 20 12"><path d="M14 1l5 5-5 5M19 6H1"/></svg></button>
+    <button type="button" class="arr next" id="next" aria-label="کتاب بعدی"><svg viewBox="0 0 20 12"><path d="M6 1L1 6l5 5M1 6h18"/></svg></button>
+    <a class="lbl l-down" href="#all">همهٔ کتاب‌ها<svg><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+  </section>
+  <section class="catalog" id="all" aria-label="همهٔ کتاب‌ها">
+    <header class="cat-head">
+      <h2>همهٔ کتاب‌ها</h2>
+      <label class="l-search"><svg><use href="#i-search"/></svg><input id="libQ" type="search" enterkeyhint="search" placeholder="عنوان یا نویسنده" aria-label="جست‌وجوی کتاب" autocomplete="off"></label>
+    </header>
+    <ol class="cat-list" id="catList"></ol>
+    <p class="cat-empty" id="catEmpty" hidden>کتابی با این نام پیدا نشد.</p>
+  </section>
+  <footer class="l-foot lbl">
+    <span>اسکن‌ها از <a href="https://naskban.ir" target="_blank" rel="noopener">نسکبان</a>، متن با OCR بینا</span>
+    <span id="ver"></span>
+  </footer>
+  <div class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <button type="button" class="lbl box d-close">بستن</button>
+    <div class="d-logo logo" aria-hidden="true"><b>کتاب جیبی</b><small>JIBIBOOK</small></div>
+    <div class="d-text">
+      <div class="m"><p class="lbl d-sub" id="dSub"></p></div>
+      <div class="m"><h2 class="d-title" id="dTitle"></h2></div>
+      <div class="m"><p class="lbl d-meta" id="dMeta"></p></div>
+      <div class="m"><p class="d-blurb" id="dBlurb"></p></div>
+      <div class="m"><p class="d-credit" id="dCredit"></p></div>
+      <div class="m"><a class="d-read" id="dRead" href="#"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M10 1L2 6l8 5z" fill="currentColor" stroke="none"/></svg><span></span></a></div>
+    </div>
+    <div class="d-art" id="dArt" aria-hidden="true"></div>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"><i class="ring"></i><i class="dot"></i><span>باز کن</span></div>
 </main>
 
 <section id="reader" class="reader" hidden>

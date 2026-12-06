@@ -1,4 +1,4 @@
-// The library (#library) and a book (#book-<id>). A book is laid out as running paragraphs of word spans, each
+// The library (#library, library.js) and a book (#book-<id>). A book is laid out as running paragraphs of word spans, each
 // word knowing its line and page on the scan; pager.js cuts that into screen pages.
 
 import './theme.js';
@@ -7,10 +7,11 @@ import * as pager from './pager.js';
 import * as panels from './panels.js';
 import * as select from './select.js';
 import { close as closeScan, setBook } from './scan.js';
+import * as library from './library.js';
 import { $, fa, PUNCT } from './util.js';
 
-// Shown small in the library's corner, as in سُرایش. Bump it with every release.
-const VERSION = '0.1.5';
+// Shown small in the library's footer, as in سُرایش. Bump it with every release.
+const VERSION = '0.2.0';
 $('ver').textContent = `نسخه ${fa(VERSION)}`;
 // Spaces are spans of their own so a highlight can colour the stretched space between two justified words.
 const SPACE = Object.assign(document.createElement('span'), { className: 'sp', textContent: ' ' });
@@ -19,33 +20,12 @@ const json = (url) => (cache[url] ??= fetch(url).then((r) => r.json()));
 
 async function showLibrary() {
   pager.close(); panels.closeAll(); closeScan();
-  document.title = 'کتابخانه';
+  document.title = 'کتاب جیبی';
+  const from = $('reader').hidden ? null : $('cTitle').dataset.id;
   $('reader').hidden = true; $('lib').hidden = false;
-  const books = await json('library/index.json'), progress = get('progress', {});
-  $('libNote').textContent = `${fa(books.length)} کتاب`;
-  const grid = $('books');
-  grid.textContent = '';
-  books.forEach((b, k) => {
-    const a = Object.assign(document.createElement('a'), { className: 'book', href: `#book-${b.id}` });
-    a.style.setProperty('--d', `${k * 70}ms`);
-    const cover = document.createElement('span');
-    cover.className = `cover${b.cover ? '' : ' c1'}`;
-    if (b.cover) cover.append(Object.assign(new Image(), { src: `library/${b.cover}`, alt: `جلد کتاب ${b.title}`, loading: 'lazy' }));
-    else {
-      cover.innerHTML = '<span class="frame"><b></b><small></small></span>';
-      cover.querySelector('b').textContent = b.title; cover.querySelector('small').textContent = b.author;
-    }
-    const meta = document.createElement('span');
-    meta.className = 'meta';
-    meta.innerHTML = '<span><b></b><small></small></span><span class="pct"></span>';
-    meta.querySelector('b').textContent = b.title;
-    meta.querySelector('small').textContent = b.author;
-    const p = progress[b.id];
-    meta.querySelector('.pct').textContent = p ? `٪${fa(Math.round(p.frac * 100))}` : `${fa(b.pages)} صفحه`;
-    a.append(cover, meta);
-    grid.append(a);
-  });
-  scrollTo(0, 0);
+  const [index, catalog] = await Promise.all([json('library/index.json'), json('library/catalog.json').catch(() => ({}))]);
+  await library.show(index.map((b) => ({ ...b, ...catalog[b.id] })), from);
+  if (!from) scrollTo(0, 0);
 }
 
 // Paragraphs follow the scan: a line indented at the start opens one, a line stopping short ends it, a centred
@@ -87,10 +67,12 @@ async function showBook(id) {
   book.id = id;
   for (const p of book.pages) for (const l of p.lines) l.words = l.words.map((w) => (Array.isArray(w) ? { t: w[0], x0: w[1], x1: w[2] } : w));
   document.title = book.title;
+  library.hide();
   $('lib').hidden = true; $('reader').hidden = false;
   const { entries, chapters, byHeadings } = build(book);
   Object.assign(book, { entries, chapters, byHeadings });
   $('cTitle').textContent = book.title;
+  $('cTitle').dataset.id = id;
   setBook(book, entries);
   select.setBook(book);
   panels.setBook(book);
