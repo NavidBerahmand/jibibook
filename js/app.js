@@ -12,7 +12,7 @@ import { prepare as prepareCovers } from './covers.js';
 import { $, fa, PUNCT } from './util.js';
 
 // Shown small in the library's footer, as in سُرایش. Bump it with every release.
-const VERSION = '0.2.3';
+const VERSION = '0.2.4';
 $('ver').textContent = `نسخه ${fa(VERSION)}`;
 // Spaces are spans of their own so a highlight can colour the stretched space between two justified words.
 const SPACE = Object.assign(document.createElement('span'), { className: 'sp', textContent: ' ' });
@@ -62,8 +62,17 @@ function build(book) {
   return { entries, chapters, byHeadings: chapters.some((c) => !c.title.startsWith('صفحهٔ') && c.title !== 'آغاز کتاب') };
 }
 
+// A long book takes a moment to fetch and lay out; the loading screen covers it, and fades in only if it lasts.
+const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
+
 async function showBook(id) {
+  $('loading').hidden = false;
+  try { await openBook(id); } finally { await frame(); $('loading').hidden = true; }
+}
+
+async function openBook(id) {
   const book = await json(`library/${id}/book.json`);
+  await frame();  // let the loading screen paint before the long synchronous layout
   book.dir = `library/${id}`;
   book.id = id;
   for (const p of book.pages) for (const l of p.lines) l.words = l.words.map((w) => (Array.isArray(w) ? { t: w[0], x0: w[1], x1: w[2] } : w));

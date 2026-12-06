@@ -5,16 +5,18 @@
 // The motif is printed as two plates: the second colour as a halftone screen, the ink as solid lines over it. The
 // plates slip up and down a little, as on a cheap press, never sideways: every motif is mirror-symmetric and stays so.
 
-// [paper, ink, second colour]
+// [paper, ink, second colour]. Every paper must stand out on both the light and the dark library background
+// (contrast ≥ 2 with #efe8da and #141110), except black, which is kept on purpose.
 export const SCHEMES = {
   red: ['#c8372b', '#1b1714', '#f0e6cf'],
-  cream: ['#efe5cc', '#1b1714', '#c8372b'],
+  slate: ['#3e4a52', '#efe5cc', '#d94a35'],
+  orange: ['#d9622b', '#1b1714', '#efe5cc'],
   black: ['#1f1b18', '#efe5cc', '#d9a425'],
   mustard: ['#d9a425', '#1b1714', '#c8372b'],
   teal: ['#1f6461', '#f0e6cf', '#e9a23b'],
   cobalt: ['#27467f', '#f0e6cf', '#e5533d'],
   olive: ['#5e6b34', '#f2e9d2', '#e0b13a'],
-  rose: ['#e7b5a3', '#1b1714', '#27467f'],
+  rose: ['#d98f7a', '#1b1714', '#27467f'],
 };
 
 // "second colour shapes|ink lines", on a 100 × 100 box, symmetric about x = 50.
