@@ -143,6 +143,9 @@ const busy = () => overlay() || !!document.querySelector('.pop.open');
 let down = null, wasBusy = false, swallow = false, lastType = 'mouse';
 
 vp.addEventListener('pointerdown', (e) => {
+  // A swipe that turned the page meant to swallow its own click, but a touch drag never sends one; left set,
+  // it would eat the next tap instead.
+  swallow = false;
   wasBusy = busy();
   lastType = e.pointerType;
   down = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId, type: e.pointerType, moved: false, dx: 0 };
