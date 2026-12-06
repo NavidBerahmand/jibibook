@@ -1,10 +1,10 @@
-// «Scan»: tapping or clicking a word shows a card with the scan of that word and CONTEXT words either side.
-// Near a line's edge the missing words come from the line before or after (on the previous or next
-// page if need be), drawn above or below it as in the printed book.
+// «Scan»: tapping or clicking a word shows a card with the scan of the line around it. The scan is drawn at the
+// size of the reading text (the page's ordinary line about as tall as a line of type), and shows as much of the
+// line as fits, keeping the word in view: centred where it can be, against the line's start or end near one.
 
-const CONTEXT = 3, SCALE = 2, GAP = 6;
+const INK = 1.3;  // a scanned line's box, dots and tall letters included, against the type's font size
 const $ = (id) => document.getElementById(id);
-const images = {};
+const images = {}, typical = new WeakMap();
 let book = null, entries = [], drawn = 0;
 
 export function setBook(b, list) { book = b; entries = list; close(); }
@@ -15,73 +15,62 @@ function image(dir, page) {
   return images[src];
 }
 
-// Body lines of the whole book in reading order, so a line's neighbour may sit on another page.
-function neighbours(entry) {
-  const { page, line } = entry, pi = book.pages.indexOf(page), li = page.lines.indexOf(line);
-  const prev = li > 0 ? [page, page.lines[li - 1]] : pi > 0 && book.pages[pi - 1].lines.length ? [book.pages[pi - 1], book.pages[pi - 1].lines.at(-1)] : null;
-  const next = li < page.lines.length - 1 ? [page, page.lines[li + 1]] : book.pages[pi + 1]?.lines.length ? [book.pages[pi + 1], book.pages[pi + 1].lines[0]] : null;
-  return { prev, next };
+// The page's ordinary line height: a single line's box grows and shrinks with its dots and tall letters.
+function lineHeight(page) {
+  if (!typical.has(page)) {
+    const hs = page.lines.map((l) => l.box[3] - l.box[1]).sort((x, y) => x - y);
+    typical.set(page, hs[hs.length >> 1] || 40);
+  }
+  return typical.get(page);
 }
 
-function segments(entry) {
-  const { page, line, i } = entry, n = line.words.length, segs = [];
-  const before = i - CONTEXT, after = i + CONTEXT - (n - 1), { prev, next } = neighbours(entry);
-  if (before < 0 && prev) segs.push({ page: prev[0], line: prev[1], a: Math.max(0, prev[1].words.length + before), b: prev[1].words.length - 1 });
-  segs.push({ page, line, a: Math.max(0, before), b: Math.min(n - 1, i + CONTEXT), target: i });
-  if (after > 0 && next) segs.push({ page: next[0], line: next[1], a: 0, b: Math.min(next[1].words.length - 1, after - 1) });
-  return segs.map((s) => {
-    const ws = s.line.words.slice(s.a, s.b + 1), lh = s.line.box[3] - s.line.box[1], pad = .35 * lh;
-    return Object.assign(s, {
-      x0: Math.max(0, Math.min(...ws.map((w) => w.x0)) - pad), x1: Math.min(s.page.w, Math.max(...ws.map((w) => w.x1)) + pad),
-      y0: Math.max(0, s.line.box[1] - pad), y1: Math.min(s.page.h, s.line.box[3] + pad),
-    });
-  });
+function window_(entry, cssWidth, shown) {
+  const { page, line, i } = entry, t = line.words[i], lh = lineHeight(page), k = shown / lh, span = cssWidth / k;
+  const lx0 = Math.max(0, line.box[0] - .3 * lh), lx1 = Math.min(page.w, line.box[2] + .3 * lh);
+  let x0 = lx0, x1 = lx1;
+  if (lx1 - lx0 > span) {
+    x0 = Math.min(Math.max(lx0, (t.x0 + t.x1) / 2 - span / 2), lx1 - span);
+    x1 = x0 + span;
+  }
+  const cy = (line.box[1] + line.box[3]) / 2;
+  return { page, line, t, k, x0, x1, y0: Math.max(0, cy - .8 * lh), y1: Math.min(page.h, cy + .8 * lh) };
 }
 
-function draw(segs) {
+function draw(c) {
   const cv = $('crop'), g = cv.getContext('2d');
   const dark = document.documentElement.dataset.rt === 'dark';
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-  cv.width = Math.round(Math.max(...segs.map((s) => s.x1 - s.x0)) * SCALE);
-  cv.height = Math.round(segs.reduce((h, s) => h + (s.y1 - s.y0) * SCALE + GAP, -GAP));
+  const w = c.x1 - c.x0, h = c.y1 - c.y0, r = c.k * Math.min(2, devicePixelRatio || 1);
+  cv.width = Math.round(w * r); cv.height = Math.round(h * r);
+  cv.style.width = `${w * c.k}px`;
   g.fillStyle = dark ? '#23261d' : '#fff'; g.fillRect(0, 0, cv.width, cv.height);  // until the scan arrives
   const paint = () => {
-    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-    g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
-    let y = 0;
-    for (const s of segs) {
-      const w = (s.x1 - s.x0) * SCALE, h = (s.y1 - s.y0) * SCALE, x = cv.width - w;  // right-aligned, as RTL text
-      g.globalAlpha = s.target === undefined ? .5 : 1;
-      g.drawImage(image(book.dir, s.page), s.x0, s.y0, s.x1 - s.x0, s.y1 - s.y0, x, y, w, h);
-      s.at = [x, y];
-      y += h + GAP;
-    }
-    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+    g.drawImage(image(book.dir, c.page), c.x0, c.y0, w, h, 0, 0, cv.width, cv.height);
     if (dark) {  // the scan in night colours: invert, then tint towards the card
       g.globalCompositeOperation = 'difference'; g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
       g.globalCompositeOperation = 'multiply'; g.fillStyle = '#e9e7dc'; g.fillRect(0, 0, cv.width, cv.height);
       g.globalCompositeOperation = 'source-over';
     }
-    const s = segs.find((x) => x.target !== undefined), t = s.line.words[s.target];
-    const r = [s.at[0] + (t.x0 - s.x0) * SCALE, s.at[1] + (s.line.box[1] - s.y0) * SCALE, (t.x1 - t.x0) * SCALE, (s.line.box[3] - s.line.box[1]) * SCALE];
+    const box = [(c.t.x0 - c.x0) * r, (c.line.box[1] - c.y0) * r, (c.t.x1 - c.t.x0) * r, (c.line.box[3] - c.line.box[1]) * r];
     g.fillStyle = g.strokeStyle = accent; g.lineWidth = 2;
-    g.beginPath(); g.roundRect(...r, 6);
+    g.beginPath(); g.roundRect(...box, 6);
     g.globalAlpha = .2; g.fill(); g.globalAlpha = 1; g.stroke();
   };
-  // decode() can be awaited by every segment that shares a page; a newer hold cancels an older paint.
-  const ticket = ++drawn;
-  Promise.all(segs.map((s) => image(book.dir, s.page).decode().catch(() => {}))).then(() => { if (ticket === drawn) paint(); });
+  const ticket = ++drawn;  // a newer word cancels an older paint
+  image(book.dir, c.page).decode().catch(() => {}).then(() => { if (ticket === drawn) paint(); });
 }
 
 export const showScan = (k) => show(entries[k]);
 
 function show(entry) {
-  const segs = segments(entry);
-  draw(segs);
-  $('crop').setAttribute('aria-label', `تصویر اسکن کلمهٔ «${entry.el.textContent}» و کلمه‌های پیش و پس از آن`);
+  const pop = $('pop');
+  const type = parseFloat(getComputedStyle($('prose')).fontSize) || 18;
+  draw(window_(entry, pop.clientWidth - 28, type * INK));  // 28: the card's side padding
+  $('crop').setAttribute('aria-label', `تصویر اسکن کلمهٔ «${entry.el.textContent}» در سطرش`);
   document.querySelectorAll('.w.active').forEach((x) => x.classList.remove('active'));
   entry.el.classList.add('active');
-  const pop = $('pop'), r = entry.el.getBoundingClientRect(), m = 12;
+  const r = entry.el.getBoundingClientRect(), m = 12;
   pop.classList.add('open');
   const ph = pop.offsetHeight, pw = pop.offsetWidth;
   const top = r.top - ph - m > 70 ? r.top - ph - m : Math.min(innerHeight - ph - m, r.bottom + m);
