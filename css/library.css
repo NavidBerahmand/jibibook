@@ -59,17 +59,12 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .33 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     radial-gradient(120% 90% at 50% 45%, transparent 60%, rgb(60 40 20 / .28));
 }
-/* Wear: rubbed edges and corners, spine creases, scuffs and stains, painted over the ink like the real thing. */
-.pb::before, .ps::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: center / 100% 100% no-repeat; }
-.pb.w0::before { background-image: url(../img/wear-c0.webp); }
-.pb.w1::before { background-image: url(../img/wear-c1.webp); }
-.pb.w2::before { background-image: url(../img/wear-c2.webp); }
-.ps.w0::before { background-image: url(../img/wear-s0.webp); }
-.ps.w1::before { background-image: url(../img/wear-s1.webp); }
-.ps.w2::before { background-image: url(../img/wear-s2.webp); }
-.fx::before { transform: scaleX(-1); }
-.fy::before { transform: scaleY(-1); }
-.fx.fy::before { transform: scale(-1); }
+/* Wear: one pattern for every front and one for every spine, at 70 %. Not flipped: the front's crease runs by
+   its right edge, where a Persian book's spine is. The spine pattern is stretched a little to the spine's width. */
+.pb::before, .ps::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .7;
+  background: center / 100% 100% no-repeat; }
+.pb::before { background-image: url(../img/wear-cover.png); }
+.ps::before { background-image: url(../img/wear-spine.png); }
 .pb-top { display: flex; justify-content: space-between; align-items: center; }
 .pb-mark { font: 700 5.4cqw/1 var(--ui); padding: 1.6cqw 2.6cqw 2cqw; border: .7cqw solid currentColor; }
 .pb-no { font: 800 7cqw/1 var(--ui); color: var(--pb-second); }
@@ -120,7 +115,7 @@
 .l-search input { flex: 1; min-width: 0; border: 0; background: none; color: inherit; font: 400 .95rem var(--ui); outline: none; user-select: text; -webkit-user-select: text; }
 .cat-list { list-style: none; margin: 0; padding: 0; }
 .cat-list a { display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 18px; padding: 14px 4px; border-bottom: 1px solid color-mix(in srgb, var(--rule) 25%, transparent); }
-.cat-list .mini { width: 46px; aspect-ratio: 11 / 18; box-shadow: 0 6px 14px -8px rgb(0 0 0 / .6); border-radius: 1px; overflow: hidden; }
+.cat-list .mini { width: 46px; aspect-ratio: 4.25 / 6.87; box-shadow: 0 6px 14px -8px rgb(0 0 0 / .6); border-radius: 1px; overflow: hidden; }
 .cat-list b { display: block; font: 600 1.15rem/1.4 var(--ui); }
 .cat-list small { color: var(--l-muted); font-size: .84rem; }
 .cat-list .pct { font-size: .78rem; color: var(--l-muted); font-variant-numeric: tabular-nums; }
@@ -172,7 +167,7 @@
 .d-read { display: inline-flex !important; align-items: center; gap: 10px; width: max-content; height: 46px; margin-top: 8px; padding: 0 22px;
   border: 1px solid var(--acc); color: var(--acc); font: 700 .9rem/1 var(--ui); }
 @media (hover: hover) { .d-read:hover { background: var(--acc); color: #fff; } }
-.d-art { align-self: center; justify-self: center; height: min(100%, 78vh); aspect-ratio: 11 / 18; box-shadow: 0 40px 80px -40px rgb(0 0 0 / .7);
+.d-art { align-self: center; justify-self: center; height: min(100%, 78vh); aspect-ratio: 4.25 / 6.87; box-shadow: 0 40px 80px -40px rgb(0 0 0 / .7);
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 
 @media (max-width: 767px) {

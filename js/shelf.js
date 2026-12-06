@@ -23,7 +23,7 @@ export function createShelf({ root, shelf, stage, play, onActive, onOpen }) {
     root.append(probe);
     H = probe.getBoundingClientRect().height;
     probe.remove();
-    ws = H * 0.17; d = H * 0.61; gap = H * 0.03; W = innerWidth;
+    ws = H * 0.17; d = H * (4.25 / 6.87); gap = H * 0.03; W = innerWidth;  // d: a mass-market paperback's front
     for (const [k, v] of [['--Hpx', H], ['--ws', ws], ['--d', d]]) root.style.setProperty(k, `${v}px`);
     where();
     still = 0;
