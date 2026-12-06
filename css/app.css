@@ -67,3 +67,12 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .pop .lb-x { width: 32px; height: 32px; }
 
 @media (prefers-reduced-motion: reduce) { .pop { transition: none; } }
+
+/* ---- loading a book */
+.loading { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #efe8da;
+  animation: loading-in .25s .15s both; }
+.loading svg { width: 84px; height: 84px; fill: none; stroke: none; animation: loading-breathe 1.6s ease-in-out infinite alternate; }
+:root[data-rt="dark"] .loading { background: #141110; --lg-bg: #fff; --lg-fg: #231f20; }
+@keyframes loading-in { from { opacity: 0; } }
+@keyframes loading-breathe { from { opacity: .55; transform: scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .loading svg { animation: none; } }
