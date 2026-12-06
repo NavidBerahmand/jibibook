@@ -10,7 +10,7 @@ import { close as closeScan, setBook } from './scan.js';
 import { $, fa, PUNCT } from './util.js';
 
 // Shown small in the library's corner, as in سُرایش. Bump it with every release.
-const VERSION = '0.1.4';
+const VERSION = '0.1.5';
 $('ver').textContent = `نسخه ${fa(VERSION)}`;
 // Spaces are spans of their own so a highlight can colour the stretched space between two justified words.
 const SPACE = Object.assign(document.createElement('span'), { className: 'sp', textContent: ' ' });
