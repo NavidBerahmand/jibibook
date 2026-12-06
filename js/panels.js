@@ -251,11 +251,11 @@ $('customBtn').addEventListener('click', () => {
 function renderCustom() {
   const s = settings.get(), fonts = $('cFont');
   fonts.textContent = '';
-  for (const [id, name, family] of FONTS) {
+  // Names stay in Kahroba: the other faces show only in the book's text, once chosen.
+  for (const [id, name] of FONTS) {
     const b = Object.assign(document.createElement('button'), { type: 'button', textContent: name });
     b.setAttribute('role', 'radio');
     b.setAttribute('aria-checked', String(s.font === id));
-    b.style.fontFamily = family;
     b.addEventListener('click', () => { settings.set({ font: id }); renderCustom(); });
     fonts.append(b);
   }

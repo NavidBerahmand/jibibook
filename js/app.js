@@ -11,7 +11,7 @@ import * as library from './library.js';
 import { $, fa, PUNCT } from './util.js';
 
 // Shown small in the library's footer, as in سُرایش. Bump it with every release.
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 $('ver').textContent = `نسخه ${fa(VERSION)}`;
 // Spaces are spans of their own so a highlight can colour the stretched space between two justified words.
 const SPACE = Object.assign(document.createElement('span'), { className: 'sp', textContent: ' ' });

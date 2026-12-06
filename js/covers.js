@@ -42,6 +42,9 @@ export function look(b) {
   return { scheme, motif: MOTIFS[b.motif] ?? MOTIFS[pick(MOTIFS, b.id, 'm')] };
 }
 
+// One of three wear textures, flipped either way, so no two neighbours on the shelf are worn alike.
+const wear = (id) => { const n = hash(id + 'w'); return `w${n % 3}${n & 4 ? ' fx' : ''}${n & 8 ? ' fy' : ''}`; };
+
 const vars = ([paper, ink, second]) => `--pb-paper:${paper};--pb-ink:${ink};--pb-second:${second}`;
 
 function art(motif) {
@@ -55,7 +58,7 @@ const surname = (a) => (a ?? '').split(/[،,]/)[0].trim().split(/\s+/).at(-1) ??
 
 export function coverHTML(b) {
   const { scheme, motif } = look(b);
-  return `<div class="pb" style="${vars(scheme)}">
+  return `<div class="pb ${wear(b.id)}" style="${vars(scheme)}">
     <div class="pb-top"><span class="pb-mark">کتاب جیبی</span><span class="pb-no">${fa(b.no ?? '')}</span></div>
     ${art(motif)}
     <h3 class="pb-title">${esc(b.title)}</h3>
@@ -66,7 +69,7 @@ export function coverHTML(b) {
 
 export function spineHTML(b) {
   const { scheme } = look(b);
-  return `<div class="ps" style="${vars(scheme)}">
+  return `<div class="ps ${wear(b.id)}" style="${vars(scheme)}">
     <span class="ps-no">${fa(b.no ?? '')}</span>
     <span class="ps-title${b.title.length > 20 ? ' long xl' : b.title.length > 13 ? ' long' : ''}">${esc(b.title)}</span>
     <span class="ps-author">${esc(surname(b.author))}</span>
