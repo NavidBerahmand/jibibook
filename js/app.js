@@ -3,24 +3,24 @@
 
 import './theme.js';
 import { get } from './store.js';
-import * as pager from './pager.js';
-import * as panels from './panels.js';
-import * as select from './select.js';
-import { close as closeScan, setBook } from './scan.js';
 import * as library from './library.js';
 import { prepare as prepareCovers } from './covers.js';
 import { $, fa, PUNCT } from './util.js';
 
 // Shown small in the library's footer, as in سُرایش. Bump it with every release.
-const VERSION = '0.2.9';
+const VERSION = '0.2.12';
 $('ver').textContent = `نسخه ${fa(VERSION)}`;
 // Spaces are spans of their own so a highlight can colour the stretched space between two justified words.
 const SPACE = Object.assign(document.createElement('span'), { className: 'sp', textContent: ' ' });
 const cache = {};
 const json = (url) => (cache[url] ??= fetch(url).then((r) => r.json()));
+// The reader's code is fetched with the first book, not with the library.
+let R = null;
+const reader = () => (R ??= Promise.all(['pager', 'panels', 'select', 'scan'].map((m) => import(`./${m}.js`)))
+  .then(([pager, panels, select, scan]) => ({ pager, panels, select, scan })));
 
 async function showLibrary() {
-  pager.close(); panels.closeAll(); closeScan();
+  if (R) { const { pager, panels, scan } = await R; pager.close(); panels.closeAll(); scan.close(); }
   document.title = 'کتاب جیبی';
   const from = $('reader').hidden ? null : $('cTitle').dataset.id;
   // Leaving a book tears down its text, hundreds of thousands of word spans, which holds the page for a moment;
@@ -80,7 +80,7 @@ async function showBook(id) {
 }
 
 async function openBook(id) {
-  const book = await json(`library/${id}/book.json`);
+  const [book, { pager, panels, select, scan }] = await Promise.all([json(`library/${id}/book.json`), reader()]);
   await frame();  // let the loading screen paint before the long synchronous layout
   book.dir = `library/${id}`;
   book.id = id;
@@ -92,7 +92,7 @@ async function openBook(id) {
   Object.assign(book, { entries, chapters, byHeadings });
   $('cTitle').textContent = book.title;
   $('cTitle').dataset.id = id;
-  setBook(book, entries);
+  scan.setBook(book, entries);
   select.setBook(book);
   panels.setBook(book);
   pager.open(book);

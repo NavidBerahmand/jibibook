@@ -3,13 +3,13 @@
    (on its left side, as a Persian book is bound on the right), everything set in Kahroba. */
 
 .lib {
-  --paper: #efe8da; --sheet: #f6f1e6; --l-ink: #1d1915; --l-muted: #6f665c; --acc: #c8372b;
+  --paper: #efe8da; --top: #ece5d6; --sheet: #f6f1e6; --l-ink: #1d1915; --l-muted: #6f665c; --acc: #c8372b;
   --rule: rgb(29 25 21 / .78); --ease: cubic-bezier(.2,.8,.2,1);
   --H: min(46vh, 31vw);
   position: relative; min-height: 100svh; background: var(--paper); color: var(--l-ink);
   overflow-x: clip; user-select: none; -webkit-user-select: none;
 }
-:root[data-rt="dark"] .lib { --paper: #141110; --sheet: #1b1715; --l-ink: #ede6dc; --l-muted: #9b9187; --acc: #d2372a; --rule: rgb(237 230 220 / .85); }
+:root[data-rt="dark"] .lib { --paper: #141110; --top: #1a1816; --sheet: #1b1715; --l-ink: #ede6dc; --l-muted: #9b9187; --acc: #d2372a; --rule: rgb(237 230 220 / .85); }
 @media (max-width: 767px) { .lib { --H: min(60vw, 40svh); } }
 
 .lbl { font: 600 .66rem/1 var(--ui); letter-spacing: .04em; white-space: nowrap; }
@@ -19,8 +19,12 @@
 .hero { position: relative; height: 100svh; min-height: 560px; overflow: clip; }
 
 /* ---- top bar */
-.l-top { position: absolute; inset: 0 0 auto; z-index: 30; height: 84px; padding: 0 32px;
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+/* A solid, fixed header in the page's own colour. iPhone Safari (26) blurs the top of a page that has none, smearing
+   the logo and the search button; on سُرایش only the fixed-header variants stayed sharp (Navid, 2026-11-18).
+   It sits above the paper grain, flat in the grain's average colour (--top), which is also theme-color: Safari paints
+   the strip under the status bar flat, so a header in the bare paper colour showed there a shade off the page. */
+.l-top { position: fixed; inset: 0 0 auto; z-index: 41; height: calc(84px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 32px 0;
+  background: var(--top); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
 .l-top > :first-child { justify-self: start; }
 .l-top > :last-child { justify-self: end; }
 .logo { display: grid; justify-items: center; gap: 4px; color: var(--acc); }
@@ -44,7 +48,7 @@
 .tape { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; cursor: pointer; }
 .face { position: absolute; top: calc(var(--Hpx) / -2); height: var(--Hpx); backface-visibility: hidden; -webkit-backface-visibility: hidden;
   overflow: hidden; }
-.face::after { content: ''; position: absolute; inset: 0; background: #000; opacity: var(--shade, 0); pointer-events: none; }
+.face > .shd { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }  /* set by shelf.js as a book turns */
 .face.sp { width: var(--ws); left: calc(var(--ws) / -2); transform: translateZ(calc(var(--d) / 2));
   box-shadow: 0 30px 50px -26px rgb(0 0 0 / .95); }  /* each book's own shadow on the shelf, as the fronts have */
 .face.cv { width: var(--d); left: calc(var(--d) / -2); transform: rotateY(-90deg) translateZ(calc(var(--ws) / 2));
@@ -104,7 +108,8 @@
 .l-down svg { width: 11px; height: 11px; stroke-width: 2; }
 
 /* ---- the full list */
-.catalog { position: relative; z-index: 5; max-width: 980px; margin: 0 auto; padding: 40px 28px 90px; }
+.catalog { position: relative; z-index: 5; max-width: 980px; margin: 0 auto; padding: 40px 28px 90px;
+  scroll-margin-top: calc(44px + env(safe-area-inset-top, 0px)); }  /* the search field lands below the fixed header */
 .cat-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 30px; padding-bottom: 18px; border-bottom: 1px solid var(--rule); }
 .cat-head h2 { font: 600 1.9rem/1.2 var(--ui); }
 .l-search { display: flex; align-items: center; gap: 8px; height: 40px; min-width: min(100%, 320px); padding: 0 12px; border: 1px solid var(--rule); }
@@ -171,7 +176,7 @@ html:has(.detail.on) { overflow: hidden; }
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 
 @media (max-width: 767px) {
-  .l-top { height: 64px; padding: 0 16px; }
+  .l-top { height: calc(64px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 16px 0; }
   .logo b { font-size: 1.15rem; }
   .logo small { font-size: .42rem; }
   .lbl { font-size: .6rem; }
