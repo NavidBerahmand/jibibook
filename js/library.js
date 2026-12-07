@@ -111,9 +111,10 @@ function list() {
 function build() {
   built = true;
   const lib = $('lib');
-  shelf = createShelf({ root: lib, shelf: $('shelf'), stage: $('stage'), onActive: caption, onOpen: openActive });
+  let cursorWake = null;
+  shelf = createShelf({ root: lib, shelf: $('shelf'), stage: $('stage'), onActive: caption, onOpen: openActive, onFrame: () => cursorWake?.() });
   detail = createDetail({ el: $('detail'), art: $('dArt'), fill, onClosed: () => { shelf.setOpen(false); $('next').focus({ preventScroll: true }); } });
-  createCursor($('cursor'), shelf, () => detail.isOpen);
+  cursorWake = createCursor($('cursor'), shelf, () => detail.isOpen);
   $('prev').addEventListener('click', () => shelf.step(-1));
   $('next').addEventListener('click', () => shelf.step(1));
   $('libQ').addEventListener('input', list);
