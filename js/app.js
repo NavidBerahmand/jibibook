@@ -8,7 +8,7 @@ import { prepare as prepareCovers } from './covers.js';
 import { $, fa, PUNCT } from './util.js';
 
 // Shown small in the library's footer, as in سُرایش. Bump it with every release.
-const VERSION = '0.2.12';
+const VERSION = '0.2.13';
 $('ver').textContent = `نسخه ${fa(VERSION)}`;
 // Spaces are spans of their own so a highlight can colour the stretched space between two justified words.
 const SPACE = Object.assign(document.createElement('span'), { className: 'sp', textContent: ' ' });
@@ -16,11 +16,11 @@ const cache = {};
 const json = (url) => (cache[url] ??= fetch(url).then((r) => r.json()));
 // The reader's code is fetched with the first book, not with the library.
 let R = null;
-const reader = () => (R ??= Promise.all(['pager', 'panels', 'select', 'scan'].map((m) => import(`./${m}.js`)))
-  .then(([pager, panels, select, scan]) => ({ pager, panels, select, scan })));
+const reader = () => (R ??= Promise.all(['pager', 'panels', 'select', 'scan', 'notes'].map((m) => import(`./${m}.js`)))
+  .then(([pager, panels, select, scan, notes]) => ({ pager, panels, select, scan, notes })));
 
 async function showLibrary() {
-  if (R) { const { pager, panels, scan } = await R; pager.close(); panels.closeAll(); scan.close(); }
+  if (R) { const { pager, panels, scan, notes } = await R; pager.close(); panels.closeAll(); scan.close(); notes.close(); }
   document.title = 'کتاب جیبی';
   const from = $('reader').hidden ? null : $('cTitle').dataset.id;
   // Leaving a book tears down its text, hundreds of thousands of word spans, which holds the page for a moment;
@@ -40,7 +40,7 @@ async function showLibrary() {
 
 // Paragraphs follow the scan: a line indented at the start opens one, a line stopping short ends it, a centred
 // line is a heading. A heading, or else every tenth printed page, is a chapter in the contents.
-function build(book) {
+function build(book, marks) {
   const prose = $('prose'), entries = [], chapters = [];
   prose.textContent = '';
   let para = null;
@@ -55,7 +55,7 @@ function build(book) {
         s.dataset.k = entries.length;
         entries.push({ el: s, page, line, i });
         if (para.lastChild && !PUNCT.test(w.t)) para.append(SPACE.cloneNode(true));
-        para.append(s);
+        para.append(s, ...marks(page, w));
       });
       if (f.includes('e') || f === 'c') para = null;
     });
@@ -80,15 +80,16 @@ async function showBook(id) {
 }
 
 async function openBook(id) {
-  const [book, { pager, panels, select, scan }] = await Promise.all([json(`library/${id}/book.json`), reader()]);
+  const [book, { pager, panels, select, scan, notes }] = await Promise.all([json(`library/${id}/book.json`), reader()]);
   await frame();  // let the loading screen paint before the long synchronous layout
   book.dir = `library/${id}`;
   book.id = id;
-  for (const p of book.pages) for (const l of p.lines) l.words = l.words.map((w) => (Array.isArray(w) ? { t: w[0], x0: w[1], x1: w[2] } : w));
+  for (const p of book.pages) for (const l of p.lines) l.words = l.words.map((w) => (Array.isArray(w) ? { t: w[0], x0: w[1], x1: w[2], n: w[3] } : w));
   document.title = book.title;
   library.hide();
   $('lib').hidden = true; $('reader').hidden = false;
-  const { entries, chapters, byHeadings } = build(book);
+  notes.setBook(book);
+  const { entries, chapters, byHeadings } = build(book, notes.marks);
   Object.assign(book, { entries, chapters, byHeadings });
   $('cTitle').textContent = book.title;
   $('cTitle').dataset.id = id;

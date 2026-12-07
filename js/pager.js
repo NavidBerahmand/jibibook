@@ -6,6 +6,7 @@
 import { get, set } from './store.js';
 import { onApply, settings } from './theme.js';
 import { close as closeScan, showScan } from './scan.js';
+import { show as showNote } from './notes.js';
 import { $, fa } from './util.js';
 
 const reader = $('reader'), vp = $('viewport'), flow = $('prose');
@@ -181,6 +182,8 @@ vp.addEventListener('click', (e) => {
   if (swallow) { swallow = false; return; }
   // Tapping or clicking a word shows its scan, with the buttons around the page. While the card is open, a tap
   // anywhere outside it only closes it, so a stray tap on a word doesn't move the card there.
+  const fn = !wasBusy && e.target.closest('.fn');
+  if (fn) { showNote(fn); return; }
   const word = !wasBusy && !String(getSelection()).trim() && e.target.closest('.w');
   if (word) { showScan(+word.dataset.k); reader.classList.add('chrome'); return; }
   if (wasBusy || String(getSelection()).trim()) return;
@@ -203,7 +206,7 @@ $('bar').addEventListener('click', (e) => {
 });
 
 addEventListener('keydown', (e) => {
-  if (!active || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea') || document.querySelector('.sheet:not([hidden])')) return;
+  if (!active || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea') || (e.key === ' ' && e.target.closest('.fn')) || document.querySelector('.sheet:not([hidden])')) return;
   const next = { ArrowLeft: 1, PageDown: 1, ' ': 1, ArrowRight: -1, PageUp: -1 }[e.key];
   if (!next || (mode === 'scroll' && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
   e.preventDefault();
