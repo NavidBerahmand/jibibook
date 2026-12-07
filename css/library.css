@@ -48,7 +48,7 @@
 .tape { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; cursor: pointer; }
 .face { position: absolute; top: calc(var(--Hpx) / -2); height: var(--Hpx); backface-visibility: hidden; -webkit-backface-visibility: hidden;
   overflow: hidden; }
-.face::after { content: ''; position: absolute; inset: 0; background: #000; opacity: var(--shade, 0); pointer-events: none; }
+.face > .shd { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }  /* set by shelf.js as a book turns */
 .face.sp { width: var(--ws); left: calc(var(--ws) / -2); transform: translateZ(calc(var(--d) / 2));
   box-shadow: 0 30px 50px -26px rgb(0 0 0 / .95); }  /* each book's own shadow on the shelf, as the fronts have */
 .face.cv { width: var(--d); left: calc(var(--d) / -2); transform: rotateY(-90deg) translateZ(calc(var(--ws) / 2));
