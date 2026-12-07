@@ -3,13 +3,13 @@
    (on its left side, as a Persian book is bound on the right), everything set in Kahroba. */
 
 .lib {
-  --paper: #efe8da; --sheet: #f6f1e6; --l-ink: #1d1915; --l-muted: #6f665c; --acc: #c8372b;
+  --paper: #efe8da; --top: #ece5d6; --sheet: #f6f1e6; --l-ink: #1d1915; --l-muted: #6f665c; --acc: #c8372b;
   --rule: rgb(29 25 21 / .78); --ease: cubic-bezier(.2,.8,.2,1);
   --H: min(46vh, 31vw);
   position: relative; min-height: 100svh; background: var(--paper); color: var(--l-ink);
   overflow-x: clip; user-select: none; -webkit-user-select: none;
 }
-:root[data-rt="dark"] .lib { --paper: #141110; --sheet: #1b1715; --l-ink: #ede6dc; --l-muted: #9b9187; --acc: #d2372a; --rule: rgb(237 230 220 / .85); }
+:root[data-rt="dark"] .lib { --paper: #141110; --top: #1a1816; --sheet: #1b1715; --l-ink: #ede6dc; --l-muted: #9b9187; --acc: #d2372a; --rule: rgb(237 230 220 / .85); }
 @media (max-width: 767px) { .lib { --H: min(60vw, 40svh); } }
 
 .lbl { font: 600 .66rem/1 var(--ui); letter-spacing: .04em; white-space: nowrap; }
@@ -20,9 +20,11 @@
 
 /* ---- top bar */
 /* A solid, fixed header in the page's own colour. iPhone Safari (26) blurs the top of a page that has none, smearing
-   the logo and the search button; on سُرایش only the fixed-header variants stayed sharp (Navid, 2026-11-18). */
-.l-top { position: fixed; inset: 0 0 auto; z-index: 30; height: calc(84px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 32px 0;
-  background: var(--paper); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+   the logo and the search button; on سُرایش only the fixed-header variants stayed sharp (Navid, 2026-11-18).
+   It sits above the paper grain, flat in the grain's average colour (--top), which is also theme-color: Safari paints
+   the strip under the status bar flat, so a header in the bare paper colour showed there a shade off the page. */
+.l-top { position: fixed; inset: 0 0 auto; z-index: 41; height: calc(84px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 32px 0;
+  background: var(--top); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
 .l-top > :first-child { justify-self: start; }
 .l-top > :last-child { justify-self: end; }
 .logo { display: grid; justify-items: center; gap: 4px; color: var(--acc); }
