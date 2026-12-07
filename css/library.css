@@ -19,8 +19,10 @@
 .hero { position: relative; height: 100svh; min-height: 560px; overflow: clip; }
 
 /* ---- top bar */
-.l-top { position: absolute; inset: 0 0 auto; z-index: 30; height: 84px; padding: 0 32px;
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+/* A solid, fixed header in the page's own colour. iPhone Safari (26) blurs the top of a page that has none, smearing
+   the logo and the search button; on سُرایش only the fixed-header variants stayed sharp (Navid, 2026-11-18). */
+.l-top { position: fixed; inset: 0 0 auto; z-index: 30; height: calc(84px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 32px 0;
+  background: var(--paper); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
 .l-top > :first-child { justify-self: start; }
 .l-top > :last-child { justify-self: end; }
 .logo { display: grid; justify-items: center; gap: 4px; color: var(--acc); }
@@ -104,7 +106,8 @@
 .l-down svg { width: 11px; height: 11px; stroke-width: 2; }
 
 /* ---- the full list */
-.catalog { position: relative; z-index: 5; max-width: 980px; margin: 0 auto; padding: 40px 28px 90px; }
+.catalog { position: relative; z-index: 5; max-width: 980px; margin: 0 auto; padding: 40px 28px 90px;
+  scroll-margin-top: calc(44px + env(safe-area-inset-top, 0px)); }  /* the search field lands below the fixed header */
 .cat-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 30px; padding-bottom: 18px; border-bottom: 1px solid var(--rule); }
 .cat-head h2 { font: 600 1.9rem/1.2 var(--ui); }
 .l-search { display: flex; align-items: center; gap: 8px; height: 40px; min-width: min(100%, 320px); padding: 0 12px; border: 1px solid var(--rule); }
@@ -171,7 +174,7 @@ html:has(.detail.on) { overflow: hidden; }
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 
 @media (max-width: 767px) {
-  .l-top { height: 64px; padding: 0 16px; }
+  .l-top { height: calc(64px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 16px 0; }
   .logo b { font-size: 1.15rem; }
   .logo small { font-size: .42rem; }
   .lbl { font-size: .6rem; }
