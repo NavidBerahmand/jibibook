@@ -66,6 +66,15 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .pop .label { font-size: .74rem; color: var(--muted); margin: 0 4px; }
 .pop .lb-x { width: 32px; height: 32px; }
 
+/* Footnotes: the number after its word, and the note in a card like the scan's */
+.fn { position: relative; margin-inline-start: .08em; font-size: .62em; font-weight: 600; line-height: 0;
+  vertical-align: super; color: var(--accent); cursor: pointer; border-radius: 4px; }
+.fn::after { content: ""; position: absolute; inset: -14px -10px; }  /* a finger's worth around a small number */
+.fn.active { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.pop.note { width: min(92vw, 440px); }
+.note-t { margin: 0 4px; font-family: var(--read-font, var(--ui)); font-size: calc(var(--text-size) * .88);
+  line-height: 1.85; color: var(--text); text-align: start; max-height: 45vh; overflow-y: auto; }
+
 @media (prefers-reduced-motion: reduce) { .pop { transition: none; } }
 
 /* ---- loading a book */
