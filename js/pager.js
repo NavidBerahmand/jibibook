@@ -2,31 +2,135 @@
 // holds one column (two side by side on a wide screen), and turning a page moves the text by a screen's width.
 // The text runs right to left, so the next page lies to the left and is brought in by moving the text right.
 // In scroll mode the same text simply scrolls, and a "page" is a viewport's height.
+// Only a few sections of the book (sections.js) are in the page at once: the next comes in as the reader nears
+// the end of what is there, and a far one goes. Page numbers for the rest of the book are reckoned from how many
+// words the sections in the page fit on a screen.
 
 import { get, set } from './store.js';
 import { onApply, settings } from './theme.js';
-import { close as closeScan, showScan } from './scan.js';
-import { show as showNote } from './notes.js';
+import { close as closeScan } from './scan.js';
+import { marks } from './notes.js';
+import { paint } from './select.js';
+import { render } from './sections.js';
 import { $, fa } from './util.js';
 
 const reader = $('reader'), vp = $('viewport'), flow = $('prose');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
+const MAX = 3;  // sections in the page at once
 let book = null, active = false, mode = 'slide', shape = '';
-let W = 0, H = 0, n = 1, step = 0, cur = 0, total = 1, anchor = 0, chapterPages = [];
+let W = 0, H = 0, n = 1, step = 0, cur = 0, total = 1, anchor = 0;
+// lo..hi: the sections in the page, each with its top-level nodes. meas: screens each section took at this size.
+// off: on a two-page spread, how far the pairing of columns into screens is shifted, so that a section coming in or
+// going before the text in view leaves the open spread as it was.
+let lo = 0, hi = -1, nodes = [], meas = [], measKey = '', off = 0, tidyTimer = null;
 
-export const state = () => ({ cur, total, chapterPages });
-export const chapterIndex = () => chapterPages.findLastIndex((p) => p <= cur);
+export const view = () => ({ mode, cur, total, W, open: !!book });
+export const state = () => ({ cur: before(lo) + cur, total: before(book.sections.length) });
+export const chapterIndex = () => book.chapters.findLastIndex((c) => c.k <= anchor);
 
 export async function open(b) {
-  book = b; active = true; cur = 0;
+  book = b; active = true; cur = 0; off = 0; lo = 0; hi = -1; nodes = []; meas = []; measKey = '';
+  flow.replaceChildren();
   reader.classList.add('chrome');
-  anchor = get('progress', {})[b.id]?.k ?? 0;
+  anchor = Math.min(get('progress', {})[b.id]?.k ?? 0, b.entries.length - 1);
   await document.fonts.ready;
   if (book !== b) return;
+  span(secOf(anchor), secOf(anchor));
   layout();
   goK(anchor, false);
 }
-export function close() { active = false; book = null; }
+export function close() { active = false; book = null; clearTimeout(tidyTimer); }
+
+// ---- the sections in the page
+function secOf(k) {
+  const ss = book.sections;
+  let a = 0, b = ss.length - 1;
+  while (a < b) { const m = (a + b + 1) >> 1; if (ss[m].k0 <= k) a = m; else b = m - 1; }
+  return a;
+}
+const last = () => book.sections.length - 1;
+
+function span(a, b) {
+  if (hi < lo || b < lo || a > hi) { for (let s = lo; s <= hi; s++) drop(s); lo = a; hi = a - 1; }
+  while (lo > a) { lo--; nodes[lo] = add(lo, true); }
+  while (hi < b) { hi++; nodes[hi] = add(hi, false); }
+  while (lo < a) drop(lo++);
+  while (hi > b) drop(hi--);
+  closeScan();
+  paint();
+}
+function add(s, first) {
+  const frag = render(book, s, marks), list = [...frag.children];
+  if (first) flow.prepend(frag); else flow.append(frag);
+  return list;
+}
+function drop(s) {
+  const sec = book.sections[s];
+  for (let k = sec.k0; k <= sec.k1; k++) book.entries[k].el = null;
+  for (const x of nodes[s]) x.remove();
+  nodes[s] = null;
+}
+
+// Changes the sections in the page while the words in view stay where they are on screen.
+function reshape(a, b) {
+  const k = firstK(cur), el0 = book.entries[k].el, y0 = el0.getBoundingClientRect().top, c0 = columnOf(el0);
+  span(a, b);
+  const el = book.entries[k].el;
+  if (mode === 'scroll') {
+    measure();
+    vp.scrollTop += el.getBoundingClientRect().top - y0;
+    cur = Math.min(total - 1, Math.floor((vp.scrollTop + H * .3) / H));
+    return;
+  }
+  off = (((off - (columnOf(el) - c0)) % n) + n) % n;
+  measure();
+  cur = screenOf(el);
+  flow.style.transition = 'none';
+  flow.style.transform = `translateX(${base()}px)`;
+}
+
+// After a pause: bring in the next (or previous) section before the reader reaches it, or let a far one go.
+function tidy() {
+  if (!book) return;
+  const grow = cur >= total - 2 && hi < last() ? 1 : cur <= 1 && lo > 0 ? -1 : 0;
+  if (grow > 0) reshape(lo, hi + 1);
+  if (grow < 0) reshape(lo - 1, hi);
+  if (hi - lo + 1 > MAX) { const s = secOf(anchor); if (s - lo >= hi - s) reshape(lo + 1, hi); else reshape(lo, hi - 1); } else if (!grow) return;
+  status(anchor, cur + 1 < total ? firstK(cur + 1) - 1 : book.sections[hi].k1);
+  later();
+}
+function later() { clearTimeout(tidyTimer); tidyTimer = setTimeout(tidy, 700); }
+
+// ---- page numbers: measured for the sections in the page, reckoned by their words for the others
+function rate() {
+  let screens = 0, words = 0;
+  meas.forEach((m, s) => { if (m != null) { screens += m; words += book.sections[s].words; } });
+  return words ? screens / words : 1 / 160;
+}
+const est = (s, r) => meas[s] ?? Math.max(1, Math.round(book.sections[s].words * r));
+function before(s) {
+  const r = rate();
+  let o = 0;
+  for (let i = 0; i < s; i++) o += est(i, r);
+  return o;
+}
+export function pageOfK(k) {
+  k = Math.max(0, Math.min(k, book.entries.length - 1));
+  const e = book.entries[k];
+  if (e.el) return before(lo) + screenOf(e.el);
+  const s = secOf(k), sec = book.sections[s];
+  return before(s) + Math.floor(((k - sec.k0) / Math.max(1, sec.words)) * est(s, rate()));
+}
+function kAt(frac) {  // the word a fraction of the way through the book's pages
+  const r = rate(), g = frac * Math.max(0, before(book.sections.length) - 1);
+  let o = 0;
+  for (let s = 0; s <= last(); s++) {
+    const e = est(s, r), sec = book.sections[s];
+    if (o + e > g || s === last()) return sec.k0 + Math.floor(Math.max(0, Math.min(1, (g - o) / e)) * Math.max(0, sec.words - 1));
+    o += e;
+  }
+  return 0;
+}
 
 // ---- where things are
 function columnOf(el) {
@@ -34,16 +138,16 @@ function columnOf(el) {
   if (mode === 'scroll') return Math.max(0, Math.floor((r.top - f.top) / H));
   return Math.max(0, Math.floor((f.right - r.right + 1) / step));
 }
-const screenOf = (el) => (mode === 'scroll' ? columnOf(el) : Math.floor(columnOf(el) / n));
-export const pageOfK = (k) => screenOf(book.entries[Math.min(k, book.entries.length - 1)].el);
+const screenOf = (el) => (mode === 'scroll' ? columnOf(el) : Math.floor((columnOf(el) + off) / n));
+const base = () => (cur * n - off) * step;
 
 function firstK(screen) {  // the first word on a screen; words run in page order, so halve the range
-  let lo = 0, hi = book.entries.length - 1;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (screenOf(book.entries[mid].el) >= screen) hi = mid; else lo = mid + 1;
+  let a = book.sections[lo].k0, b = book.sections[hi].k1;
+  while (a < b) {
+    const mid = (a + b) >> 1;
+    if (screenOf(book.entries[mid].el) >= screen) b = mid; else a = mid + 1;
   }
-  return lo;
+  return a;
 }
 
 function layout() {
@@ -59,28 +163,33 @@ function layout() {
     reader.style.setProperty('--side', '0px');
   } else {
     n = W >= 980 && W > H * 1.1 ? 2 : 1;
-    const base = Math.round((W < 600 ? 24 : 44) * s.margin);
-    const col = Math.floor(W / n), m = Math.max(base, Math.round((col - maxText) / 2));
+    const side = Math.round((W < 600 ? 24 : 44) * s.margin);
+    const col = Math.floor(W / n), m = Math.max(side, Math.round((col - maxText) / 2));
     step = col;
     Object.assign(flow.style, { width: `${col - 2 * m}px`, right: `${m}px`, columnWidth: `${col - 2 * m}px`, columnGap: `${2 * m}px`, maxWidth: '' });
     reader.style.setProperty('--side', `${m}px`);
   }
   flow.style.setProperty('--col-h', `${H}px`);
+  const key = [shape, mode, W, H, n].join();
+  if (key !== measKey) { measKey = key; meas = []; off = 0; }
+  measure();
+}
+function measure() {
   total = screenOf(flow.lastElementChild) + 1;
-  chapterPages = book.chapters.map((c) => screenOf(book.entries[c.k].el));
+  for (let s = lo; s <= hi; s++) meas[s] = (s < hi ? screenOf(nodes[s + 1][0]) : total) - screenOf(nodes[s][0]);
 }
 
 function relayout() {
-  if (!active) return;
+  if (!active || hi < lo) return;
   const k = anchor;
   layout();
   goK(k, false);
 }
 
 // ---- turning
-function place(anim, changed) {
+export function place(anim, changed) {
   if (mode === 'scroll') return;
-  const x = `translateX(${cur * n * step}px)`;
+  const x = `translateX(${base()}px)`;
   if (!anim || still.matches) { flow.style.transition = 'none'; flow.style.transform = x; return; }
   if (mode === 'fade') {
     if (!changed) { flow.style.transition = 'transform .2s ease'; flow.style.transform = x; return; }
@@ -96,8 +205,18 @@ function place(anim, changed) {
   flow.style.transform = x;
 }
 
+// Follows a finger or trackpad dragging the page; past the book's first or last page it gives only a little.
+export function drag(dx) {
+  const edge = (dx > 0 && cur === total - 1 && hi === last()) || (dx < 0 && cur === 0 && lo === 0);
+  flow.style.transition = 'none';
+  flow.style.transform = `translateX(${base() + (edge ? dx / 3 : dx)}px)`;
+  return edge;
+}
+
 export function go(i, anim = true) {
   if (!book) return;
+  if (i >= total && hi < last()) reshape(lo, hi + 1);
+  else if (i < 0 && lo > 0) { reshape(lo - 1, hi); i = cur - 1; }
   i = Math.max(0, Math.min(total - 1, i));
   const changed = i !== cur;
   cur = i;
@@ -110,6 +229,8 @@ export function go(i, anim = true) {
 export function goK(k, anim = false) {
   if (!book) return;
   k = Math.max(0, Math.min(k, book.entries.length - 1));
+  const s = secOf(k);
+  if (s < lo || s > hi) { span(s, s); off = 0; measure(); }
   if (mode === 'scroll') {
     const r = book.entries[k].el.getBoundingClientRect();
     vp.scrollTo({ top: vp.scrollTop + r.top - vp.getBoundingClientRect().top - 24, behavior: 'instant' });
@@ -117,135 +238,35 @@ export function goK(k, anim = false) {
     settle(k);
     return;
   }
-  go(pageOfK(k), anim);
+  go(screenOf(book.entries[k].el), anim);
   anchor = k;  // keep the very word, not the page's first word, so a later relayout returns to it
 }
 
 let saveTimer = null;
 function settle(k) {
-  const a = k ?? firstK(cur), b = cur + 1 < total ? firstK(cur + 1) - 1 : book.entries.length - 1;
+  const a = k ?? firstK(cur), b = cur + 1 < total ? firstK(cur + 1) - 1 : book.sections[hi].k1;
   anchor = a;
   status(a, b);
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    if (book) set('progress', { ...get('progress', {}), [book.id]: { k: anchor, frac: total > 1 ? cur / (total - 1) : 1, at: Date.now() } });
+    if (!book) return;
+    const st = state();
+    set('progress', { ...get('progress', {}), [book.id]: { k: anchor, frac: st.total > 1 ? st.cur / (st.total - 1) : 1, at: Date.now() } });
   }, 400);
+  later();
 }
 
 function status(a, b) {
-  $('pnum').textContent = `${fa(cur + 1)} از ${fa(total)}`;
-  $('barFill').style.width = `${total > 1 ? (cur / (total - 1)) * 100 : 100}%`;
-  document.dispatchEvent(new CustomEvent('reader:page', { detail: { cur, total, a, b } }));
+  const st = state();
+  $('pnum').textContent = `${fa(st.cur + 1)} از ${fa(st.total)}`;
+  $('barFill').style.width = `${st.total > 1 ? (st.cur / (st.total - 1)) * 100 : 100}%`;
+  document.dispatchEvent(new CustomEvent('reader:page', { detail: { cur: st.cur, total: st.total, a, b } }));
 }
-
-// ---- gestures
-const overlay = () => !!String(getSelection()).trim() || !!document.querySelector('.popmenu:not([hidden]), .panel:not([hidden])');
-const busy = () => overlay() || !!document.querySelector('.pop.open');
-// lastType comes from pointerdown: a tap's click event may call itself a mouse click (so it seemed in Safari on iPhone).
-let down = null, wasBusy = false, swallow = false, lastType = 'mouse';
-
-vp.addEventListener('pointerdown', (e) => {
-  // A swipe that turned the page meant to swallow its own click, but a touch drag never sends one; left set,
-  // it would eat the next tap instead.
-  swallow = false;
-  wasBusy = busy();
-  lastType = e.pointerType;
-  down = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId, type: e.pointerType, moved: false, dx: 0 };
-});
-vp.addEventListener('pointermove', (e) => {
-  if (!down || e.pointerId !== down.id || down.type === 'mouse' || mode === 'scroll' || wasBusy) return;
-  const dx = e.clientX - down.x, dy = e.clientY - down.y;
-  if (!down.moved) {
-    if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
-    if (e.timeStamp - down.t > 450 || String(getSelection()).trim()) { down = null; return; }  // a long press is selecting text
-    down.moved = true;
-    vp.setPointerCapture(e.pointerId);
-    flow.style.transition = 'none';
-  }
-  down.dx = dx;
-  if (mode === 'slide') {
-    const edge = (dx > 0 && cur === total - 1) || (dx < 0 && cur === 0);
-    flow.style.transform = `translateX(${cur * n * step + (edge ? dx / 3 : dx)}px)`;
-  }
-});
-function release(e) {
-  if (!down?.moved) { down = null; return; }
-  const { dx, t } = down, v = dx / Math.max(1, e.timeStamp - t);
-  down = null; swallow = true;
-  if (dx > W * .18 || (dx > 30 && v > .4)) go(cur + 1);
-  else if (dx < -W * .18 || (dx < -30 && v < -.4)) go(cur - 1);
-  else place(true, false);
-}
-vp.addEventListener('pointerup', release);
-vp.addEventListener('pointercancel', release);
-
-vp.addEventListener('click', (e) => {
-  if (swallow) { swallow = false; return; }
-  // Tapping or clicking a word shows its scan, with the buttons around the page. While the card is open, a tap
-  // anywhere outside it only closes it, so a stray tap on a word doesn't move the card there.
-  const fn = !wasBusy && e.target.closest('.fn');
-  if (fn) { showNote(fn); return; }
-  const word = !wasBusy && !String(getSelection()).trim() && e.target.closest('.w');
-  if (word) { showScan(+word.dataset.k); reader.classList.add('chrome'); return; }
-  if (wasBusy || String(getSelection()).trim()) return;
-  const f = (e.clientX - vp.getBoundingClientRect().left) / W;
-  if (mode !== 'scroll' && lastType !== 'mouse') {
-    if (f < .25) { go(cur + 1); return; }
-    if (f > .75) { go(cur - 1); return; }
-  }
-  reader.classList.toggle('chrome');
-});
-for (const el of reader.querySelectorAll('.chrome-top, .chrome-bot')) {
-  el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('.ctitle, .pnum')) reader.classList.toggle('chrome'); });
-}
-$('turnNext').addEventListener('click', () => go(cur + 1));
-$('turnPrev').addEventListener('click', () => go(cur - 1));
 
 $('bar').addEventListener('click', (e) => {
   const r = e.currentTarget.getBoundingClientRect();
-  go(Math.round(((r.right - e.clientX) / r.width) * (total - 1)), false);
+  goK(kAt((r.right - e.clientX) / r.width), false);
 });
-
-addEventListener('keydown', (e) => {
-  if (!active || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea') || (e.key === ' ' && e.target.closest('.fn')) || document.querySelector('.sheet:not([hidden])')) return;
-  const next = { ArrowLeft: 1, PageDown: 1, ' ': 1, ArrowRight: -1, PageUp: -1 }[e.key];
-  if (!next || (mode === 'scroll' && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
-  e.preventDefault();
-  go(cur + (e.shiftKey && e.key === ' ' ? -1 : next));
-});
-
-// A sideways trackpad swipe drags the page under the fingers, as a finger does on a phone, and turns it once it has
-// gone far enough; the momentum that follows is ignored until it dies away or the fingers come down again.
-// A mouse wheel, or an up-and-down swipe, turns one page per run of notches.
-let wheelDrag = 0, wheelSum = 0, wheelLock = false, wheelLast = 0, wheelTimer = null;
-vp.addEventListener('wheel', (e) => {
-  if (mode === 'scroll' || e.ctrlKey) return;
-  e.preventDefault();
-  const side = Math.abs(e.deltaX) > Math.abs(e.deltaY), size = Math.abs(side ? e.deltaX : e.deltaY);
-  if (wheelLock && size > Math.max(8, wheelLast * 2)) wheelLock = false;  // momentum only shrinks: a jump is a new swipe
-  wheelLast = size;
-  clearTimeout(wheelTimer);
-  wheelTimer = setTimeout(wheelEnd, 140);
-  if (wheelLock) return;
-  if (side && mode === 'slide' && e.deltaMode === 0) {
-    wheelDrag -= e.deltaX;
-    const edge = (wheelDrag > 0 && cur === total - 1) || (wheelDrag < 0 && cur === 0);
-    flow.style.transition = 'none';
-    flow.style.transform = `translateX(${cur * n * step + (edge ? wheelDrag / 3 : wheelDrag)}px)`;
-    if (!edge && Math.abs(wheelDrag) > Math.min(W * .2, 140)) wheelTurn(Math.sign(wheelDrag));
-    return;
-  }
-  wheelSum += side ? -e.deltaX : e.deltaY;
-  if (Math.abs(wheelSum) > 40) wheelTurn(Math.sign(wheelSum));
-}, { passive: false });
-function wheelTurn(d) { wheelLock = true; wheelDrag = 0; wheelSum = 0; go(cur + d); }
-function wheelEnd() {
-  wheelLock = false; wheelLast = 0; wheelSum = 0;
-  if (!wheelDrag) return;
-  const d = wheelDrag;
-  wheelDrag = 0;
-  if (Math.abs(d) > Math.min(W * .08, 60)) go(cur + Math.sign(d)); else place(true, false);
-}
 
 let scrollFrame = 0;
 vp.addEventListener('scroll', () => {
