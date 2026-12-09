@@ -4,6 +4,7 @@
 !/.nojekyll
 !/index.html
 !/manifest.webmanifest
+!/CNAME
 !/css/
 !/js/
 !/fonts/
