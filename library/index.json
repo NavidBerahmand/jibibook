@@ -75,5 +75,54 @@
   "author": "احمد محمود",
   "pages": 480,
   "cover": null
+ },
+ {
+  "id": "dayi-jan-napoleon",
+  "title": "دایی جان ناپلئون",
+  "author": "ایرج پزشکزاد",
+  "pages": 462,
+  "cover": null
+ },
+ {
+  "id": "malakut",
+  "title": "ملکوت",
+  "author": "بهرام صادقی",
+  "pages": 88,
+  "cover": null
+ },
+ {
+  "id": "sangi-bar-guri",
+  "title": "سنگی بر گوری",
+  "author": "جلال آل‌احمد",
+  "pages": 87,
+  "cover": null
+ },
+ {
+  "id": "kheyme-shab-bazi",
+  "title": "خیمه شب‌بازی",
+  "author": "صادق چوبک",
+  "pages": 131,
+  "cover": null
+ },
+ {
+  "id": "tars-o-larz",
+  "title": "ترس و لرز",
+  "author": "غلامحسین ساعدی",
+  "pages": 198,
+  "cover": null
+ },
+ {
+  "id": "shab-neshini",
+  "title": "شب‌نشینی باشکوه",
+  "author": "غلامحسین ساعدی",
+  "pages": 114,
+  "cover": null
+ },
+ {
+  "id": "gur-o-gahvare",
+  "title": "گور و گهواره",
+  "author": "غلامحسین ساعدی",
+  "pages": 196,
+  "cover": null
  }
 ]
