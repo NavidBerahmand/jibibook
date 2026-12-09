@@ -48,6 +48,8 @@ const MOTIFS = {
   minaret: `<path d="M18 92V40l4-8l4 8v52zM74 92V40l4-8l4 8v52z"/><path d="M32 92V64c0-12 8-20 18-24c10 4 18 12 18 24v28z"/>|<path d="M22 32V18M78 32V18M50 40V28" fill="none" stroke-width="2.4"/><path d="M15 52h14M71 52h14M15 70h14M71 70h14M10 92h80" fill="none" stroke-width="2.6"/><path d="M44 92V78a6 6 0 0 1 12 0v14z"/>`,
   kaaba: `<path d="M24 34h52v54H24z"/>|<path d="M24 46h52" fill="none" stroke-width="5"/><path d="M24 34h52v54H24z" fill="none" stroke-width="2.4"/><path d="M45 88V64h10v24z"/><path d="M8 88h84" fill="none" stroke-width="3"/>`,
   lantern: `<path d="M36 34h28l4 8v34l-4 8H36l-4-8V42z"/>|<path d="M34 28h32l-4-8H38z"/><circle cx="50" cy="12" r="6" fill="none" stroke-width="2.6"/><path d="M50 18v2M32 42h36M32 76h36M40 42v34M60 42v34" fill="none" stroke-width="2.2"/><path d="M50 50c5 7 5 12 0 16c-5-4-5-9 0-16z"/><path d="M30 88h40" fill="none" stroke-width="3"/>`,
+  seven: `<circle cx="50" cy="52" r="32"/>|<path d="M33 32L50 72L67 32" fill="none" stroke-width="7" stroke-linejoin="round"/><path d="M14 92h72" fill="none" stroke-width="2.6"/>`,
+  inkwell: `<path d="M30 52h40v34H30z"/><path d="M40 40h20v12H40z"/>|<path d="M30 52h40v34H30zM40 40h20v12" fill="none" stroke-width="2.4"/><path d="M50 4v24" fill="none" stroke-width="3"/><path d="M45 28h10l-5 16z"/><path d="M36 66h28M36 74h28" fill="none" stroke-width="2.2"/><path d="M14 86h72" fill="none" stroke-width="3"/>`,
   moon: `<circle cx="50" cy="62" r="26"/>|<path d="M50 10l2.5 7.5l7.5 2.5l-7.5 2.5l-2.5 7.5l-2.5-7.5l-7.5-2.5l7.5-2.5zM20 24l1.5 4l4 1.5l-4 1.5l-1.5 4l-1.5-4l-4-1.5l4-1.5zM80 24l1.5 4l4 1.5l-4 1.5l-1.5 4l-1.5-4l-4-1.5l4-1.5z"/>`,
 };
 

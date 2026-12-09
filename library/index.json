@@ -180,5 +180,19 @@
   "author": "جلال آل احمد",
   "pages": 209,
   "cover": null
+ },
+ {
+  "id": "haft-maqale",
+  "title": "هفت مقاله",
+  "author": "جلال آل احمد",
+  "pages": 148,
+  "cover": null
+ },
+ {
+  "id": "se-maqale-digar",
+  "title": "سه مقاله دیگر",
+  "author": "جلال آل احمد",
+  "pages": 92,
+  "cover": null
  }
 ]
