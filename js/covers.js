@@ -33,6 +33,14 @@ const MOTIFS = {
   sunset: `<path d="M14 62a36 36 0 0 1 72 0z"/>|<path d="M6 68h88M14 76h72M24 84h52M34 92h32" fill="none" stroke-width="3"/>`,
   news: `<path d="M14 14h72v76H14z"/>|<path d="M22 24h56M22 32h56" fill="none" stroke-width="3.4"/><path d="M22 44h24M22 51h24M22 58h24M22 65h24M22 72h24M22 79h24M54 44h24M54 51h24M54 58h24M54 65h24M54 72h24M54 79h24" fill="none" stroke-width="2"/>`,
   road: `<path d="M44 22h12l30 70H14z"/>|<path d="M6 22h88" fill="none" stroke-width="2.6"/><path d="M50 26v64" fill="none" stroke-width="2.4" stroke-dasharray="5 5"/>`,
+  bicorne: `<path d="M10 64C22 40 38 28 50 28S78 40 90 64C70 57 30 57 10 64z"/>|<circle cx="50" cy="44" r="6"/><path d="M10 64C30 57 70 57 90 64" fill="none" stroke-width="3"/><path d="M14 90h72" fill="none" stroke-width="2.6"/>`,
+  syringe: `<path d="M40 24h20v46H40z"/>|<path d="M36 10h28M50 10v14M34 24h32M42 36h16M42 47h16M42 58h16M50 76v18" fill="none" stroke-width="2.6"/><path d="M45 70h10l-2 6h-6z"/>`,
+  stone: `<path d="M30 90V40a20 20 0 0 1 40 0v50z"/>|<path d="M40 50h20M40 59h20M40 68h20" fill="none" stroke-width="2.6"/><path d="M6 90h88" fill="none" stroke-width="3"/>`,
+  puppet: `<path d="M50 10L90 92H10z"/>|<path d="M28 12h44" fill="none" stroke-width="3"/><path d="M34 12v38M66 12v38M50 12v24" fill="none" stroke-width="1.4"/><circle cx="50" cy="41" r="5"/><path d="M44 48h12v16H44z"/><path d="M44 50l-10 0M56 50l10 0M47 64l-4 14M53 64l4 14" fill="none" stroke-width="2.6"/>`,
+  dhow: `<path d="M48 14L20 62h28zM52 14l28 48H52z"/><path d="M14 68h72l-10 14H24z"/>|<path d="M50 10v58" fill="none" stroke-width="2.6"/><path d="M14 68h72" fill="none" stroke-width="3"/><path d="M8 94q10.5-7 21 0q10.5-7 21 0q10.5-7 21 0q10.5-7 21 0" fill="none" stroke-width="2.6"/>`,
+  chandelier: `<path d="M16 54h68l-10 12H26z"/><circle cx="25" cy="30" r="7"/><circle cx="50" cy="22" r="7"/><circle cx="75" cy="30" r="7"/>|<path d="M50 4v14M30 66v10M40 66v14M50 66v18M60 66v14M70 66v10" fill="none" stroke-width="2"/><path d="M22 38h6v16h-6zM47 30h6v24h-6zM72 38h6v16h-6z"/><path d="M16 54h68" fill="none" stroke-width="3"/>`,
+  cradle: `<path d="M20 44h60c0 18-12 28-30 28S20 62 20 44z"/>|<path d="M16 44h68" fill="none" stroke-width="3"/><path d="M30 68l-6 16M70 68l6 16" fill="none" stroke-width="2.6"/><path d="M10 80Q50 96 90 80" fill="none" stroke-width="3"/>`,
+  fog: `<path d="M6 62q11-8 22 0q11-8 22 0q11-8 22 0q11-8 22 0V94H6z"/>|<path d="M10 18h80M22 28h56M10 38h80M26 48h48" fill="none" stroke-width="3"/><path d="M6 62q11-8 22 0q11-8 22 0q11-8 22 0q11-8 22 0" fill="none" stroke-width="2.6"/>`,
   moon: `<circle cx="50" cy="62" r="26"/>|<path d="M50 10l2.5 7.5l7.5 2.5l-7.5 2.5l-2.5 7.5l-2.5-7.5l-7.5-2.5l7.5-2.5zM20 24l1.5 4l4 1.5l-4 1.5l-1.5 4l-1.5-4l-4-1.5l4-1.5zM80 24l1.5 4l4 1.5l-4 1.5l-1.5 4l-1.5-4l-4-1.5l4-1.5z"/>`,
 };
 
