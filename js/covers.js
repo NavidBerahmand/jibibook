@@ -1,6 +1,6 @@
-// Pocket-book covers and spines, drawn from the catalogue alone so every book gets one, however many there are:
-// a colour scheme, a two-colour screen-print motif, the series mark, title and author, and the house logo. A book
-// may name its scheme and motif in catalog.json; otherwise both come from its id.
+// Pocket-book covers, drawn from the catalogue alone so every book gets one, however many there are: a colour
+// scheme, a two-colour screen-print motif, the series mark, title and author, and the house logo. A book may name
+// its scheme and motif in catalog.json; otherwise both come from its id.
 //
 // The motif is printed as two plates: the second colour as a halftone screen, the ink as solid lines over it. The
 // plates slip up and down a little, as on a cheap press, never sideways: every motif is mirror-symmetric and stays so.
@@ -54,7 +54,7 @@ const dark = ([paper]) => (lum(paper) < 0.03 ? ' dark' : '');
 // ---- halftone
 const CELL = 2.2, N = 200, SEC = 'translate(0 1)', INK = 'translate(0 -.4)';
 const cover = {};  // motif -> coverage of its second-colour shapes, N × N, 0..1
-const screens = {};  // motif + colour -> blob URL of its dot screen, made once: the shelf repeats each cover
+const screens = {};  // motif + colour -> blob URL of its dot screen, made once: books share motifs and colours
 
 function coverage(shapes) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${N}" height="${N}" viewBox="0 0 100 100"><g fill="#000" stroke="#000">${shapes}</g></svg>`;
@@ -113,9 +113,6 @@ function art(motif, [, , second]) {
 }
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-const surname = (a) => (a ?? '').split(/[،,]/)[0].trim().split(/\s+/).at(-1) ?? '';
-const logo = (cls) => `<svg class="${cls}" aria-hidden="true"><use href="#i-logo"/></svg>`;
-const grain = '<i class="pb-grain" aria-hidden="true"></i>';
 
 export function coverHTML(b) {
   const { scheme, motif } = look(b);
@@ -124,15 +121,6 @@ export function coverHTML(b) {
     ${art(motif, scheme)}
     <h3 class="pb-title">${esc(b.title)}</h3>
     <p class="pb-author">${esc(b.author)}</p>
-    ${logo('pb-seal')}${grain}
-  </div>`;
-}
-
-export function spineHTML(b) {
-  const { scheme } = look(b);
-  return `<div class="ps${dark(scheme)}" style="${vars(scheme)}">
-    <span class="ps-title${b.title.length > 24 ? ' long' : ''}">${esc(b.title)}</span>
-    <span class="ps-author">${esc(surname(b.author))}</span>
-    ${logo('ps-mark')}${grain}
+    <svg class="pb-seal" aria-hidden="true"><use href="#i-logo"/></svg><i class="pb-grain" aria-hidden="true"></i>
   </div>`;
 }

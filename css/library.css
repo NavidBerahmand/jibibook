@@ -1,130 +1,148 @@
-/* The library: a shelf of pocket books across the first screen, the full list below it. Taken from a
-   bookshelf-hero brief and turned right to left: books run leftwards, a book turns out to show its front
-   (on its left side, as a Persian book is bound on the right), everything set in Kahroba. */
+/* The library, laid out as a book is: a title page with the search field, the subjects as its contents, the
+   books as flat fronts (or as a list), an index of authors, subjects and publishers, and a colophon. Right to
+   left, everything set in Kahroba. The fronts themselves are in covers.css. */
 
 .lib {
   --paper: #efe8da; --top: #ece5d6; --sheet: #f6f1e6; --l-ink: #1d1915; --l-muted: #6f665c; --acc: #c8372b;
-  --rule: rgb(29 25 21 / .78); --ease: cubic-bezier(.2,.8,.2,1);
-  --H: min(46vh, 31vw);
-  position: relative; min-height: 100svh; background: var(--paper); color: var(--l-ink);
-  overflow-x: clip; user-select: none; -webkit-user-select: none;
+  --rule: rgb(29 25 21 / .78); --hair: rgb(29 25 21 / .2); --ease: cubic-bezier(.2,.8,.2,1);
+  --bar: calc(84px + env(safe-area-inset-top, 0px)); --pad: 32px; --cols: 6;
+  position: relative; min-height: 100svh; background: var(--paper); color: var(--l-ink); overflow-x: clip;
 }
-:root[data-rt="dark"] .lib { --paper: #141110; --top: #1a1816; --sheet: #1b1715; --l-ink: #ede6dc; --l-muted: #9b9187; --acc: #d2372a; --rule: rgb(237 230 220 / .85); }
-@media (max-width: 767px) { .lib { --H: min(60vw, 40svh); } }
+:root[data-rt="dark"] .lib { --paper: #141110; --top: #1a1816; --sheet: #1b1715; --l-ink: #ede6dc; --l-muted: #9b9187; --acc: #d2372a;
+  --rule: rgb(237 230 220 / .85); --hair: rgb(237 230 220 / .2); }
+@media (max-width: 1199px) { .lib { --cols: 5; } }
+@media (max-width: 959px) { .lib { --cols: 4; } }
+@media (max-width: 767px) { .lib { --bar: calc(64px + env(safe-area-inset-top, 0px)); --pad: 16px; } }
+@media (max-width: 599px) { .lib { --cols: 3; } }
 
 .lbl { font: 600 .66rem/1 var(--ui); letter-spacing: .04em; white-space: nowrap; }
 .box { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border: 1px solid var(--rule); }
-
-/* the first screen holds the shelf; everything in it is placed against its centre */
-.hero { position: relative; height: 100svh; min-height: 560px; overflow: clip; }
+.lib :focus-visible { outline-color: var(--acc); border-radius: 0; }
 
 /* ---- top bar */
 /* A solid, fixed header in the page's own colour. iPhone Safari (26) blurs the top of a page that has none, smearing
    the logo and the search button; on سُرایش only the fixed-header variants stayed sharp (Navid, 2026-11-18).
    It sits above the paper grain, flat in the grain's average colour (--top), which is also theme-color: Safari paints
    the strip under the status bar flat, so a header in the bare paper colour showed there a shade off the page. */
-.l-top { position: fixed; inset: 0 0 auto; z-index: 41; height: calc(84px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 32px 0;
-  background: var(--top); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.l-top { position: fixed; inset: 0 0 auto; z-index: 41; height: var(--bar); padding: env(safe-area-inset-top, 0px) var(--pad) 0;
+  background: var(--top); border-bottom: 1px solid transparent; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
 .l-top > :first-child { justify-self: start; }
 .l-top > :last-child { justify-self: end; }
+/* A hairline under it once the page has moved, where the browser can tie that to the scroll. */
+@supports (animation-timeline: scroll()) {
+  .l-top { animation: l-top-rule linear both; animation-timeline: scroll(root); animation-range: 0 90px; }
+  @keyframes l-top-rule { to { border-bottom-color: var(--hair); } }
+}
 .logo { display: grid; justify-items: center; gap: 4px; color: var(--acc); }
 .logo b { font: 800 1.45rem/1 var(--ui); letter-spacing: -.01em; }
 .logo small { font: 600 .5rem/1 var(--ui); letter-spacing: .38em; padding-left: .38em; direction: ltr; }
+.l-top .box { position: relative; }
+.l-top .box::after { content: ''; position: absolute; inset: -12px -10px; }  /* a finger's width to hit, drawn no bigger */
 .l-find { gap: 6px; cursor: pointer; }
 .l-find svg { width: 13px; height: 13px; stroke-width: 2; }
 
-/* ---- shelves (tabs) */
-.l-tabs { position: absolute; z-index: 20; left: 50%; top: calc(50% - var(--H) / 2 - 86px); transform: translateX(-50%); display: flex; }
-.l-tabs button { position: relative; z-index: 1; height: 25px; padding: 0 12px; border: 1px solid var(--rule); margin-inline-start: -1px;
+/* ---- title page */
+.mast { padding: calc(var(--bar) + clamp(26px, 6vh, 64px)) var(--pad) clamp(26px, 4.6vh, 46px); text-align: center; }
+.mast h2 { font: 800 clamp(2.3rem, 5.2vw, 4.2rem)/1.25 var(--ui); letter-spacing: -.02em; }
+.lead { margin-top: .3em; font: 400 clamp(.95rem, 1.3vw, 1.12rem)/1.8 var(--ui); color: var(--l-muted); }
+.m-search { display: flex; align-items: center; gap: 12px; width: min(100%, 620px); height: 58px; margin: clamp(18px, 3.2vh, 30px) auto 0; padding: 0 18px;
+  border: 1px solid var(--rule); scroll-margin-top: calc(var(--bar) + 12px); transition: box-shadow .35s var(--ease); }
+.m-search:focus-within { box-shadow: inset 0 0 0 1px var(--l-ink); }
+.m-search > svg { flex: none; width: 19px; height: 19px; color: var(--l-muted); }
+.m-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; color: inherit;
+  font: 400 1.08rem var(--ui); outline: none; -webkit-appearance: none; appearance: none; }
+.m-search input::placeholder { color: var(--l-muted); opacity: .85; }
+.m-search input::-webkit-search-cancel-button, .m-search input::-webkit-search-decoration { display: none; }
+.m-search kbd { color: var(--l-muted); border-color: var(--hair); font-family: inherit; }
+.m-search:focus-within kbd, .m-search:has(input:not(:placeholder-shown)) kbd { display: none; }
+@media not ((hover: hover) and (pointer: fine)) { .m-search kbd { display: none; } }  /* the key that jumps to the field, where there is a keyboard */
+.m-search button { flex: none; width: 34px; height: 34px; margin-inline-end: -8px; display: grid; place-items: center; color: var(--l-muted); }
+.m-search button svg { width: 15px; height: 15px; stroke-width: 2; }
+.m-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 0; margin-top: 18px; color: var(--l-muted); }
+.m-stats span + span::before { content: '·'; margin: 0 12px; }
+.m-stats b { color: var(--l-ink); font-weight: 700; }
+.m-resume { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; margin-top: 18px; color: var(--l-muted); }
+.m-resume i { font-style: normal; font-weight: 500; opacity: .7; }
+
+/* ---- the books */
+.catalog, .index, .l-foot { width: min(1240px, 100% - 2 * var(--pad)); margin-inline: auto; }
+/* Until the catalogue has arrived there is only the title page. */
+.lib:not(.ready) :is(.m-stats, .catalog, .index) { visibility: hidden; }
+.catalog { scroll-margin-top: calc(var(--bar) + 22px); }
+
+/* boxed labels in a row; the red block (.ind) slides under the chosen one */
+.l-tabs { position: relative; display: flex; flex-wrap: wrap; justify-content: center; padding: 1px 0 0; padding-inline-start: 1px; }
+.l-tabs button { position: relative; z-index: 1; height: 26px; padding: 0 12px; border: 1px solid var(--rule); margin: -1px 0 0; margin-inline-start: -1px;
   transition: color .45s var(--ease); }
+.l-tabs button i { margin-inline-start: 6px; font-style: normal; font-weight: 500; opacity: .6; }
+.l-tabs button.none { color: var(--l-muted); }
 .l-tabs button[aria-pressed="true"] { color: #fff; }
-.l-tabs .ind { position: absolute; top: 0; left: 0; height: 25px; background: var(--acc);
-  transition: width .6s var(--ease), transform .6s var(--ease); }
+.l-tabs .ind { position: absolute; top: 0; left: 0; width: 0; height: 0; background: var(--acc);
+  transition: width .6s var(--ease), height .6s var(--ease), transform .6s var(--ease), opacity .3s; }
 
-/* ---- the shelf, in 3D */
-.shelf { position: absolute; left: 0; right: 0; top: calc(50% - var(--H) / 2 - 40px); height: calc(var(--H) + 80px);
-  perspective: 2200px; perspective-origin: 50% 50%; touch-action: pan-y; z-index: 10; }
-.stage { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
-.tape { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; cursor: pointer; }
-.face { position: absolute; top: calc(var(--Hpx) / -2); height: var(--Hpx); backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  overflow: hidden; }
-.face > .shd { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }  /* set by shelf.js as a book turns */
-.face.sp { width: var(--ws); left: calc(var(--ws) / -2); transform: translateZ(calc(var(--d) / 2));
-  box-shadow: 0 30px 50px -26px rgb(0 0 0 / .95); }  /* each book's own shadow on the shelf, as the fronts have */
-.face.cv { width: var(--d); left: calc(var(--d) / -2); transform: rotateY(-90deg) translateZ(calc(var(--ws) / 2));
-  box-shadow: 0 30px 60px -28px rgb(0 0 0 / .9); overflow: visible; }
-/* Worn corners: each a little rounder than the next, as a paperback's get from pockets and shelves. In % of the
-   face, so the curve is the same on a front, a spine and the small fronts in the list. */
-.pb, .face.cv { border-radius: 3% 1.625% 1.25% 2.25% / 1.875% 1% .775% 1.425%; }  /* right: the spine side, half as round; left: the open side, half as round again */
-.ps, .face.sp { border-radius: 7% 9.5% 8% 6% / .95% 1.25% 1.1% .8%; }
+.c-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; min-height: 54px; margin-top: 30px; padding: 12px 0; border-top: 1px solid var(--rule); }
+.c-what { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.chip, .m-resume a { gap: 7px; height: 26px; max-width: 100%; border-color: var(--acc); color: var(--acc); }
+:is(.chip, .m-resume a) span { overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) { .m-resume a:hover { background: var(--acc); color: #fff; } }
+.chip svg { flex: none; width: 10px; height: 10px; stroke-width: 2.4; }
+.c-sort { position: relative; gap: 7px; height: 26px; cursor: pointer; }
+.c-sort span { font-weight: 500; color: var(--l-muted); }
+.c-sort b { font-weight: inherit; }
+.c-sort svg { width: 8px; height: 5px; stroke-width: 1.6; }
+/* The picker itself lies unseen over the label, at 16px: iPhone Safari zooms in on a smaller control. */
+.c-sort select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+.c-sort:focus-within { outline: 2px solid var(--acc); outline-offset: 3px; }
 
-/* ---- pocket-book cover */
-.pb, .ps { --pb-paper: #efe5cc; --pb-ink: #1b1714; --pb-second: #c8372b;
-  position: relative; width: 100%; height: 100%; container-type: size; background: var(--pb-paper); color: var(--pb-ink); overflow: hidden; }
-/* Padding in % of the face: cqw here would resolve against the viewport, not the cover. */
-.pb { display: flex; flex-direction: column; padding: 7% 8% 8%; }
-.pb::after, .ps::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .55;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .33 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    radial-gradient(120% 90% at 50% 45%, transparent 60%, rgb(60 40 20 / .28));
+.books { list-style: none; margin: 0; padding: 0; }
+.books.grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 44px 36px; padding-top: 22px; }
+.bk { display: block; }
+/* Flat on the paper: a close shadow where the book touches it, a soft one where it lifts. */
+.bk .cv { box-shadow: 0 1px 2px rgb(40 26 12 / .28), 0 14px 22px -14px rgb(40 26 12 / .62); transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
+.bk b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 14px; font: 600 1rem/1.5 var(--ui); transition: color .3s; }
+.bk small { display: block; margin-top: 1px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .8rem; line-height: 1.6; color: var(--l-muted); }
+.bk-p { display: block; margin-top: 8px; color: var(--acc); }
+@media (hover: hover) {
+  .bk:hover .cv { transform: translateY(-6px); box-shadow: 0 2px 3px rgb(40 26 12 / .22), 0 26px 30px -18px rgb(40 26 12 / .66); }
+  .bk:hover b, .rw:hover b { color: var(--acc); }
 }
-/* Wear: one pattern for every front and one for every spine, at 70 %. Not flipped: the front's crease runs by
-   its right edge, where a Persian book's spine is. The spine pattern is stretched a little to the spine's width. */
-.pb::before, .ps::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .7;
-  background: center / 100% 100% no-repeat; }
-.pb::before { background-image: url(../img/wear-cover.png); }
-.ps::before { background-image: url(../img/wear-spine.png); }
-.pb-top { display: flex; justify-content: space-between; align-items: center; }
-.pb-mark { font: 800 5.4cqw/1 var(--ui); letter-spacing: -.01em; }
-.pb-art { flex: 1; width: 100%; height: auto; min-height: 0; margin: 5cqw 0 3cqw; }
-.pb-art .ink { fill: var(--pb-ink); stroke: var(--pb-ink); stroke-linecap: butt; stroke-linejoin: miter; }  /* square ends, as cut, not the icons' round ones */
-.pb-title { margin: 0; font: 800 11.5cqw/1.12 var(--ui); letter-spacing: -.02em; text-wrap: balance; }
-.pb-author { margin-top: 6cqw; font: 600 5.6cqw/1.3 var(--ui); opacity: .82; }
-.pb-seal { position: absolute; left: 7cqw; bottom: 7cqw; width: 15cqw; height: 15cqw; }
-.pb.dark, .ps.dark { --lg-bg: #fff; --lg-fg: #231f20; }
-/* The house grain over the whole face and spine, in overlay at 30 %. */
-.pb-grain { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: .3; mix-blend-mode: overlay;
-  background: url(../img/grain.jpg) center / cover; }
+.bk:active .cv { transform: scale(.985); transition-duration: .15s; }
+.books.rise > li { animation: bk-rise .8s var(--ease) both; animation-delay: calc(var(--i, 24) * 40ms); }
+@keyframes bk-rise { from { opacity: 0; transform: translateY(20px); } }
+:root[data-rt="dark"] .bk .cv { box-shadow: 0 0 0 1px rgb(237 230 220 / .07), 0 14px 22px -14px #000; }
 
-.ps { display: flex; flex-direction: column; align-items: center; }
-.ps-title { flex: 1; min-height: 0; margin-top: 40cqw; writing-mode: vertical-rl; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  text-align: left; font: 800 36cqw/1.5 var(--ui); letter-spacing: -.01em; }  /* left is the top here; one size for every title; the line-height keeps the letters uncut */
-.ps-title.long { font-size: 30cqw; }
-.ps-author { writing-mode: vertical-rl; margin: 10cqw 0 28cqw; font: 600 32cqw/1.4 var(--ui); opacity: .8; white-space: nowrap; }
-.ps-mark { flex: none; width: 58cqw; height: 58cqw; margin-bottom: 16cqw; }
+.books.list { border-top: 1px solid var(--hair); }
+.rw { display: grid; grid-template-columns: 44px minmax(0, 2.2fr) minmax(0, .9fr) minmax(0, 1.4fr) 6rem; align-items: center; gap: 22px; padding: 13px 4px;
+  border-bottom: 1px solid var(--hair); }
+.rw .cv { box-shadow: 0 6px 14px -8px rgb(0 0 0 / .6); }
+.rw-t b { display: block; font: 600 1.12rem/1.45 var(--ui); transition: color .3s; }
+.rw-t small, .rw-s, .rw-p, .rw-n { font-size: .82rem; color: var(--l-muted); }
+.rw-n { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-/* ---- caption, arrows */
-.cap { position: absolute; z-index: 20; left: 50%; top: calc(50% + var(--H) / 2 + 30px); transform: translateX(-50%); display: grid; justify-items: center; gap: 9px; pointer-events: none; }
-.cap .m { position: relative; overflow: hidden; width: min(84vw, 760px); text-align: center; }
-.cap .m > span { display: block; }
-.cap .m > span + span { position: absolute; inset: 0; }
-.c-title { font: 600 2rem/1.6 var(--ui); }
-.c-sub { color: var(--acc); font-weight: 500; }
-.c-meta { font: 500 .74rem/1.3 var(--ui); color: var(--l-muted); }
-.arr { position: absolute; z-index: 20; top: calc(50% + var(--H) / 2 + 36px); width: 44px; height: 44px; display: grid; place-items: center; }
-.arr svg { width: 20px; height: 12px; stroke-width: 1.3; }
-.arr.prev { right: 20px; }
-.arr.next { left: 20px; }
-.l-down { position: absolute; z-index: 20; bottom: 26px; left: 50%; transform: translateX(-50%); gap: 7px; }
-.l-down svg { width: 11px; height: 11px; stroke-width: 2; }
+.c-more { display: flex; align-items: center; height: 46px; margin: 48px auto 0; padding: 0 26px; border: 1px solid var(--acc); color: var(--acc); font: 700 .9rem/1 var(--ui); }
+@media (hover: hover) { .c-more:hover { background: var(--acc); color: #fff; } }
+.c-empty { padding: 64px 0 30px; text-align: center; color: var(--l-muted); }
+.c-empty button { color: var(--acc); text-decoration: underline; text-underline-offset: 4px; }
 
-/* ---- the full list */
-.catalog { position: relative; z-index: 5; max-width: 980px; margin: 0 auto; padding: 40px 28px 90px;
-  scroll-margin-top: calc(44px + env(safe-area-inset-top, 0px)); }  /* the search field lands below the fixed header */
-.cat-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 30px; padding-bottom: 18px; border-bottom: 1px solid var(--rule); }
-.cat-head h2 { font: 600 1.9rem/1.2 var(--ui); }
-.l-search { display: flex; align-items: center; gap: 8px; height: 40px; min-width: min(100%, 320px); padding: 0 12px; border: 1px solid var(--rule); }
-.l-search svg { width: 16px; height: 16px; flex: none; color: var(--l-muted); }
-.l-search input { flex: 1; min-width: 0; border: 0; background: none; color: inherit; font: 400 .95rem var(--ui); outline: none; user-select: text; -webkit-user-select: text; }
-.cat-list { list-style: none; margin: 0; padding: 0; }
-.cat-list a { display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 18px; padding: 14px 4px; border-bottom: 1px solid color-mix(in srgb, var(--rule) 25%, transparent); }
-.cat-list .mini { width: 46px; aspect-ratio: 4.25 / 6.87; box-shadow: 0 6px 14px -8px rgb(0 0 0 / .6); border-radius: 1px; overflow: hidden; }
-.cat-list b { display: block; font: 600 1.15rem/1.4 var(--ui); }
-.cat-list small { color: var(--l-muted); font-size: .84rem; }
-.cat-list .pct { font-size: .78rem; color: var(--l-muted); font-variant-numeric: tabular-nums; }
-@media (hover: hover) { .cat-list a:hover b { color: var(--acc); } }
-.cat-empty { padding: 30px 4px; color: var(--l-muted); }
-.l-foot { position: relative; z-index: 5; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; max-width: 980px; margin: 0 auto;
-  padding: 0 28px calc(28px + env(safe-area-inset-bottom, 0px)); color: var(--l-muted); }
+/* ---- the index: names and how many books each has, with a book's dotted leaders between */
+.index { margin-top: clamp(72px, 13vh, 130px); scroll-margin-top: calc(var(--bar) + 24px); }
+.ix-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 30px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.ix-head h2 { font: 600 1.9rem/1.2 var(--ui); }
+.ix-letters { justify-content: flex-start; margin-top: 20px; }
+.ix-letters button { min-width: 36px; padding: 0 3px; font-size: .78rem; letter-spacing: 0; }
+.ix-list { list-style: none; margin: 0; padding: 16px 0 0; columns: 3; column-gap: 64px; }
+.ix-list li { break-inside: avoid; }
+.ix-list button { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 7px 0; text-align: start; }
+.ix-list span { transition: color .3s; }
+.ix-list i { flex: 1; min-width: 20px; border-bottom: 1px dotted var(--l-muted); transform: translateY(-.28em); }
+.ix-list b { font: 600 .8rem/1 var(--ui); color: var(--l-muted); font-variant-numeric: tabular-nums; }
+.ix-list [aria-current="true"] span { color: var(--acc); }
+@media (hover: hover) { .ix-list button:hover span { color: var(--acc); } }
+@media (max-width: 959px) { .ix-list { columns: 2; column-gap: 40px; } }
+
+/* ---- colophon */
+.l-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 20px; margin-top: clamp(64px, 11vh, 110px);
+  padding: 22px 0 calc(28px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--hair); color: var(--l-muted); }
 .l-foot a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---- paper grain over the whole library */
@@ -133,30 +151,11 @@
 :root[data-rt="dark"] .grain { mix-blend-mode: screen;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .85 0 0 0 0 .8 0 0 0 0 .74 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
-/* ---- the custom cursor, on mouse and trackpad only */
-.cursor { display: none; }
-@media (pointer: fine) {
-  .lib, .lib button, .lib a { cursor: none; }
-  .lib .l-search input { cursor: text; }
-  .cursor { display: block; position: fixed; left: 0; top: 0; z-index: 100; width: 58px; height: 58px; margin: -29px 0 0 -29px; pointer-events: none; }
-  .cursor .ring { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--l-ink);
-    transition: transform .5s var(--ease), background-color .4s var(--ease), border-color .4s var(--ease); }
-  .cursor .dot { position: absolute; left: 26px; top: 26px; width: 6px; height: 6px; border-radius: 50%; background: var(--l-ink); transition: transform .4s var(--ease); }
-  .cursor span { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 700 .7rem/1 var(--ui); transform: scale(0); transition: transform .45s var(--ease); }
-  .cursor.spine .ring { transform: scale(.72); }
-  .cursor.btn .ring { transform: scale(.55); }
-  .cursor.btn .dot { transform: scale(0); }
-  .cursor.open .ring { transform: scale(1.75); background: var(--acc); border-color: var(--acc); }
-  .cursor.open .dot { transform: scale(0); }
-  .cursor.open span { transform: scale(1); }
-  .cursor.off { visibility: hidden; }
-}
-
 /* ---- book detail: a sheet of paper grown out of the front */
 .detail { position: fixed; inset: 0; z-index: 60; visibility: hidden; background: var(--sheet); color: var(--l-ink);
   display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; padding: 110px 7vw 56px 6vw; overflow: hidden; }
 .detail.on { visibility: visible; }
-/* While a book's page is open the shelf behind it stays put: no scrolling through, no chaining from the page. */
+/* While a book's page is open the library behind it stays put: no scrolling through, no chaining from the page. */
 html:has(.detail.on) { overflow: hidden; }
 .detail { overscroll-behavior: contain; }
 .d-close { position: absolute; top: 30px; right: 32px; }
@@ -165,6 +164,7 @@ html:has(.detail.on) { overflow: hidden; }
 .d-text .m { overflow: hidden; }
 .d-text .m > * { display: block; }
 .d-sub { color: var(--acc); }
+@media (hover: hover) { .d-sub button:hover { text-decoration: underline; text-underline-offset: 4px; } }
 .d-title { font: 600 clamp(44px, 5.4vw, 84px)/1.1 var(--ui); letter-spacing: -.01em; }
 .d-meta { color: var(--l-muted); }
 .d-blurb { font: 400 1.08rem/1.95 var(--ui); max-width: 42ch; }
@@ -176,20 +176,28 @@ html:has(.detail.on) { overflow: hidden; }
   -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 
 @media (max-width: 767px) {
-  .l-top { height: calc(64px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 16px 0; }
   .logo b { font-size: 1.15rem; }
   .logo small { font-size: .42rem; }
   .lbl { font-size: .6rem; }
-  .l-top > :first-child { visibility: hidden; }
-  .l-tabs { top: calc(50% - var(--H) / 2 - 70px); }
-  .l-tabs button { padding: 0 8px; }
-  .c-title { font-size: 1.55rem; }
-  .arr.prev { right: 6px; } .arr.next { left: 6px; }
-  .catalog { padding: 30px 18px 70px; }
+  .m-search { height: 52px; padding: 0 14px; }
+  .l-tabs button { height: 30px; padding: 0 9px; }
+  .ix-letters button { height: 34px; padding: 0 3px; }
+  .rw { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 14px; }
+  .rw-s, .rw-p { display: none; }
   .detail { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: start; gap: 24px; padding: 84px 22px 40px; overflow-y: auto; }
   .d-art { order: -1; height: 46svh; }
   .d-close { top: 20px; right: 16px; }
   .d-logo { height: 64px; }
   .d-title { font-size: 42px; }
   .d-blurb { font-size: 1rem; }
+}
+@media (max-width: 599px) {
+  .books.grid { gap: 24px 12px; padding-top: 14px; }
+  .bk b { margin-top: 10px; font-size: .84rem; }
+  .bk small { font-size: .72rem; }
+  .ix-list { columns: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .l-tabs .ind, .l-tabs button, .bk .cv, .bk b, .rw-t b, .m-search, .ix-list span { transition: none; }
+  .books.rise > li { animation: none; }
 }
