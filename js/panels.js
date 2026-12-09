@@ -119,11 +119,11 @@ function empty(list, title, hint) {
 }
 function renderToc() {
   for (const b of $('toc').querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
-  const list = $('tocList'), st = pager.state();
+  const list = $('tocList');
   list.textContent = '';
   if (tab === 'chapters') {
     const at = pager.chapterIndex();
-    book.chapters.forEach((c, i) => list.append(row({ title: c.title, n: st.chapterPages[i] + 1, current: i === at, k: c.k })));
+    book.chapters.forEach((c, i) => list.append(row({ title: c.title, n: pager.pageOfK(c.k) + 1, current: i === at, k: c.k })));
   } else if (tab === 'marks') {
     const ms = [...marks()].sort((x, y) => x.k - y.k);
     if (!ms.length) empty(list, 'هنوز نشانکی نگذاشته‌اید', 'دکمهٔ نشانک بالای صفحه را بزنید تا این صفحه این‌جا بماند.');
@@ -138,7 +138,7 @@ function renderToc() {
 }
 
 function flash(a, b) {
-  const els = book.entries.slice(a, b + 1).map((e) => e.el);
+  const els = book.entries.slice(a, b + 1).map((e) => e.el).filter(Boolean);
   els.forEach((el) => { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); });
   setTimeout(() => els.forEach((el) => el.classList.remove('flash')), 1700);
 }
@@ -150,7 +150,7 @@ const norm = (t) => t.replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[آ
 function buildIndex() {
   let s = '';
   const starts = [];
-  for (const e of book.entries) { starts.push(s.length); s += norm(e.el.textContent); }
+  for (const e of book.entries) { starts.push(s.length); s += norm(e.t); }
   index = { s, starts };
 }
 function wordAt(i) {  // the last word starting at or before letter i

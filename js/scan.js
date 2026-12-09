@@ -67,7 +67,7 @@ function show(entry) {
   const pop = $('pop');
   const type = parseFloat(getComputedStyle($('prose')).fontSize) || 18;
   draw(window_(entry, pop.clientWidth - 28, type * INK));  // 28: the card's side padding
-  $('crop').setAttribute('aria-label', `تصویر اسکن کلمهٔ «${entry.el.textContent}» در سطرش`);
+  $('crop').setAttribute('aria-label', `تصویر اسکن کلمهٔ «${entry.t}» در سطرش`);
   document.querySelectorAll('.w.active').forEach((x) => x.classList.remove('active'));
   entry.el.classList.add('active');
   const r = entry.el.getBoundingClientRect(), m = 12;

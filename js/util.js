@@ -6,7 +6,7 @@ export const PUNCT = /^[.،:؛!؟)»\]]+$/;
 export function textOf(entries, a, b) {
   let s = '';
   for (let k = Math.max(0, a); k <= Math.min(b, entries.length - 1); k++) {
-    const t = entries[k].el.textContent;
+    const t = entries[k].t;
     s += (s && !PUNCT.test(t) ? ' ' : '') + t;
   }
   return s;
