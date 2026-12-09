@@ -70,7 +70,7 @@ $('turnNext').addEventListener('click', () => turn(1));
 $('turnPrev').addEventListener('click', () => turn(-1));
 
 addEventListener('keydown', (e) => {
-  if (!view().open || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea') || (e.key === ' ' && e.target.closest('.fn')) || document.querySelector('.sheet:not([hidden])')) return;
+  if (!view().open || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea') || (e.key === ' ' && e.target.closest('.fn')) || document.querySelector('.sheet:not([hidden]), .scanpage.open')) return;
   const next = { ArrowLeft: 1, PageDown: 1, ' ': 1, ArrowRight: -1, PageUp: -1 }[e.key];
   if (!next || (view().mode === 'scroll' && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
   e.preventDefault();

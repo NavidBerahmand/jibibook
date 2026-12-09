@@ -81,6 +81,23 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .pop .label { font-size: .74rem; color: var(--muted); margin: 0 4px; }
 .pop .lb-x { width: 32px; height: 32px; }
 
+/* The whole scanned page, for books trying it in place of the line card */
+.scanpage { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center;
+  padding: max(8px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  opacity: 0; pointer-events: none; transition: opacity .2s; }
+.scanpage.open { opacity: 1; pointer-events: auto; }
+.sp-top { display: flex; flex: none; align-items: center; justify-content: space-between; width: 100%; max-width: 900px; height: 44px; }
+.sp-top .label { font-size: .74rem; color: var(--muted); margin: 0 4px; }
+.sp-frame { position: relative; margin: auto; aspect-ratio: var(--ar, .68); width: min(100%, calc((100dvh - 120px) * var(--ar, .68)));
+  border-radius: 6px; overflow: hidden; background: #fff; box-shadow: 0 18px 50px rgb(15 18 10 / .28); }
+.sp-frame img { display: block; width: 100%; height: 100%; }
+:root[data-rt="dark"] .sp-frame { background: #23261d; }
+:root[data-rt="dark"] .sp-frame img { filter: invert(1) sepia(.15) brightness(.9); }
+.sp-mark { position: absolute; border: 2.5px solid var(--accent); border-radius: 5px;
+  background: color-mix(in srgb, var(--accent) 34%, transparent); animation: sp-mark 1.2s ease-out; }
+@keyframes sp-mark { 0%, 40% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+
 /* Footnotes: the number after its word, and the note in a card like the scan's */
 .fn { position: relative; margin-inline-start: .08em; font-size: .62em; font-weight: 600; line-height: 0;
   vertical-align: super; color: var(--accent); cursor: pointer; border-radius: 4px; }
@@ -90,7 +107,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .note-t { margin: 0 4px; font-family: var(--read-font, var(--ui)); font-size: calc(var(--text-size) * .88);
   line-height: 1.85; color: var(--text); text-align: start; max-height: 45vh; overflow-y: auto; }
 
-@media (prefers-reduced-motion: reduce) { .pop { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pop, .scanpage { transition: none; } .sp-mark { animation: none; } }
 
 /* ---- loading a book */
 .loading { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #efe8da;
