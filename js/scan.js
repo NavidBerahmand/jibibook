@@ -68,14 +68,18 @@ export const peek = (k) => { showPage(entries[k]); $('scanPage').classList.add('
 
 // The whole scanned page, fitted to the screen, with the word's box marked on it.
 function showPage(entry) {
-  const { page, line, i } = entry, t = line.words[i], pad = .12 * lineHeight(page), m = $('spMark');
+  const { page, line, i } = entry, t = line.words[i], lh = lineHeight(page), m = $('spMark');
   const pct = (v, of) => `${(100 * v) / of}%`;
   $('spFrame').style.setProperty('--ar', page.w / page.h);
   $('spImg').src = image(book.dir, page).src;
   $('spImg').alt = `صفحهٔ اسکن‌شدهٔ کتاب، با کلمهٔ «${entry.t}» نشان‌دار`;
-  Object.assign(m.style, { left: pct(t.x0 - pad, page.w), width: pct(t.x1 - t.x0 + 2 * pad, page.w),
-    top: pct(line.box[1] - pad, page.h), height: pct(line.box[3] - line.box[1] + 2 * pad, page.h), animation: 'none' });
-  void m.offsetWidth; m.style.animation = '';  // replay the pulse for each word
+  // A pool of light centred on the word, a little wider than it and about three lines tall
+  const w = t.x1 - t.x0 + 2.6 * lh, h = 3 * lh, cx = (t.x0 + t.x1) / 2, cy = (line.box[1] + line.box[3]) / 2;
+  for (const el of [m, $('spGlow')]) {
+    Object.assign(el.style, { left: pct(cx - w / 2, page.w), width: pct(w, page.w),
+      top: pct(cy - h / 2, page.h), height: pct(h, page.h), animation: 'none' });
+    void el.offsetWidth; el.style.animation = '';  // replay the fade-in for each word
+  }
   document.querySelectorAll('.w.active').forEach((x) => x.classList.remove('active'));
   entry.el.classList.add('active');
   $('scanPage').classList.add('open');
