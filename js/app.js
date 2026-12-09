@@ -8,7 +8,7 @@ import { prepare as prepareCovers } from './covers.js';
 import { $, fa, PUNCT } from './util.js';
 
 // Shown small in the library's footer, as in سُرایش. Bump it with every release.
-const VERSION = '0.2.14';
+const VERSION = '0.2.15';
 $('ver').textContent = `نسخه ${fa(VERSION)}`;
 // Spaces are spans of their own so a highlight can colour the stretched space between two justified words.
 const SPACE = Object.assign(document.createElement('span'), { className: 'sp', textContent: ' ' });
@@ -39,17 +39,28 @@ async function showLibrary() {
 }
 
 // Paragraphs follow the scan: a line indented at the start opens one, a line stopping short ends it, a centred
-// line is a heading. A heading, or else every tenth printed page, is a chapter in the contents.
+// line stands alone. The book opens on a title page; each chapter (edits.py marks them) starts a new page, its
+// heading a third of the way down. A book with no chapters marked gets one every tenth printed page.
 function build(book, marks) {
   const prose = $('prose'), entries = [], chapters = [];
-  prose.textContent = '';
-  let para = null;
-  const open = (cls) => { para = document.createElement('p'); if (cls) para.className = cls; prose.append(para); };
+  prose.replaceChildren(titlePage(book));
+  let para = null, opening = false;
+  const open = (cls) => {
+    para = document.createElement('p');
+    para.className = [cls, opening && 'ch'].filter(Boolean).join(' ');
+    opening = false;
+    prose.append(para);
+  };
   for (const page of book.pages) {
-    page.lines.forEach((line, li) => {
+    page.lines.forEach((line) => {
       const f = line.f || '';
-      if (!para || f.includes('s') || f === 'c') open(f === 'c' ? 'c' : '');
-      if (f === 'c') chapters.push({ title: line.words.map((w) => w.t).join(' '), k: entries.length });
+      if (line.ch) {
+        opening = true;
+        chapters.push({ title: line.ch, k: entries.length });
+        if (line.mk) { open('h mk'); para.textContent = line.mk; para = null; }
+      }
+      const head = f.includes('h');
+      if (!para || head || f.includes('s') || f === 'c' || opening) open(head ? 'h' : f === 'c' ? 'c' : '');
       line.words.forEach((w, i) => {
         const s = Object.assign(document.createElement('span'), { className: 'w', textContent: w.t });
         s.dataset.k = entries.length;
@@ -57,7 +68,7 @@ function build(book, marks) {
         if (para.lastChild && !PUNCT.test(w.t)) para.append(SPACE.cloneNode(true));
         para.append(s, ...marks(page, w));
       });
-      if (f.includes('e') || f === 'c') para = null;
+      if (head || f.includes('e') || f === 'c') para = null;
     });
   }
   prose.append(Object.assign(document.createElement('p'), { className: 'end', textContent: 'پایان' }));
@@ -69,6 +80,24 @@ function build(book, marks) {
     }
   } else if (chapters[0].k > 0) chapters.unshift({ title: 'آغاز کتاب', k: 0 });
   return { entries, chapters, byHeadings: chapters.some((c) => !c.title.startsWith('صفحهٔ') && c.title !== 'آغاز کتاب') };
+}
+
+// Title and author, then the edition the scans come from, as its own imprint gives it.
+function titlePage(book) {
+  const im = book.imprint || {};
+  const sec = Object.assign(document.createElement('section'), { className: 'tp' });
+  const line = (cls, text) => { if (text) sec.append(Object.assign(document.createElement('p'), { className: cls, textContent: text })); };
+  line('tp-title', book.title);
+  line('tp-author', book.author);
+  line('tp-tr', im.translator && `ترجمهٔ ${im.translator}`);
+  const pub = [im.publisher, im.place].filter(Boolean).join('، '), ed = [im.edition, im.year].filter(Boolean).join('، ');
+  if (pub || ed || im.note) {
+    sec.append(Object.assign(document.createElement('hr'), { className: 'tp-rule' }));
+    line('tp-imp', pub);
+    line('tp-imp', ed);
+    line('tp-imp', im.note);
+  }
+  return sec;
 }
 
 // A long book takes a moment to fetch and lay out; the loading screen covers it, and fades in only if it lasts.
