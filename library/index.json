@@ -156,43 +156,57 @@
  {
   "id": "sargozasht-e-kanduha",
   "title": "سرگذشت کندوها",
-  "author": "جلال آل احمد",
+  "author": "جلال آل‌احمد",
   "pages": 68,
   "cover": null
  },
  {
   "id": "panj-dastan",
   "title": "پنج داستان",
-  "author": "جلال آل احمد",
+  "author": "جلال آل‌احمد",
   "pages": 90,
   "cover": null
  },
  {
   "id": "khasi-dar-miqat",
   "title": "خسی در میقات",
-  "author": "جلال آل احمد",
+  "author": "جلال آل‌احمد",
   "pages": 171,
   "cover": null
  },
  {
   "id": "khedmat-o-khiyanat",
   "title": "در خدمت و خیانت روشنفکران",
-  "author": "جلال آل احمد",
+  "author": "جلال آل‌احمد",
   "pages": 209,
   "cover": null
  },
  {
   "id": "haft-maqale",
   "title": "هفت مقاله",
-  "author": "جلال آل احمد",
+  "author": "جلال آل‌احمد",
   "pages": 148,
   "cover": null
  },
  {
   "id": "se-maqale-digar",
   "title": "سه مقاله دیگر",
-  "author": "جلال آل احمد",
+  "author": "جلال آل‌احمد",
   "pages": 92,
+  "cover": null
+ },
+ {
+  "id": "velayat-e-ezrail",
+  "title": "سفر به ولایت عزرائیل",
+  "author": "جلال آل‌احمد",
+  "pages": 112,
+  "cover": null
+ },
+ {
+  "id": "safar-e-farang",
+  "title": "سفر فرنگ",
+  "author": "جلال آل احمد",
+  "pages": 229,
   "cover": null
  }
 ]
