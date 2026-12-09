@@ -41,6 +41,8 @@ const MOTIFS = {
   chandelier: `<path d="M16 54h68l-10 12H26z"/><circle cx="25" cy="30" r="7"/><circle cx="50" cy="22" r="7"/><circle cx="75" cy="30" r="7"/>|<path d="M50 4v14M30 66v10M40 66v14M50 66v18M60 66v14M70 66v10" fill="none" stroke-width="2"/><path d="M22 38h6v16h-6zM47 30h6v24h-6zM72 38h6v16h-6z"/><path d="M16 54h68" fill="none" stroke-width="3"/>`,
   cradle: `<path d="M20 44h60c0 18-12 28-30 28S20 62 20 44z"/>|<path d="M16 44h68" fill="none" stroke-width="3"/><path d="M30 68l-6 16M70 68l6 16" fill="none" stroke-width="2.6"/><path d="M10 80Q50 96 90 80" fill="none" stroke-width="3"/>`,
   fog: `<path d="M6 62q11-8 22 0q11-8 22 0q11-8 22 0q11-8 22 0V94H6z"/>|<path d="M10 18h80M22 28h56M10 38h80M26 48h48" fill="none" stroke-width="3"/><path d="M6 62q11-8 22 0q11-8 22 0q11-8 22 0q11-8 22 0" fill="none" stroke-width="2.6"/>`,
+  cage: `<path d="M26 86V46a24 24 0 0 1 48 0v40z"/>|<path d="M50 8v14M34 30v56M42 23v63M50 22v64M58 23v63M66 30v56" fill="none" stroke-width="1.8"/><circle cx="50" cy="8" r="3" fill="none" stroke-width="2"/><path d="M20 86h60M26 60h48" fill="none" stroke-width="3"/>`,
+  wall: `<path d="M12 22h76v42H12z"/><path d="M42 68h16l16 26H26z"/>|<path d="M12 22h76M12 36h76M12 50h76M12 64h76M31 22v14M69 22v14M50 36v14M24 36v14M76 36v14M31 50v14M69 50v14" fill="none" stroke-width="2.2"/><path d="M38 80q6-4 12 0q6-4 12 0M32 89q9-4 18 0q9-4 18 0" fill="none" stroke-width="2"/>`,
   moon: `<circle cx="50" cy="62" r="26"/>|<path d="M50 10l2.5 7.5l7.5 2.5l-7.5 2.5l-2.5 7.5l-2.5-7.5l-7.5-2.5l7.5-2.5zM20 24l1.5 4l4 1.5l-4 1.5l-1.5 4l-1.5-4l-4-1.5l4-1.5zM80 24l1.5 4l4 1.5l-4 1.5l-1.5 4l-1.5-4l-4-1.5l4-1.5z"/>`,
 };
 
