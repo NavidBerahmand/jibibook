@@ -44,6 +44,7 @@ const MOTIFS = {
   cage: `<path d="M26 86V46a24 24 0 0 1 48 0v40z"/>|<path d="M50 8v14M34 30v56M42 23v63M50 22v64M58 23v63M66 30v56" fill="none" stroke-width="1.8"/><circle cx="50" cy="8" r="3" fill="none" stroke-width="2"/><path d="M20 86h60M26 60h48" fill="none" stroke-width="3"/>`,
   wall: `<path d="M12 22h76v42H12z"/><path d="M42 68h16l16 26H26z"/>|<path d="M12 22h76M12 36h76M12 50h76M12 64h76M31 22v14M69 22v14M50 36v14M24 36v14M76 36v14M31 50v14M69 50v14" fill="none" stroke-width="2.2"/><path d="M38 80q6-4 12 0q6-4 12 0M32 89q9-4 18 0q9-4 18 0" fill="none" stroke-width="2"/>`,
   chessqueen: `<path d="M38 34h24l-4 40h-16z"/><path d="M28 84c0-8 8-12 22-12s22 4 22 12z"/>|<path d="M36 34l-6-16l10 8l10-14l10 14l10-8l-6 16z"/><circle cx="50" cy="9" r="3"/><path d="M36 50h28M34 74h32M22 86h56" fill="none" stroke-width="3"/>`,
+  beehive: `<path d="M22 84V58c0-18 12-32 28-32s28 14 28 32v26z"/>|<path d="M28 44h44M23 56h54M22 68h56M14 84h72" fill="none" stroke-width="2.6"/><path d="M50 18v8" fill="none" stroke-width="2.4"/><circle cx="50" cy="77" r="4.5"/>`,
   moon: `<circle cx="50" cy="62" r="26"/>|<path d="M50 10l2.5 7.5l7.5 2.5l-7.5 2.5l-2.5 7.5l-2.5-7.5l-7.5-2.5l7.5-2.5zM20 24l1.5 4l4 1.5l-4 1.5l-1.5 4l-1.5-4l-4-1.5l4-1.5zM80 24l1.5 4l4 1.5l-4 1.5l-1.5 4l-1.5-4l-4-1.5l4-1.5z"/>`,
 };
 

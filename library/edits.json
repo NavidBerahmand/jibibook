@@ -348,5 +348,12 @@
    {"p": 88, "head": "ماه عسل برای کید"},
    {"p": 107, "head": "هفتمین"}
   ]
+ },
+ "sargozasht-e-kanduha": {
+  "imprint": {"publisher": "رواق", "edition": "چاپ دوم", "year": "۱۳۵۰"},
+  "drop": [91],
+  "chapters": [
+   {"p": 11, "plain": true, "title": "سرگذشت کندوها"}
+  ]
  }
 }
