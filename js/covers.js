@@ -77,6 +77,7 @@ const MOTIFS = {
   padlock: `<path d="M24 46h52v44H24z"/>|<path d="M34 46V32c0-10 7-18 16-18s16 8 16 18v14" fill="none" stroke-width="5"/><circle cx="50" cy="62" r="6"/><path d="M47 64h6l2 14h-10z"/><path d="M24 52h52M24 84h52" fill="none" stroke-width="1.6"/>`,
   kashkul: `<path d="M14 54c10 4 26 6 36 6s26-2 36-6c-2 16-18 26-36 26S16 70 14 54z"/><path d="M10 50c4 2 8 3 12 3M90 50c-4 2-8 3-12 3" fill="none" stroke-width="4" stroke-linecap="round"/>|<path d="M50 14L22 56M50 14L78 56M50 14v44" fill="none" stroke-width="1.8"/><circle cx="50" cy="12" r="4"/><path d="M50 80v8" fill="none" stroke-width="2"/><path d="M46 88h8l-2 8h-4z"/>`,
   compass: `<circle cx="50" cy="52" r="34"/>|<circle cx="50" cy="52" r="28" fill="none" stroke-width="1.6"/><path d="M50 22l7 30h-14z"/><path d="M43 52h14l-7 30z" fill="none" stroke-width="1.8"/><circle cx="50" cy="52" r="3"/><path d="M50 10v6M46 12h8M22 52h4M74 52h4M50 84v4" fill="none" stroke-width="2"/>`,
+  kianicrown: `<path d="M22 80V40l14 14 14-22 14 22 14-14v40z"/>|<path d="M20 80h60v9H20z"/><path d="M24 68h52" fill="none" stroke-width="2"/><circle cx="50" cy="56" r="5"/><circle cx="35" cy="60" r="3"/><circle cx="65" cy="60" r="3"/><circle cx="22" cy="38" r="3"/><circle cx="78" cy="38" r="3"/><path d="M50 30c-6-6-6-16 0-24 6 8 6 18 0 24z"/>`,
   moon: `<circle cx="50" cy="62" r="26"/>|<path d="M50 10l2.5 7.5l7.5 2.5l-7.5 2.5l-2.5 7.5l-2.5-7.5l-7.5-2.5l7.5-2.5zM20 24l1.5 4l4 1.5l-4 1.5l-1.5 4l-1.5-4l-4-1.5l4-1.5zM80 24l1.5 4l4 1.5l-4 1.5l-1.5 4l-1.5-4l-4-1.5l4-1.5z"/>`,
 };
 
