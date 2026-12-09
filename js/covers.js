@@ -54,6 +54,7 @@ const MOTIFS = {
   eiffel: `<path d="M47 8h6l3 26l6 20l10 36H58c0-8-4-14-8-14s-8 6-8 14H28l10-36l6-20z"/>|<path d="M50 2v6M42 34h16M35 54h30M24 90h52" fill="none" stroke-width="3"/><path d="M47 8L38 54L28 90M53 8l9 46l10 36" fill="none" stroke-width="2"/><path d="M42 90c0-8 4-14 8-14s8 6 8 14" fill="none" stroke-width="2.4"/>`,
   sword: `<path d="M4 90L28 48l10 14l12-28l12 28l10-14l24 42z"/>|<circle cx="50" cy="8" r="4"/><path d="M50 12v8M40 20h20" fill="none" stroke-width="3"/><path d="M47 20h6v34l-3 6l-3-6z"/><path d="M4 90h92" fill="none" stroke-width="2.6"/>`,
   leaf: `<path d="M50 8C72 26 76 58 50 80C24 58 28 26 50 8z"/>|<path d="M50 14v80" fill="none" stroke-width="2.8"/><path d="M50 34l-12-8M50 34l12-8M50 48l-16-10M50 48l16-10M50 62l-14-10M50 62l14-10" fill="none" stroke-width="2"/><path d="M20 94h60" fill="none" stroke-width="2.6"/>`,
+  globe: `<circle cx="50" cy="44" r="30"/>|<circle cx="50" cy="44" r="30" fill="none" stroke-width="2.4"/><ellipse cx="50" cy="44" rx="13" ry="30" fill="none" stroke-width="2"/><path d="M20 44h60M24 30h52M24 58h52M50 14v60" fill="none" stroke-width="2"/><path d="M50 74v10M34 88h32" fill="none" stroke-width="3"/>`,
   moon: `<circle cx="50" cy="62" r="26"/>|<path d="M50 10l2.5 7.5l7.5 2.5l-7.5 2.5l-2.5 7.5l-2.5-7.5l-7.5-2.5l7.5-2.5zM20 24l1.5 4l4 1.5l-4 1.5l-1.5 4l-1.5-4l-4-1.5l4-1.5zM80 24l1.5 4l4 1.5l-4 1.5l-1.5 4l-1.5-4l-4-1.5l4-1.5z"/>`,
 };
 
