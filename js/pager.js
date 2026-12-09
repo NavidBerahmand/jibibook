@@ -127,7 +127,7 @@ function settle(k) {
   status(a, b);
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    if (book) set('progress', { ...get('progress', {}), [book.id]: { k: anchor, frac: total > 1 ? cur / (total - 1) : 1 } });
+    if (book) set('progress', { ...get('progress', {}), [book.id]: { k: anchor, frac: total > 1 ? cur / (total - 1) : 1, at: Date.now() } });
   }, 400);
 }
 

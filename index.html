@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>کتاب جیبی</title>
+<meta name="description" content="مرجع کتاب‌های فارسی: متن کامل هر کتاب، کنار اسکن چاپ اصلی‌اش.">
 <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
 <!-- Added to a phone's home screen, the library opens on its own, without the browser's bars -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,6 +20,7 @@
 <link rel="stylesheet" href="css/themes.css">
 <link rel="stylesheet" href="css/reader.css">
 <link rel="stylesheet" href="css/sheets.css">
+<link rel="stylesheet" href="css/covers.css">
 <link rel="stylesheet" href="css/library.css">
 </head>
 <body>
@@ -44,30 +46,44 @@
 </svg>
 
 <main id="lib" class="lib" hidden>
-  <section class="hero" aria-label="قفسهٔ کتاب‌ها">
-    <header class="l-top">
-      <span class="lbl" id="count"></span>
-      <h1 class="logo"><b>کتاب جیبی</b><small>JIBIBOOK</small></h1>
-      <button type="button" class="lbl box l-find" id="find"><svg><use href="#i-search"/></svg>جست‌وجو</button>
-    </header>
-    <nav class="l-tabs" id="tabs" aria-label="قفسه‌ها"><span class="ind" aria-hidden="true"></span></nav>
-    <div class="shelf" id="shelf"><div class="stage" id="stage" aria-hidden="true"></div></div>
-    <div class="cap" aria-live="polite">
-      <div class="m" id="capT" data-cls="c-title"></div>
-      <div class="m" id="capA" data-cls="c-sub lbl"></div>
-      <div class="m" id="capM" data-cls="c-meta"></div>
-    </div>
-    <button type="button" class="arr prev" id="prev" aria-label="کتاب قبلی"><svg viewBox="0 0 20 12"><path d="M14 1l5 5-5 5M19 6H1"/></svg></button>
-    <button type="button" class="arr next" id="next" aria-label="کتاب بعدی"><svg viewBox="0 0 20 12"><path d="M6 1L1 6l5 5M1 6h18"/></svg></button>
-    <a class="lbl l-down" href="#all">همهٔ کتاب‌ها<svg><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+  <header class="l-top">
+    <button type="button" class="lbl box" id="toIndex">نمایه</button>
+    <h1 class="logo"><b>کتاب جیبی</b><small>JIBIBOOK</small></h1>
+    <button type="button" class="lbl box l-find" id="find"><svg><use href="#i-search"/></svg>جست‌وجو</button>
+  </header>
+  <section class="mast" aria-labelledby="mastH">
+    <h2 id="mastH">مرجع کتاب‌های فارسی</h2>
+    <p class="lead">متن کامل هر کتاب، کنار اسکن چاپ اصلی‌اش.</p>
+    <form class="m-search" id="qForm" role="search">
+      <svg aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="q" type="search" enterkeyhint="search" placeholder="عنوان، نویسنده، ناشر یا موضوع" aria-label="جست‌وجوی کتاب" autocomplete="off" spellcheck="false">
+      <kbd class="lbl box" aria-hidden="true">/</kbd>
+      <button type="button" id="qClear" aria-label="پاک کردن جست‌وجو" hidden><svg><use href="#i-x"/></svg></button>
+    </form>
+    <p class="lbl m-stats" id="stats"></p>
+    <p class="lbl m-resume" id="resume" hidden></p>
   </section>
-  <section class="catalog" id="all" aria-label="همهٔ کتاب‌ها">
-    <header class="cat-head">
-      <h2>همهٔ کتاب‌ها</h2>
-      <label class="l-search"><svg><use href="#i-search"/></svg><input id="libQ" type="search" enterkeyhint="search" placeholder="عنوان یا نویسنده" aria-label="جست‌وجوی کتاب" autocomplete="off"></label>
+  <section class="catalog" id="catalog" aria-label="کتاب‌ها">
+    <nav class="l-tabs" id="tabs" aria-label="موضوع‌ها"><span class="ind" aria-hidden="true"></span></nav>
+    <div class="c-bar">
+      <div class="c-what">
+        <p class="lbl" id="found" aria-live="polite"></p>
+        <button type="button" class="lbl box chip" id="chip" aria-label="برداشتن این فیلتر" hidden><span></span><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <label class="lbl box c-sort"><span>ترتیب</span><b id="sortNow"></b><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg><select id="sort" aria-label="ترتیب کتاب‌ها"></select></label>
+      <nav class="l-tabs" id="views" aria-label="شیوهٔ نمایش"><span class="ind" aria-hidden="true"></span></nav>
+    </div>
+    <ul class="books" id="books"></ul>
+    <p class="c-empty" id="empty" hidden>کتابی با این مشخصات پیدا نشد. <button type="button" id="reset">نمایش همهٔ کتاب‌ها</button></p>
+    <button type="button" class="c-more" id="more" hidden></button>
+  </section>
+  <section class="index" id="index" aria-labelledby="ixH">
+    <header class="ix-head">
+      <h2 id="ixH">نمایه</h2>
+      <nav class="l-tabs" id="ixTabs" aria-label="نمایه بر پایهٔ"><span class="ind" aria-hidden="true"></span></nav>
     </header>
-    <ol class="cat-list" id="catList"></ol>
-    <p class="cat-empty" id="catEmpty" hidden>کتابی با این نام پیدا نشد.</p>
+    <nav class="l-tabs ix-letters" id="ixLetters" aria-label="حرف نخست" hidden><span class="ind" aria-hidden="true"></span></nav>
+    <ul class="ix-list" id="ixList"></ul>
   </section>
   <footer class="l-foot lbl">
     <span>اسکن‌ها از <a href="https://naskban.ir" target="_blank" rel="noopener">نسکبان</a>، متن با OCR بینا</span>
@@ -87,7 +103,6 @@
     <div class="d-art" id="dArt" aria-hidden="true"></div>
   </div>
   <div class="grain" aria-hidden="true"></div>
-  <div class="cursor" id="cursor" aria-hidden="true"><i class="ring"></i><i class="dot"></i><span>باز کن</span></div>
 </main>
 
 <!-- While a book is fetched and laid out: the page colour and the logo, nothing else -->
