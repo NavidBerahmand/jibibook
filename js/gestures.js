@@ -33,6 +33,9 @@ function endPeek(e) {
 }
 document.addEventListener('pointerup', endPeek, true);
 document.addEventListener('pointercancel', endPeek, true);
+// Safari can end a long touch without a pointer event; the touch events still come.
+document.addEventListener('touchend', endPeek, true);
+document.addEventListener('touchcancel', endPeek, true);
 vp.addEventListener('contextmenu', (e) => { if (holdsPage()) e.preventDefault(); });
 vp.addEventListener('pointermove', (e) => {
   if (peekTimer && down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) { clearTimeout(peekTimer); peekTimer = 0; }
