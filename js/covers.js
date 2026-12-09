@@ -55,6 +55,7 @@ const MOTIFS = {
   sword: `<path d="M4 90L28 48l10 14l12-28l12 28l10-14l24 42z"/>|<circle cx="50" cy="8" r="4"/><path d="M50 12v8M40 20h20" fill="none" stroke-width="3"/><path d="M47 20h6v34l-3 6l-3-6z"/><path d="M4 90h92" fill="none" stroke-width="2.6"/>`,
   leaf: `<path d="M50 8C72 26 76 58 50 80C24 58 28 26 50 8z"/>|<path d="M50 14v80" fill="none" stroke-width="2.8"/><path d="M50 34l-12-8M50 34l12-8M50 48l-16-10M50 48l16-10M50 62l-14-10M50 62l14-10" fill="none" stroke-width="2"/><path d="M20 94h60" fill="none" stroke-width="2.6"/>`,
   globe: `<circle cx="50" cy="44" r="30"/>|<circle cx="50" cy="44" r="30" fill="none" stroke-width="2.4"/><ellipse cx="50" cy="44" rx="13" ry="30" fill="none" stroke-width="2"/><path d="M20 44h60M24 30h52M24 58h52M50 14v60" fill="none" stroke-width="2"/><path d="M50 74v10M34 88h32" fill="none" stroke-width="3"/>`,
+  alachiq: `<path d="M50 6L82 50H18z"/>|<path d="M42 17l8-11l8 11l-4 4l-4-3l-4 3z"/><path d="M20 90c0-22 13-36 30-36s30 14 30 36z" fill="none" stroke-width="2.6"/><path d="M50 54v36M35 60l-6 30M65 60l6 30M22 76h56" fill="none" stroke-width="1.8"/><path d="M44 90v-12h12v12" fill="none" stroke-width="2.4"/><path d="M6 90h88" fill="none" stroke-width="2.6"/>`,
   moon: `<circle cx="50" cy="62" r="26"/>|<path d="M50 10l2.5 7.5l7.5 2.5l-7.5 2.5l-2.5 7.5l-2.5-7.5l-7.5-2.5l7.5-2.5zM20 24l1.5 4l4 1.5l-4 1.5l-1.5 4l-1.5-4l-4-1.5l4-1.5zM80 24l1.5 4l4 1.5l-4 1.5l-1.5 4l-1.5-4l-4-1.5l4-1.5z"/>`,
 };
 
