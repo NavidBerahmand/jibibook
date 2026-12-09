@@ -8,7 +8,7 @@ const $ = (id) => document.getElementById(id);
 const images = {}, typical = new WeakMap();
 let book = null, entries = [], drawn = 0;
 
-export function setBook(b, list) { book = b; entries = list; close(); }
+export function setBook(b, list) { book = b; entries = list; close(); $('reader').classList.toggle('hold', holdsPage()); }
 
 function image(dir, page) {
   const src = `${dir}/${page.img}`;
@@ -62,7 +62,9 @@ function draw(c) {
   image(book.dir, c.page).decode().catch(() => {}).then(() => { if (ticket === drawn) paint(); });
 }
 
-export const showScan = (k) => (WHOLE_PAGE.has(book?.id) ? showPage : show)(entries[k]);
+export const showScan = (k) => (holdsPage() ? showPage : show)(entries[k]);
+export const holdsPage = () => WHOLE_PAGE.has(book?.id);  // these books show the page only while a word is held
+export const peek = (k) => showPage(entries[k]);
 
 // The whole scanned page, fitted to the screen, with the word's box marked on it.
 function showPage(entry) {
