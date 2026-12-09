@@ -64,7 +64,7 @@ function draw(c) {
 
 export const showScan = (k) => (holdsPage() ? showPage : show)(entries[k]);
 export const holdsPage = () => WHOLE_PAGE.has(book?.id);  // these books show the page only while a word is held
-export const peek = (k) => showPage(entries[k]);
+export const peek = (k) => { showPage(entries[k]); $('scanPage').classList.add('held'); };
 
 // The whole scanned page, fitted to the screen, with the word's box marked on it.
 function showPage(entry) {
@@ -98,7 +98,7 @@ function show(entry) {
 
 export function close() {
   $('pop').classList.remove('open');
-  $('scanPage').classList.remove('open');
+  $('scanPage').classList.remove('open', 'held');
   document.querySelectorAll('.w.active').forEach((x) => x.classList.remove('active'));
 }
 
