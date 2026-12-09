@@ -65,6 +65,7 @@ function layout() {
     Object.assign(flow.style, { width: `${col - 2 * m}px`, right: `${m}px`, columnWidth: `${col - 2 * m}px`, columnGap: `${2 * m}px`, maxWidth: '' });
     reader.style.setProperty('--side', `${m}px`);
   }
+  flow.style.setProperty('--col-h', `${H}px`);
   total = screenOf(flow.lastElementChild) + 1;
   chapterPages = book.chapters.map((c) => screenOf(book.entries[c.k].el));
 }

@@ -50,7 +50,22 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .prose { font-family: var(--read-font, var(--ui)); font-size: var(--text-size); font-weight: var(--fw-text); line-height: var(--leading, 2.05); color: var(--text); }
 .prose p { text-align: var(--align, justify); margin: 0 0 .55em; orphans: 2; widows: 2; }
 .prose p.c { text-align: center; font-weight: var(--fw-strong); margin: 1.2em 0; }
-.prose p:not(.c) + p.c { break-before: column; }
+/* A chapter starts a new page with its heading a third of the way down; --col-h is the page's height (pager.js).
+   Padding, not margin: a margin at the top of a column is dropped. */
+.prose .ch { break-before: column; -webkit-column-break-before: always; padding-top: calc(var(--col-h, 60vh) / 3); }
+.prose p.h { text-align: center; font-weight: var(--fw-strong); margin: 0 0 .35em; break-after: avoid; break-inside: avoid; }
+.prose p.h.ch { font-size: 1.3em; line-height: 1.6; }
+.prose p.h.mk { letter-spacing: .1em; }
+.prose p.h + p:not(.h) { margin-top: 1.6em; }
+/* The title page: a page of its own before the text */
+.prose .tp { height: calc(var(--col-h, 80vh) - 2px); display: flex; flex-direction: column; justify-content: center; align-items: center;
+  text-align: center; break-after: column; -webkit-column-break-after: always; break-inside: avoid; }
+.prose .tp p { text-align: center; margin: 0; }
+.prose .tp-title { font-size: 1.9em; font-weight: var(--fw-title, 800); line-height: 1.5; }
+.prose .tp-author { font-size: 1.12em; margin-top: .5em !important; opacity: .82; }
+.prose .tp-tr { font-size: .95em; margin-top: .3em !important; opacity: .7; }
+.prose .tp-rule { width: 2.5em; border: 0; border-top: 1px solid currentColor; opacity: .3; margin: 2.4em auto 1.5em; }
+.prose .tp-imp { font-size: .8em; line-height: 1.9; opacity: .62; }
 .prose p.end { text-align: center; opacity: .45; font-size: .8em; margin-top: 2.5em; }
 .w { border-radius: 3px; transition: background-color .2s; }
 .w.active { background: color-mix(in srgb, var(--accent) 22%, transparent); }
