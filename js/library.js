@@ -181,7 +181,7 @@ function fill(b) {
   $('dTitle').textContent = b.title;
   $('dMeta').textContent = [b.shelf, b.publisher, b.year && `چاپ ${fa(b.year)}`, `${fa(b.pages)} صفحه`].filter(Boolean).join(' · ');
   $('dBlurb').textContent = b.blurb ?? '';
-  $('dCredit').textContent = b.naskban ? 'اسکن از نسکبان؛ متن با OCR بینا خوانده شده و هر کلمه به اسکن صفحه‌اش راه دارد.' : 'متن با OCR بینا خوانده شده و هر کلمه به اسکن صفحه‌اش راه دارد.';
+  $('dCredit').textContent = b.naskban ? 'اسکن از نسکبان؛ متن با Ketab OCR خوانده شده و هر کلمه به اسکن صفحه‌اش راه دارد.' : 'متن با Ketab OCR خوانده شده و هر کلمه به اسکن صفحه‌اش راه دارد.';
   const read = $('dRead');
   read.href = `#book-${b.id}`;
   read.lastChild.textContent = f ? `ادامهٔ خواندن · ${pct(f)}` : 'شروع خواندن';
