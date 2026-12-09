@@ -2,12 +2,13 @@
 // size of the reading text (the page's ordinary line about as tall as a line of type), and shows as much of the
 // line as fits, keeping the word in view: centred where it can be, against the line's start or end near one.
 
+const WHOLE_PAGE = new Set(['sangi-bar-guri']);  // trying the whole page on one book before the rest
 const INK = 1.3;  // a scanned line's box, dots and tall letters included, against the type's font size
 const $ = (id) => document.getElementById(id);
 const images = {}, typical = new WeakMap();
 let book = null, entries = [], drawn = 0;
 
-export function setBook(b, list) { book = b; entries = list; close(); }
+export function setBook(b, list) { book = b; entries = list; close(); $('reader').classList.toggle('hold', holdsPage()); }
 
 function image(dir, page) {
   const src = `${dir}/${page.img}`;
@@ -61,7 +62,24 @@ function draw(c) {
   image(book.dir, c.page).decode().catch(() => {}).then(() => { if (ticket === drawn) paint(); });
 }
 
-export const showScan = (k) => show(entries[k]);
+export const showScan = (k) => (holdsPage() ? showPage : show)(entries[k]);
+export const holdsPage = () => WHOLE_PAGE.has(book?.id);  // these books show the page only while a word is held
+export const peek = (k) => showPage(entries[k]);
+
+// The whole scanned page, fitted to the screen, with the word's box marked on it.
+function showPage(entry) {
+  const { page, line, i } = entry, t = line.words[i], pad = .12 * lineHeight(page), m = $('spMark');
+  const pct = (v, of) => `${(100 * v) / of}%`;
+  $('spFrame').style.setProperty('--ar', page.w / page.h);
+  $('spImg').src = image(book.dir, page).src;
+  $('spImg').alt = `صفحهٔ اسکن‌شدهٔ کتاب، با کلمهٔ «${entry.t}» نشان‌دار`;
+  Object.assign(m.style, { left: pct(t.x0 - pad, page.w), width: pct(t.x1 - t.x0 + 2 * pad, page.w),
+    top: pct(line.box[1] - pad, page.h), height: pct(line.box[3] - line.box[1] + 2 * pad, page.h), animation: 'none' });
+  void m.offsetWidth; m.style.animation = '';  // replay the pulse for each word
+  document.querySelectorAll('.w.active').forEach((x) => x.classList.remove('active'));
+  entry.el.classList.add('active');
+  $('scanPage').classList.add('open');
+}
 
 function show(entry) {
   const pop = $('pop');
@@ -80,14 +98,17 @@ function show(entry) {
 
 export function close() {
   $('pop').classList.remove('open');
+  $('scanPage').classList.remove('open');
   document.querySelectorAll('.w.active').forEach((x) => x.classList.remove('active'));
 }
 
 document.addEventListener('pointerdown', (e) => {
-  if (!e.target.closest('.pop')) close();
+  if (!e.target.closest('.pop, .scanpage')) close();
   const w = e.target.closest?.('.w');
   if (w && book) image(book.dir, entries[+w.dataset.k].page);  // start fetching before the click arrives
 });
 document.addEventListener('scroll', close, { capture: true, passive: true });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 $('popX').addEventListener('click', close);
+$('spX').addEventListener('click', close);
+$('scanPage').addEventListener('click', (e) => { if (!e.target.closest('.sp-frame, .lb-x')) close(); });
