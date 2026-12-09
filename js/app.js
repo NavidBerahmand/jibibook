@@ -9,7 +9,7 @@ import { prepare as prepareCovers } from './covers.js';
 import { $, fa } from './util.js';
 
 // Shown small in the library's footer, as in سُرایش. Bump it with every release.
-const VERSION = '0.2.51';
+const VERSION = '0.2.52';
 $('ver').textContent = `نسخه ${fa(VERSION)}`;
 const cache = {};
 const json = (url) => (cache[url] ??= fetch(url).then((r) => r.json()));

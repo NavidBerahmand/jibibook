@@ -123,8 +123,8 @@ function item(b) {
 
 function rest() {
   const n = hits.length - state.shown;
-  $('more').hidden = n <= 0;
-  if (n > 0) $('more').textContent = `نمایش ${num(Math.min(PAGE, n))} کتاب دیگر`;
+  $('moreBooks').hidden = n <= 0;
+  if (n > 0) $('moreBooks').textContent = `نمایش ${num(Math.min(PAGE, n))} کتاب دیگر`;
 }
 function more() {
   const from = state.shown;
@@ -222,7 +222,7 @@ function build() {
   $('find').addEventListener('click', () => { if (!narrow.matches) scrollTo({ top: 0, behavior: glide() }); q.focus({ preventScroll: true }); });
   $('toIndex').addEventListener('click', () => $('index').scrollIntoView({ behavior: glide() }));
   $('chip').addEventListener('click', () => go({ by: null }));
-  $('more').addEventListener('click', more);
+  $('moreBooks').addEventListener('click', more);
   $('reset').addEventListener('click', () => { q.value = ''; go({ q: '', shelf: null, by: null }); });
   addEventListener('keydown', (e) => {
     if (lib.hidden || detail.isOpen) return;
