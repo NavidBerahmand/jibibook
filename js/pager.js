@@ -8,7 +8,7 @@
 
 import { get, set } from './store.js';
 import { onApply, settings } from './theme.js';
-import { close as closeScan } from './scan.js';
+import { close as closeScan, held } from './scan.js';
 import { marks } from './notes.js';
 import { paint } from './select.js';
 import { render } from './sections.js';
@@ -92,6 +92,7 @@ function reshape(a, b) {
 // After a pause: bring in the next (or previous) section before the reader reaches it, or let a far one go.
 function tidy() {
   if (!book) return;
+  if (held()) { later(); return; }  // changing the text under a held scan would put the scan away
   const grow = cur >= total - 2 && hi < last() ? 1 : cur <= 1 && lo > 0 ? -1 : 0;
   if (grow > 0) reshape(lo, hi + 1);
   if (grow < 0) reshape(lo - 1, hi);
