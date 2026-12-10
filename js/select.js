@@ -1,5 +1,4 @@
-// Highlights: painted over the words they cover, listed (and removed) in the contents sheet. Selecting text is
-// left entirely to the browser, with its own menu, on every device.
+// Highlights: painted over the words they cover, listed (and removed) in the contents sheet.
 
 import { get, onChange, set } from './store.js';
 import { $ } from './util.js';
