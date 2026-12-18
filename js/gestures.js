@@ -2,7 +2,7 @@
 // for its scan or on a note number for the note.
 
 import { drag, go, place, view } from './pager.js';
-import { close as closeScan, holdsPage, peek, showScan } from './scan.js';
+import { close as closeScan, holdsPage, peek, SCANS, showScan } from './scan.js';
 import { show as showNote } from './notes.js';
 import { $ } from './util.js';
 
@@ -70,7 +70,7 @@ vp.addEventListener('click', (e) => {
   // anywhere outside it only closes it, so a stray tap on a word doesn't move the card there.
   const fn = !wasBusy && e.target.closest('.fn');
   if (fn) { showNote(fn); return; }
-  const word = !wasBusy && !holdsPage() && !String(getSelection()).trim() && e.target.closest('.w');
+  const word = SCANS && !wasBusy && !holdsPage() && !String(getSelection()).trim() && e.target.closest('.w');
   if (word) { showScan(+word.dataset.k); reader.classList.add('chrome'); return; }
   if (wasBusy || String(getSelection()).trim()) return;
   const { mode, W } = view(), f = (e.clientX - vp.getBoundingClientRect().left) / W;

@@ -3,6 +3,7 @@
 // line as fits, keeping the word in view: centred where it can be, against the line's start or end near one.
 
 const WHOLE_PAGE = new Set(['sangi-bar-guri']);  // trying the whole page on one book before the rest
+export const SCANS = false;  // word scans are switched off for now (2026-12-18)
 const INK = 1.3;  // a scanned line's box, dots and tall letters included, against the type's font size
 const $ = (id) => document.getElementById(id);
 const images = {}, typical = new WeakMap();
@@ -63,7 +64,7 @@ function draw(c) {
 }
 
 export const showScan = (k) => (holdsPage() ? showPage : show)(entries[k]);
-export const holdsPage = () => WHOLE_PAGE.has(book?.id);  // these books show the page only while a word is held
+export const holdsPage = () => SCANS && WHOLE_PAGE.has(book?.id);  // these books show the page only while a word is held
 export const peek = (k) => { showPage(entries[k]); $('scanPage').classList.add('held'); };
 
 // The whole scanned page, fitted to the screen, with the word's box marked on it.
