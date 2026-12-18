@@ -7,45 +7,17 @@
   "cover": "boof-e-kour/cover.jpg"
  },
  {
-  "id": "yeki-bud",
-  "title": "یکی بود یکی نبود",
-  "author": "محمدعلی جمال‌زاده",
-  "pages": 10,
-  "cover": null
+  "id": "zende-be-gur",
+  "title": "زنده به گور",
+  "author": "صادق هدایت",
+  "pages": 119,
+  "cover": "zende-be-gur/cover.jpg"
  },
  {
-  "id": "modir-madrese",
-  "title": "مدیر مدرسه",
-  "author": "جلال آل‌احمد",
-  "pages": 169,
-  "cover": null
- },
- {
-  "id": "noon-valghalam",
-  "title": "نون والقلم",
-  "author": "جلال آل‌احمد",
-  "pages": 195,
-  "cover": null
- },
- {
-  "id": "cheshmhayash",
-  "title": "چشم‌هایش",
-  "author": "بزرگ علوی",
-  "pages": 212,
-  "cover": null
- },
- {
-  "id": "gharbzadegi",
-  "title": "غرب‌زدگی",
-  "author": "جلال آل‌احمد",
-  "pages": 197,
-  "cover": null
- },
- {
-  "id": "azadaran-bayal",
-  "title": "عزاداران بیل",
-  "author": "غلامحسین ساعدی",
-  "pages": 234,
+  "id": "parvin",
+  "title": "پروین دختر ساسان",
+  "author": "صادق هدایت",
+  "pages": 28,
   "cover": null
  },
  {
@@ -56,157 +28,17 @@
   "cover": null
  },
  {
-  "id": "ghesse-behrang",
-  "title": "قصه‌های بهرنگ",
-  "author": "صمد بهرنگی",
-  "pages": 365,
+  "id": "sayeh-roshan",
+  "title": "سایه روشن",
+  "author": "صادق هدایت",
+  "pages": 168,
   "cover": null
  },
  {
-  "id": "seyr-hekmat",
-  "title": "سیر حکمت در اروپا",
-  "author": "محمدعلی فروغی",
-  "pages": 838,
-  "cover": null
- },
- {
-  "id": "hamsayeha",
-  "title": "همسایه‌ها",
-  "author": "احمد محمود",
-  "pages": 480,
-  "cover": null
- },
- {
-  "id": "dayi-jan-napoleon",
-  "title": "دایی جان ناپلئون",
-  "author": "ایرج پزشکزاد",
-  "pages": 462,
-  "cover": null
- },
- {
-  "id": "malakut",
-  "title": "ملکوت",
-  "author": "بهرام صادقی",
-  "pages": 88,
-  "cover": null
- },
- {
-  "id": "sangi-bar-guri",
-  "title": "سنگی بر گوری",
-  "author": "جلال آل‌احمد",
-  "pages": 87,
-  "cover": null
- },
- {
-  "id": "kheyme-shab-bazi",
-  "title": "خیمه شب‌بازی",
-  "author": "صادق چوبک",
-  "pages": 131,
-  "cover": null
- },
- {
-  "id": "tars-o-larz",
-  "title": "ترس و لرز",
-  "author": "غلامحسین ساعدی",
-  "pages": 198,
-  "cover": null
- },
- {
-  "id": "shab-neshini",
-  "title": "شب‌نشینی باشکوه",
-  "author": "غلامحسین ساعدی",
-  "pages": 114,
-  "cover": null
- },
- {
-  "id": "gur-o-gahvare",
-  "title": "گور و گهواره",
-  "author": "غلامحسین ساعدی",
-  "pages": 196,
-  "cover": null
- },
- {
-  "id": "mad-o-meh",
-  "title": "مد و مه",
-  "author": "ابراهیم گلستان",
-  "pages": 200,
-  "cover": null
- },
- {
-  "id": "shekar-e-saye",
-  "title": "شکار سایه",
-  "author": "ابراهیم گلستان",
-  "pages": 90,
-  "cover": null
- },
- {
-  "id": "juy-o-divar",
-  "title": "جوی و دیوار و تشنه",
-  "author": "ابراهیم گلستان",
-  "pages": 227,
-  "cover": null
- },
- {
-  "id": "christine-o-kid",
-  "title": "کریستین و کید",
-  "author": "هوشنگ گلشیری",
-  "pages": 123,
-  "cover": null
- },
- {
-  "id": "sargozasht-e-kanduha",
-  "title": "سرگذشت کندوها",
-  "author": "جلال آل‌احمد",
-  "pages": 68,
-  "cover": null
- },
- {
-  "id": "panj-dastan",
-  "title": "پنج داستان",
-  "author": "جلال آل‌احمد",
-  "pages": 90,
-  "cover": null
- },
- {
-  "id": "khasi-dar-miqat",
-  "title": "خسی در میقات",
-  "author": "جلال آل‌احمد",
-  "pages": 171,
-  "cover": null
- },
- {
-  "id": "khedmat-o-khiyanat",
-  "title": "در خدمت و خیانت روشنفکران",
-  "author": "جلال آل‌احمد",
-  "pages": 209,
-  "cover": null
- },
- {
-  "id": "haft-maqale",
-  "title": "هفت مقاله",
-  "author": "جلال آل‌احمد",
-  "pages": 148,
-  "cover": null
- },
- {
-  "id": "se-maqale-digar",
-  "title": "سه مقاله دیگر",
-  "author": "جلال آل‌احمد",
-  "pages": 92,
-  "cover": null
- },
- {
-  "id": "velayat-e-ezrail",
-  "title": "سفر به ولایت عزرائیل",
-  "author": "جلال آل‌احمد",
-  "pages": 112,
-  "cover": null
- },
- {
-  "id": "safar-e-farang",
-  "title": "سفر فرنگ",
-  "author": "جلال آل احمد",
-  "pages": 229,
+  "id": "alaviyeh-khanom",
+  "title": "علویه خانم",
+  "author": "صادق هدایت",
+  "pages": 26,
   "cover": null
  },
  {
@@ -217,206 +49,87 @@
   "cover": null
  },
  {
-  "id": "giahkhari",
-  "title": "فواید گیاهخواری",
+  "id": "vagh-vagh-sahab",
+  "title": "وغ‌وغ ساهاب",
+  "author": "صادق هدایت و مسعود فرزاد",
+  "pages": 64,
+  "cover": null
+ },
+ {
+  "id": "sag-e-velgard",
+  "title": "سگ ولگرد",
   "author": "صادق هدایت",
-  "pages": 100,
+  "pages": 163,
+  "cover": "sag-e-velgard/cover.jpg"
+ },
+ {
+  "id": "karnameh-ardeshir",
+  "title": "زند وهومن یسن و کارنامهٔ اردشیر بابکان",
+  "author": "صادق هدایت",
+  "pages": 207,
+  "cover": null
+ },
+ {
+  "id": "haji-agha",
+  "title": "حاجی آقا",
+  "author": "صادق هدایت",
+  "pages": 35,
+  "cover": null
+ },
+ {
+  "id": "afsane-afarinesh",
+  "title": "افسانهٔ آفرینش",
+  "author": "صادق هدایت",
+  "pages": 29,
+  "cover": null
+ },
+ {
+  "id": "gorouh-e-mahkumin",
+  "title": "گروه محکومین و پیام کافکا",
+  "author": "فرانتس کافکا، ترجمهٔ صادق هدایت",
+  "pages": 142,
+  "cover": "gorouh-e-mahkumin/cover.jpg"
+ },
+ {
+  "id": "masakh",
+  "title": "مسخ",
+  "author": "فرانتس کافکا، ترجمهٔ صادق هدایت",
+  "pages": 39,
+  "cover": null
+ },
+ {
+  "id": "neveshteha-ye-parakande",
+  "title": "نوشته‌های پراکنده",
+  "author": "صادق هدایت",
+  "pages": 670,
+  "cover": "neveshteha-ye-parakande/cover.jpg"
+ },
+ {
+  "id": "toop-e-morvari",
+  "title": "توپ مرواری",
+  "author": "صادق هدایت",
+  "pages": 65,
   "cover": null
  },
  {
   "id": "al-besat",
   "title": "البعثة الاسلامیة الی البلاد الافرنجیة",
   "author": "صادق هدایت",
-  "pages": 114,
+  "pages": 113,
   "cover": null
  },
  {
-  "id": "khiav",
-  "title": "خیاو یا مشکین‌شهر",
-  "author": "غلامحسین ساعدی",
-  "pages": 266,
+  "id": "chand-dastan",
+  "title": "چند داستان",
+  "author": "صادق هدایت",
+  "pages": 75,
   "cover": null
  },
  {
-  "id": "kanduha-ye-shekaste",
-  "title": "کندوهای شکسته",
-  "author": "نیما یوشیج",
-  "pages": 67,
-  "cover": null
- },
- {
-  "id": "marqad-e-aqa",
-  "title": "مرقد آقا",
-  "author": "نیما یوشیج",
-  "pages": 85,
-  "cover": null
- },
- {
-  "id": "donya-khane",
-  "title": "دنیا خانه من است",
-  "author": "نیما یوشیج",
-  "pages": 140,
-  "cover": null
- },
- {
-  "id": "afsanehaye-azarbayjan",
-  "title": "افسانه‌های آذربایجان",
-  "author": "صمد بهرنگی و بهروز دهقانی",
-  "pages": 310,
-  "cover": null
- },
- {
-  "id": "kandokav",
-  "title": "کندوکاو در مسائل تربیتی ایران",
-  "author": "صمد بهرنگی",
-  "pages": 116,
-  "cover": null
- },
- {
-  "id": "maqalehaye-behrangi",
-  "title": "مجموعه مقاله‌ها",
-  "author": "صمد بهرنگی",
-  "pages": 295,
-  "cover": null
- },
- {
-  "id": "fetne",
-  "title": "فتنه",
-  "author": "علی دشتی",
-  "pages": 312,
-  "cover": null
- },
- {
-  "id": "jadu",
-  "title": "جادو",
-  "author": "علی دشتی",
-  "pages": 268,
-  "cover": null
- },
- {
-  "id": "dami-ba-khayyam",
-  "title": "دمی با خیام",
-  "author": "علی دشتی",
-  "pages": 363,
-  "cover": null
- },
- {
-  "id": "divan-e-shams",
-  "title": "سیری در دیوان شمس",
-  "author": "علی دشتی",
-  "pages": 306,
-  "cover": null
- },
- {
-  "id": "oqala",
-  "title": "عقلا بر خلاف عقل",
-  "author": "علی دشتی",
-  "pages": 225,
-  "cover": null
- },
- {
-  "id": "mah-e-nakhshab",
-  "title": "ماه نخشب",
-  "author": "سعید نفیسی",
-  "pages": 272,
-  "cover": null
- },
- {
-  "id": "setaregan-e-siah",
-  "title": "ستارگان سیاه",
-  "author": "سعید نفیسی",
-  "pages": 252,
-  "cover": null
- },
- {
-  "id": "tragedy-farang",
-  "title": "تراژدی فرنگ",
-  "author": "فخرالدین شادمان",
-  "pages": 289,
-  "cover": null
- },
- {
-  "id": "homa",
-  "title": "هما",
-  "author": "محمد حجازی",
-  "pages": 175,
-  "cover": null
- },
- {
-  "id": "ziba",
-  "title": "زیبا",
-  "author": "محمد حجازی",
-  "pages": 453,
-  "cover": null
- },
- {
-  "id": "talash-e-maash",
-  "title": "در تلاش معاش",
-  "author": "محمد مسعود",
-  "pages": 126,
-  "cover": null
- },
- {
-  "id": "bahar-e-omr",
-  "title": "بهار عمر",
-  "author": "محمد مسعود",
-  "pages": 175,
-  "cover": null
- },
- {
-  "id": "shiigari",
-  "title": "شیعیگری",
-  "author": "احمد کسروی",
-  "pages": 88,
-  "cover": null
- },
- {
-  "id": "sufigari",
-  "title": "صوفیگری",
-  "author": "احمد کسروی",
-  "pages": 109,
-  "cover": null
- },
- {
-  "id": "rah-e-rastegari",
-  "title": "راه رستگاری",
-  "author": "احمد کسروی",
-  "pages": 143,
-  "cover": null
- },
- {
-  "id": "moayyer-ol-mamalek",
-  "title": "یادداشت‌هایی از زندگانی خصوصی ناصرالدین شاه",
-  "author": "دوستعلی‌خان معیرالممالک",
-  "pages": 167,
-  "cover": null
- },
- {
-  "id": "siddhartha",
-  "title": "سیذارتا",
-  "author": "هرمان هسه",
-  "pages": 128,
-  "cover": null
- },
- {
-  "id": "shahriar",
-  "title": "شهریار",
-  "author": "نیکولو ماکیاولی",
-  "pages": 147,
-  "cover": null
- },
- {
-  "id": "qomarbaz",
-  "title": "قمارباز",
-  "author": "فیودور داستایفسکی",
-  "pages": 230,
-  "cover": null
- },
- {
-  "id": "dagh-e-nang",
-  "title": "داغ ننگ",
-  "author": "ناتانیل هاثورن",
-  "pages": 256,
-  "cover": null
+  "id": "gerakus",
+  "title": "گراکوس شکارچی و داستان‌های دیگر",
+  "author": "ترجمهٔ صادق هدایت",
+  "pages": 151,
+  "cover": "gerakus/cover.jpg"
  }
 ]
