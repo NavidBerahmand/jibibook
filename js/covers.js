@@ -168,7 +168,7 @@ export function coverHTML(b) {
   return `<div class="pb${dark(scheme)}" style="${vars(scheme)}">
     <div class="pb-top"><span class="pb-mark">کتاب جیبی</span></div>
     ${art(motif, scheme)}
-    <h3 class="pb-title">${esc(b.title)}</h3>
+    <h3 class="pb-title${[...(b.title ?? '')].length > 24 ? ' pb-long' : ''}">${esc(b.title)}</h3>
     <p class="pb-author">${esc(b.author)}</p>
     <svg class="pb-seal" aria-hidden="true"><use href="#i-logo"/></svg><i class="pb-grain" aria-hidden="true"></i>
   </div>`;
