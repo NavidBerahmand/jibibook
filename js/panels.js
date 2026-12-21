@@ -10,7 +10,7 @@ import { $, fa, share, textOf } from './util.js';
 const reader = $('reader');
 let book = null, tab = 'chapters', page = { cur: 0, total: 1, a: 0, b: 0 }, opener = null;
 
-export function setBook(b) { book = b; closeAll(); index = null; $('q').value = ''; $('hits').textContent = ''; $('found').textContent = ''; guide(); }
+export function setBook(b) { book = b; closeAll(); index = null; $('bookQ').value = ''; $('hits').textContent = ''; $('bookFound').textContent = ''; guide(); }
 
 // ---- opening and closing
 function openEl(el, from) {
@@ -118,6 +118,10 @@ function empty(list, title, hint) {
   list.append(li);
 }
 function renderToc() {
+  // New highlights can't be made any more; the tab stays for a reader who still has some.
+  const kept = select.list().length > 0;
+  $('toc').querySelector('[data-tab="highlights"]').hidden = !kept;
+  if (!kept && tab === 'highlights') tab = 'chapters';
   for (const b of $('toc').querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
   const list = $('tocList');
   list.textContent = '';
@@ -131,7 +135,6 @@ function renderToc() {
       del: () => saveMarks(marks().filter((x) => x.at !== m.at)) }));
   } else {
     const hs = [...select.list()].sort((x, y) => x.a - y.a);
-    if (!hs.length) empty(list, 'هنوز هایلایتی ندارید', 'روی متن نگه دارید، بخشی را انتخاب کنید و یک رنگ بزنید.');
     for (const h of hs) list.append(row({ title: h.text, sub: `صفحهٔ چاپی ${fa(h.page)}، ${date.format(h.at)}`, n: pager.pageOfK(h.a) + 1, k: h.a, color: h.color,
       del: () => select.save(select.list().filter((x) => x.id !== h.id)) }));
   }
@@ -162,23 +165,23 @@ function wordAt(i) {  // the last word starting at or before letter i
 
 function openSearch(q) {
   openEl($('search'), $('moreBtn'));
-  if (q != null) { $('q').value = q; run(); }
-  $('q').focus({ preventScroll: true });
+  if (q != null) { $('bookQ').value = q; run(); }
+  $('bookQ').focus({ preventScroll: true });
 }
 document.addEventListener('reader:find', (e) => openSearch(e.detail));
 
 let searchTimer = null;
-$('q').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(run, 200); });
-$('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { clearTimeout(searchTimer); run(); $('q').blur(); } });
+$('bookQ').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(run, 200); });
+$('bookQ').addEventListener('keydown', (e) => { if (e.key === 'Enter') { clearTimeout(searchTimer); run(); $('bookQ').blur(); } });
 
 function run() {
   if (!index) buildIndex();
-  const q = norm($('q').value), list = $('hits');
+  const q = norm($('bookQ').value), list = $('hits');
   list.textContent = '';
-  if (q.length < 2) { $('found').textContent = ''; return; }
+  if (q.length < 2) { $('bookFound').textContent = ''; return; }
   const hits = [];
   for (let i = index.s.indexOf(q); i !== -1 && hits.length < 300; i = index.s.indexOf(q, i + q.length)) hits.push([wordAt(i), wordAt(i + q.length - 1)]);
-  $('found').textContent = hits.length ? `${fa(hits.length)}${hits.length === 300 ? '+' : ''} نتیجه` : 'نتیجه‌ای پیدا نشد';
+  $('bookFound').textContent = hits.length ? `${fa(hits.length)}${hits.length === 300 ? '+' : ''} نتیجه` : 'نتیجه‌ای پیدا نشد';
   for (const [a, b] of hits) {
     const li = document.createElement('li');
     const go = Object.assign(document.createElement('button'), { type: 'button', className: 'go' });

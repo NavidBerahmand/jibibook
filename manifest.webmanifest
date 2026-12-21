@@ -1,7 +1,7 @@
 {
   "name": "کتاب جیبی",
   "short_name": "کتاب جیبی",
-  "description": "Persian books with their page scans",
+  "description": "Persian books, the full text of each",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./",

@@ -18,7 +18,7 @@
 /* Wear: one pattern for every front, at 70 %. Not flipped: its crease runs by the right edge, where a Persian
    book's spine is. */
 .pb::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .7;
-  background: url(../img/wear-cover.png) center / 100% 100% no-repeat; }
+  background: url(../img/wear-cover.webp) center / 100% 100% no-repeat; }
 .pb-top { display: flex; justify-content: space-between; align-items: center; }
 .pb-mark { font: 800 5.4cqw/1 var(--ui); letter-spacing: -.01em; }
 .pb-art { flex: 1; width: 100%; height: auto; min-height: 0; margin: 5cqw 0 3cqw; }
@@ -31,4 +31,4 @@
 .pb.dark { --lg-bg: #fff; --lg-fg: #231f20; }
 /* The house grain over the whole face, in overlay at 30 %. */
 .pb-grain { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: .3; mix-blend-mode: overlay;
-  background: url(../img/grain.jpg) center / cover; }
+  background: url(../img/grain.webp) center / cover; }
