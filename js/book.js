@@ -2,7 +2,7 @@
 
 import { coverHTML } from './covers.js';
 import { drop, isBusy, isKept, keep, onKept } from './offline.js';
-import { isDone, isReading, isWanted, pct, setDone, setWanted } from './shelf.js';
+import { isDone, isReading, isMine, pct, setDone, setMine } from './shelf.js';
 import { closeEl, leave, openEl } from './sheets.js';
 import { $, isApple, share, toast } from './util.js';
 
@@ -33,7 +33,8 @@ function paint() {
   if (!book) return;
   const { id } = book;
   $('bRead').textContent = isReading(id) ? `ادامهٔ خواندن · ${pct(id)}` : isDone(id) ? 'دوباره خواندن' : 'خواندن';
-  act('bWant', isWanted(id), 'می‌خواهم بخوانم');
+  act('bMine', isMine(id), 'کتابخانهٔ من');
+  $('bMine').querySelector('use').setAttribute('href', isMine(id) ? '#i-check' : '#i-plus');
   act('bKeep', isKept(id), isBusy(id) ? 'در حال دانلود' : isKept(id) ? 'دانلود شده' : 'دانلود', isBusy(id));
   act('bDone', isDone(id), 'تمام‌شده');
   $('bKeep').querySelector('use').setAttribute('href', isKept(id) ? '#i-kept' : '#i-cloud');
@@ -41,7 +42,12 @@ function paint() {
 onKept(paint);
 
 $('bRead').addEventListener('click', () => leave(`#book-${book.id}`));
-$('bWant').addEventListener('click', () => { setWanted(book.id, !isWanted(book.id)); paint(); changed(); });
+$('bMine').addEventListener('click', () => {
+  const on = !isMine(book.id);
+  setMine(book.id, on);
+  toast(on ? 'به کتابخانه‌تان اضافه شد' : 'از کتابخانه‌تان برداشته شد');
+  paint(); changed();
+});
 $('bDone').addEventListener('click', () => { setDone(book.id, !isDone(book.id)); paint(); changed(); });
 $('bKeep').addEventListener('click', async () => {
   const { id } = book;

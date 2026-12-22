@@ -1,4 +1,4 @@
-/* The app outside a book: a title, three screens and the bar that moves between them. Made for a phone held in one
+/* The app outside a book: a title, four screens and the bar that moves between them. Made for a phone held in one
    hand; a wide screen gets the same app with the bar at the top. The fronts themselves are in covers.css. */
 
 .lib { --pad: 20px; --head: calc(env(safe-area-inset-top, 0px) + 60px); --foot: calc(env(safe-area-inset-bottom, 0px) + 60px);
@@ -15,7 +15,7 @@
 .lib .cbtn { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
 
 .tabs { position: fixed; inset: auto 0 0; z-index: 20; height: var(--foot); padding: 0 max(12px, env(safe-area-inset-right)) env(safe-area-inset-bottom, 0px);
-  display: grid; grid-template-columns: repeat(3, 1fr); background: var(--bg); border-top: 1px solid var(--line); }
+  display: grid; grid-template-columns: repeat(4, 1fr); background: var(--bg); border-top: 1px solid var(--line); }
 .tabs button { display: grid; justify-items: center; align-content: center; gap: 1px; font-size: .74rem; line-height: 1.6; color: var(--muted); }
 .tabs svg { width: 24px; height: 24px; stroke-width: 1.6; }
 .tabs [aria-current] { color: var(--accent); font-weight: 600; }
@@ -25,7 +25,10 @@
 .ib svg { width: 20px; height: 20px; }
 .cv { box-shadow: var(--shadow); transition: transform .2s; }
 .front:active .cv, .line:active .cv { transform: scale(.97); }
-.nothing { padding: 72px var(--pad); text-align: center; color: var(--muted); }
+.nothing { padding: 64px var(--pad); text-align: center; line-height: 2; color: var(--muted); }
+.nothing .go-btn { margin-top: 18px; }
+.pin[aria-pressed="true"] { color: var(--accent); }
+.pin[aria-pressed="true"] svg { stroke-width: 2.2; }
 
 /* ---- home */
 /* The release, always in sight in the corner of the home screen, as on Sorayesh */
@@ -55,8 +58,16 @@
 .strip::-webkit-scrollbar { display: none; }
 .strip li { flex: none; width: 126px; scroll-snap-align: start; }
 .front { display: block; }
+/* The last tile of a writer's row: as large as a front, but plainly not one */
+.all { display: grid; align-content: center; justify-items: center; gap: 4px; width: 100%; aspect-ratio: 4.25 / 6.87; padding: 10px; border-radius: 1.2% / .75%; background: var(--surface-2); text-align: center; line-height: 1.7; }
+.all b { font-size: 1rem; font-weight: 700; }
+.all span { font-size: .84rem; color: var(--ink-soft); }
+.all small { font-size: .78rem; color: var(--muted); }
+.all svg { width: 20px; height: 20px; margin-top: 8px; color: var(--accent); stroke-width: 2.2; }
 
-/* ---- the library */
+/* ---- every book, and the reader's library */
+.lib .seg { margin: 2px var(--pad) 20px; }
+.lib .seg button { font-size: .82rem; white-space: nowrap; }
 .shelf { display: flex; align-items: center; gap: 8px; width: calc(100% - var(--pad) * 2); margin: 0 var(--pad) 18px; padding: 10px 0; border-bottom: 1px solid var(--line); text-align: start; }
 .shelf b { font-size: 1.04rem; font-weight: 600; }
 .shelf span { flex: 1; font-size: .84rem; color: var(--muted); }
@@ -83,7 +94,7 @@
   .lib { --pad: max(40px, calc((100vw - 1120px) / 2)); --head: 84px; --foot: 0px; padding-bottom: 60px; }
   .l-head h1 { font-size: 1.9rem; }
   .tabs { inset: 20px 50% auto auto; translate: 50% 0; z-index: 21; height: 44px; padding: 4px; border: 0; border-radius: 99px; background: var(--surface-2); }
-  .tabs button { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 112px; padding: 0 16px; border-radius: 99px; font-size: .88rem; }
+  .tabs button { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 112px; padding: 0 14px; border-radius: 99px; font-size: .88rem; }
   .tabs svg { width: 18px; height: 18px; }
   .tabs [aria-current] { background: var(--surface); }
   .now { max-width: 560px; }

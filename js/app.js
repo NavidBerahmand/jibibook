@@ -11,7 +11,7 @@ import { look, update } from './update.js';
 import { $, fa, toast } from './util.js';
 
 // Shown small in the settings, as in سُرایش. Bump it with every release.
-const VERSION = '0.9.2';
+const VERSION = '0.10.0';
 $('ver').textContent = $('abVer').textContent = `نسخهٔ ${fa(VERSION)}`;
 $('siteVer').textContent = fa(VERSION);
 history.scrollRestoration = 'manual';
@@ -24,7 +24,7 @@ let R = null;
 const reader = () => (R ??= Promise.all(['pager', 'panels', 'select', 'notes', 'sections', 'jump', 'gestures'].map((m) => import(`./${m}.js`)))
   .then(([pager, panels, select, notes, sections, jump]) => ({ pager, panels, select, notes, sections, jump })).catch((e) => { R = null; throw e; }));
 
-// How the book was reached: from a screen of the app its close button steps back, from a link it opens the library.
+// How the book was reached: from a screen of the app its close button steps back, from a link it opens the home screen.
 let inside = false;
 // Each address opened takes a number, so a book that arrives after the reader has gone elsewhere stays closed.
 let turn = 0;
@@ -63,7 +63,7 @@ async function showBook(id) {
     if (mine !== turn) return;
     console.error(e);
     toast(isKept(id) ? 'این کتاب باز نشد' : 'این کتاب دانلود نشده است. اینترنت را بررسی کنید');
-    location.replace('#library');
+    location.replace('#home');
   } finally { await frame(); if (mine === turn) $('loading').hidden = true; }
 }
 
@@ -93,7 +93,7 @@ function route() {
   if (m) showBook(m[1]); else showLibrary();
 }
 addEventListener('hashchange', route);
-$('close').addEventListener('click', () => { if (inside) history.back(); else location.replace('#library'); });
+$('close').addEventListener('click', () => { if (inside) history.back(); else location.replace('#home'); });
 route();
 install(VERSION);
 update(VERSION);
