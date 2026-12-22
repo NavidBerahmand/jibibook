@@ -7,7 +7,7 @@ body:has(.reader:not([hidden])) { overflow: hidden; background: var(--page); }
 .chrome-top { top: 0; height: calc(env(safe-area-inset-top, 0px) + 60px); padding-top: env(safe-area-inset-top, 0px);
   display: flex; align-items: center; gap: 12px; }
 .chrome-bot { bottom: 0; height: calc(env(safe-area-inset-bottom, 0px) + 64px); padding-bottom: env(safe-area-inset-bottom, 0px);
-  display: grid; grid-template-columns: 40px 1fr 40px; grid-template-areas: ". bar more" ". num more"; align-content: center; column-gap: 14px; row-gap: 6px; }
+  display: grid; grid-template-columns: 40px 1fr 40px; grid-template-areas: "undo bar more" "undo num more"; align-content: center; column-gap: 14px; row-gap: 6px; }
 
 .cbtn { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
   background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); transition: opacity .25s, background-color .2s, transform .2s; }
@@ -23,7 +23,18 @@ body:has(.reader:not([hidden])) { overflow: hidden; background: var(--page); }
 
 .bar { grid-area: bar; position: relative; height: 4px; align-self: center; border-radius: 99px; cursor: pointer;
   background: color-mix(in srgb, var(--text) 13%, transparent); transition: opacity .25s; }
-.bar::before { content: ''; position: absolute; inset: -12px 0; }
+.bar::before { content: ''; position: absolute; inset: -16px 0; }
+.bar { touch-action: none; }
+#undoBtn { grid-area: undo; align-self: center; }
+/* Held, the slider thickens and says where letting go would lead */
+.bar.held { height: 8px; }
+.bar.held i { transition: none; }
+#barTip { position: absolute; bottom: 26px; left: 50%; translate: -50% 0; max-width: 100%; padding: 8px 16px; border-radius: 14px; text-align: center; line-height: 1.6;
+  background: var(--ink); color: var(--bg); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.bar.held #barTip { opacity: 1; }
+#barTip b { display: block; max-width: 70vw; font-size: .86rem; font-weight: var(--fw-strong); overflow: hidden; text-overflow: ellipsis; }
+#barTip b:empty { display: none; }
+#barTip span { font-size: .78rem; opacity: .8; }
 .bar i { position: absolute; top: 0; bottom: 0; right: 0; min-width: 4px; border-radius: inherit; background: color-mix(in srgb, var(--text) 55%, transparent); transition: width .3s; }
 .pnum { grid-area: num; text-align: center; font-size: .76rem; opacity: .7; font-variant-numeric: tabular-nums; transition: opacity .25s, transform .3s; }
 #moreBtn { grid-area: more; align-self: center; }

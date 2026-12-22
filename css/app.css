@@ -9,10 +9,10 @@
 @font-face { font-family: "Kahroba"; src: url(../fonts/kahroba-vf.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
-  --bg: #f5f2e8; --surface: #ffffff; --surface-2: #ebe8db;
-  --ink: #2b2e22; --ink-soft: #43473a; --muted: #666a56; --line: #e2dfd0;
-  --accent: #5f6549; --accent-soft: #e6e8dc;
-  --shadow: 0 1px 2px rgb(60 66 45 / .06), 0 8px 24px rgb(60 66 45 / .07);
+  --bg: #f4efe5; --surface: #fffdf8; --surface-2: #e8e1d3;
+  --ink: #1f1b17; --ink-soft: #403a33; --muted: #71685d; --line: #e0d8c9;
+  --accent: #b5362a; --accent-soft: #f0ddd3;
+  --shadow: 0 1px 2px rgb(50 38 22 / .1), 0 8px 22px rgb(50 38 22 / .14);
   --ui: "Kahroba", system-ui, sans-serif;
   --cntr: 50;
   --fw-strong: 450; --fw-title: 450; --fw-text: 390;
@@ -23,10 +23,10 @@
   color-scheme: light;
 }
 :root[data-rt="dark"] {
-  --bg: #1a1c15; --surface: #23261d; --surface-2: #2c2f25;
-  --ink: #e9e7dc; --ink-soft: #cfcdc0; --muted: #94977f; --line: #34372b;
-  --accent: #b3b996; --accent-soft: #33372a;
-  --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .35);
+  --bg: #151311; --surface: #221f1b; --surface-2: #2d2924;
+  --ink: #ede7dc; --ink-soft: #cfc8bc; --muted: #9d9488; --line: #38332c;
+  --accent: #e8705f; --accent-soft: #3d2520;
+  --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 8px 22px rgb(0 0 0 / .45);
   color-scheme: dark;
 }
 @media (min-width: 860px) { :root { --sheet-top: 80px; } }
@@ -90,10 +90,10 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 @media (prefers-reduced-motion: reduce) { .pop { transition: none; } }
 
 /* ---- loading a book */
-.loading { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #efe8da;
+.loading { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: var(--bg);
   animation: loading-in .25s .15s both; }
 .loading svg { width: 84px; height: 84px; fill: none; stroke: none; animation: loading-breathe 1.6s ease-in-out infinite alternate; }
-:root[data-rt="dark"] .loading { background: #141110; --lg-bg: #fff; --lg-fg: #231f20; }
+:root[data-rt="dark"] .loading { --lg-bg: #fff; --lg-fg: #231f20; }
 @keyframes loading-in { from { opacity: 0; } }
 @keyframes loading-breathe { from { opacity: .55; transform: scale(.96); } }
 @media (prefers-reduced-motion: reduce) { .loading svg { animation: none; } }

@@ -21,7 +21,7 @@ function solar(year) {
 
 export const prepare = (books) => books.map((b) => ({
   ...b,
-  authors: String(b.author ?? '').split(/[،,]/).map((a) => a.trim()).filter(Boolean),  // joint authors are listed with commas
+  authors: String(b.author ?? '').split(/[،,]| و /).map((a) => a.trim().replace(/^ترجمهٔ /, '')).filter(Boolean),  // a translator counts too
   hay: fold([b.title, b.author, b.shelf, b.publisher, b.year].filter(Boolean).join(' ')),
   y: solar(b.year),
 }));

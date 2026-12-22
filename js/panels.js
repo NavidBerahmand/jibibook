@@ -4,56 +4,22 @@
 import { get, onChange, set } from './store.js';
 import { FONTS, LOOKS, settings, THEMES, TURNS, onApply } from './theme.js';
 import * as pager from './pager.js';
+import { jump } from './jump.js';
 import * as select from './select.js';
+import { closeAll, closeEl, openEl } from './sheets.js';
 import { $, fa, share, textOf } from './util.js';
 
 const reader = $('reader');
-let book = null, tab = 'chapters', page = { cur: 0, total: 1, a: 0, b: 0 }, opener = null;
+let book = null, tab = 'chapters', page = { cur: 0, total: 1, a: 0, b: 0 };
 
 export function setBook(b) { book = b; closeAll(); index = null; $('bookQ').value = ''; $('hits').textContent = ''; $('bookFound').textContent = ''; guide(); }
-
-// ---- opening and closing
-function openEl(el, from) {
-  closeAll();
-  opener = from ?? document.activeElement;
-  clearTimeout(el.closing);
-  el.classList.remove('closing');
-  el.hidden = false;
-  if (el.id === 'more') $('moreBtn').setAttribute('aria-expanded', 'true');
-}
-function closeEl(el) {
-  if (el.hidden) return;
-  if (el.id === 'more') $('moreBtn').setAttribute('aria-expanded', 'false');
-  if (el.matches('.sheet, .panel') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    el.classList.add('closing');
-    el.closing = setTimeout(() => { el.hidden = true; el.classList.remove('closing'); }, 230);
-  } else el.hidden = true;
-  if (opener?.isConnected && !opener.closest('[hidden]')) opener.focus({ preventScroll: true });
-  opener = null;
-}
-export function closeAll() { for (const el of document.querySelectorAll('.sheet, .panel, .popmenu:not(.sub)')) closeEl(el); $('choice').hidden = true; }
-const top = () => [...document.querySelectorAll('.sheet:not([hidden]), .panel:not([hidden]), .popmenu:not([hidden])')].pop();
-
-document.addEventListener('click', (e) => {
-  const x = e.target.closest('[data-close]');
-  if (x) closeEl(x.closest('.sheet, .panel'));
-  else if (e.target.matches('.sheet')) closeEl(e.target);  // the dimmed space around the card
-});
-document.addEventListener('pointerdown', (e) => {
-  for (const el of document.querySelectorAll('.popmenu:not([hidden]), .panel:not([hidden])')) {
-    if (el.contains(e.target) || e.target.closest('#moreBtn, .sheet')) continue;
-    if (el.id === 'choice') { if (!e.target.closest('#turnBtn, #lookBtn')) el.hidden = true; continue; }
-    closeEl(el);
-  }
-});
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && top()) { e.preventDefault(); const t = top(); t.id === 'choice' ? (t.hidden = true) : closeEl(t); } });
 
 // ---- the more menu
 $('moreBtn').addEventListener('click', () => ($('more').hidden ? openEl($('more'), $('moreBtn')) : closeEl($('more'))));
 $('mToc').addEventListener('click', () => openToc());
 $('mSearch').addEventListener('click', () => openSearch());
 $('mThemes').addEventListener('click', () => { renderThemes(); openEl($('themes'), $('moreBtn')); reader.classList.remove('chrome'); });
-$('mShare').addEventListener('click', () => { closeAll(); share({ title: book.title, text: `«${book.title}»، ${book.author}` }); });
+$('mShare').addEventListener('click', () => { closeAll(); share({ title: book.title, text: `«${book.title}»، ${book.author}`, url: location.href }); });
 $('mGuide').addEventListener('click', () => { closeAll(); settings.set({ guide: !settings.get().guide }); });
 
 // ---- where the reader is
@@ -100,7 +66,7 @@ function row({ title, sub, n, current, k, del, color }) {
   const num = Object.assign(document.createElement('span'), { className: 'n', textContent: fa(n) });
   go.append(t, num);
   if (current) go.setAttribute('aria-current', 'true');
-  go.addEventListener('click', () => { closeAll(); pager.goK(k); flash(k, k); });
+  go.addEventListener('click', () => { closeAll(); jump(k); flash(k, k); });
   li.append(go);
   if (del) {
     const d = Object.assign(document.createElement('button'), { type: 'button', className: 'del', innerHTML: '<svg><use href="#i-trash"/></svg>' });
@@ -132,11 +98,11 @@ function renderToc() {
     const ms = [...marks()].sort((x, y) => x.k - y.k);
     if (!ms.length) empty(list, 'هنوز نشانکی نگذاشته‌اید', 'دکمهٔ نشانک بالای صفحه را بزنید تا این صفحه این‌جا بماند.');
     for (const m of ms) list.append(row({ title: `${m.text}…`, sub: `صفحهٔ چاپی ${fa(m.page)}، ${date.format(m.at)}`, n: pager.pageOfK(m.k) + 1, k: m.k,
-      del: () => saveMarks(marks().filter((x) => x.at !== m.at)) }));
+      del: () => { saveMarks(marks().filter((x) => x.at !== m.at)); markState(); renderToc(); } }));
   } else {
     const hs = [...select.list()].sort((x, y) => x.a - y.a);
     for (const h of hs) list.append(row({ title: h.text, sub: `صفحهٔ چاپی ${fa(h.page)}، ${date.format(h.at)}`, n: pager.pageOfK(h.a) + 1, k: h.a, color: h.color,
-      del: () => select.save(select.list().filter((x) => x.id !== h.id)) }));
+      del: () => { select.save(select.list().filter((x) => x.id !== h.id)); renderToc(); } }));
   }
 }
 
@@ -191,7 +157,7 @@ function run() {
     snip.append(Object.assign(document.createElement('mark'), { textContent: textOf(book.entries, a, b) }));
     snip.append(' ', textOf(book.entries, b + 1, b + 8), ' …');
     go.append(snip, Object.assign(document.createElement('span'), { className: 'n', textContent: fa(pager.pageOfK(a) + 1) }));
-    go.addEventListener('click', () => { closeAll(); pager.goK(a); flash(a, b); });
+    go.addEventListener('click', () => { closeAll(); jump(a); flash(a, b); });
     li.append(go);
     list.append(li);
   }

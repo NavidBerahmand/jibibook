@@ -1,57 +1,42 @@
-// The reader's per-person state: settings, where each book was left, bookmarks and highlights. Kept on the device
-// (localStorage, or memory where the viewer blocks it) and, when the artifact viewer offers db, in the person's
-// private document there too, so a phone and a desktop read on from the same place. Each key carries its own time,
-// and the newer copy of a key wins.
+// What the reader leaves on this device: settings, the place in each book, bookmarks, the books to read and those
+// finished. One object in localStorage (or in memory where the browser blocks it); each key carries the time it was
+// written, so a backup brought from another device never undoes what is newer here.
 
 const KEY = 'br.state';
-let memory = null;
-const loadLocal = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return memory ?? {}; } };
-const saveLocal = (s) => { memory = s; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+let state = load();
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
-let state = loadLocal();
 const listeners = new Set();
-export const get = (k, fallback) => state[k]?.v ?? fallback;
 export const onChange = (f) => listeners.add(f);
+export const get = (k, fallback) => state[k]?.v ?? fallback;
+export function set(k, v) { state = { ...state, [k]: { v, t: Date.now() } }; save(); }
 
-export function set(k, v) {
-  state = { ...state, [k]: { v, t: Date.now() } };
-  saveLocal(state);
-  push();
-}
+// ---- backup: all of it as one file
+export const backup = () => ({ app: 'jibibook', v: 1, at: new Date().toISOString(), state });
 
-// ---- the person's db document, data/users/<id>/reader
-let ref = null, writing = false, again = false, timer = null;
-function push() {
-  if (!ref) return;
-  clearTimeout(timer);
-  timer = setTimeout(flush, 900);  // one write per pause, not one per tap
-}
-async function flush() {
-  if (writing) { again = true; return; }
-  writing = true;
-  try { await ref.set(JSON.parse(JSON.stringify(state))); } catch {}
-  writing = false;
-  if (again) { again = false; flush(); }
-}
-function merge(remote) {
-  let changed = false, newer = false;
-  const next = { ...state };
-  for (const [k, r] of Object.entries(remote ?? {})) {
-    if (!r || typeof r.t !== 'number') continue;
-    if (!next[k] || r.t > next[k].t) { next[k] = r; changed = true; }
+const plain = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+const num = Number.isFinite;
+const ID = /^[\w-]{1,60}$/;
+const each = (o, ok) => Object.fromEntries(Object.entries(plain(o) ? o : {}).filter(([id, x]) => ID.test(id) && ok(x)));
+// Only well-formed entries are taken in, so a damaged file cannot break the pages that show them.
+const CHECK = {
+  progress: (o) => each(o, (x) => plain(x) && num(x.k) && num(x.frac) && num(x.at)),
+  marks: (o) => each(o, (x) => Array.isArray(x) && x.every((m) => plain(m) && num(m.k) && num(m.at) && num(m.page) && typeof m.text === 'string')),
+  highlights: (o) => each(o, (x) => Array.isArray(x) && x.every((h) => plain(h) && num(h.a) && num(h.b) && num(h.at) && num(h.page) && /^(yellow|green|blue|pink)$/.test(h.color) && typeof h.text === 'string')),
+  want: (o) => each(o, num),
+  done: (o) => each(o, (x) => typeof x === 'boolean'),
+};
+export function restore(file) {
+  if (file?.app !== 'jibibook' || !plain(file.state)) throw new Error('not a backup');
+  for (const [k, check] of Object.entries(CHECK)) {
+    const theirs = check(file.state[k]?.v), mine = get(k, {}), out = { ...theirs, ...mine };
+    if (k === 'progress') for (const id in theirs) if (theirs[id].at > (mine[id]?.at ?? 0)) out[id] = theirs[id];
+    if (k === 'marks' || k === 'highlights') for (const id in theirs) {
+      const seen = new Set((mine[id] ?? []).map((m) => m.at));
+      out[id] = [...(mine[id] ?? []), ...theirs[id].filter((m) => !seen.has(m.at))];
+    }
+    set(k, out);
   }
-  for (const [k, l] of Object.entries(state)) if (!remote?.[k] || l.t > remote[k].t) newer = true;
-  if (changed) { state = next; saveLocal(state); listeners.forEach((f) => f()); }
-  if (newer) push();
+  listeners.forEach((f) => f());
 }
-
-(async () => {
-  try {
-    for (let i = 0; i < 25 && !window.claude?.use; i++) await new Promise((r) => setTimeout(r, 200));  // the viewer may attach it late
-    const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
-    const id = db && user && await user.id();
-    if (!id) return;
-    ref = db.collection(`data/users/${id}`).doc('reader');
-    ref.onSnapshot((snap) => { if (!snap.metadata.hasPendingWrites) merge(snap.exists ? snap.data() : {}); }, () => { ref = null; });
-  } catch { ref = null; }
-})();

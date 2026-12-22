@@ -23,6 +23,11 @@ const root = document.documentElement, darkQuery = matchMedia('(prefers-color-sc
 const hostDark = () => (root.dataset.theme === 'dark' || root.dataset.theme === 'light' ? root.dataset.theme === 'dark' : darkQuery.matches);
 export const isDark = (s = settings.get()) => (s.appearance === 'auto' ? hostDark() : s.appearance === 'dark');
 
+// The strip behind the phone's status bar takes the colour of what lies under it: the app's paper, or the book's page.
+let reading = false;
+export function setPage(on) { reading = on; root.classList.toggle('reading', on); tint(); }
+const tint = () => { document.querySelector('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue(reading ? '--page' : '--bg').trim(); };
+
 const listeners = new Set();
 export const onApply = (f) => listeners.add(f);
 
@@ -30,7 +35,7 @@ export function apply() {
   const s = settings.get();
   root.dataset.tn = s.theme;
   if (isDark(s)) root.dataset.rt = 'dark'; else delete root.dataset.rt;
-  document.querySelector('meta[name=theme-color]').content = isDark(s) ? '#1a1816' : '#ece5d6';  // --top in library.css
+  tint();
   const v = (k, x) => root.style.setProperty(k, x);
   v('--read-font', `${(FONTS.find((f) => f[0] === s.font) ?? FONTS[0])[2]}, var(--ui)`);
   v('--text-scale', s.size);
