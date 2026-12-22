@@ -4,11 +4,10 @@
 import './theme.js';
 import { get } from './store.js';
 import * as library from './library.js';
-import { prepare as prepareCovers } from './covers.js';
 import { $, fa } from './util.js';
 
 // Shown small in the library's footer, as in سُرایش. Bump it with every release.
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 $('ver').textContent = `نسخه ${fa(VERSION)}`;
 const cache = {};
 const json = (url) => (cache[url] ??= fetch(url).then((r) => r.json()));
@@ -28,7 +27,7 @@ async function showLibrary() {
     $('reader').hidden = true; $('lib').hidden = false;
     // Dropped rather than kept hidden, so the library's own layouts stay quick and the memory comes back.
     if (from) $('prose').replaceChildren();
-    const [index, catalog] = await Promise.all([json('library/index.json'), json('library/catalog.json').catch(() => ({})), prepareCovers()]);
+    const [index, catalog] = await Promise.all([json('library/index.json'), json('library/catalog.json').catch(() => ({}))]);
     await library.show(index.map((b) => ({ ...b, ...catalog[b.id] })), from);
     if (!from) scrollTo(0, 0);
   } finally {
