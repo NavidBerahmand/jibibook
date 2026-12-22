@@ -10,7 +10,7 @@ import { closeAll } from './sheets.js';
 import { $, fa, toast } from './util.js';
 
 // Shown small in the settings, as in سُرایش. Bump it with every release.
-const VERSION = '0.6.2';
+const VERSION = '0.6.3';
 $('ver').textContent = `نسخهٔ ${fa(VERSION)}`;
 history.scrollRestoration = 'manual';
 

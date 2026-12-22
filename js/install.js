@@ -7,6 +7,11 @@ import { $ } from './util.js';
 const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+// Safari's own names and signs. Since iOS 27 its small bar has no Share button: Share is in the menu beside the address.
+const sign = (icon, name) => `<span class="tap" dir="ltr"><svg aria-hidden="true"><use href="#${icon}"/></svg>${name}</span>`;
+const STEPS = `دکمهٔ ${sign('i-share', 'Share')} را بزنید، بعد ${sign('i-addhome', 'Add to Home Screen')} را.
+  <small>Share نیست؟ اول <span class="tap" role="img" aria-label="منوی سه‌خط"><svg><use href="#i-lines"/></svg></span> کنار نشانی را بزنید.</small>`;
+
 export function install(version) {
   const card = $('install'), how = $('installHow');
   let ask = null;
@@ -16,7 +21,7 @@ export function install(version) {
   if (isApple) offer();
   $('installGo').addEventListener('click', async () => {
     if (ask) { const e = ask; ask = null; card.hidden = true; e.prompt(); await e.userChoice; return; }
-    how.textContent = 'دکمهٔ «اشتراک» مرورگر را بزنید و Add to Home Screen را انتخاب کنید. اگر دکمهٔ اشتراک را نمی‌بینید، زیر دکمهٔ سه‌نقطه است.';
+    how.innerHTML = STEPS;
     $('installGo').hidden = true;
   });
   $('installNo').addEventListener('click', () => { set('noInstall', true); card.hidden = true; });
