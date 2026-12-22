@@ -59,6 +59,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 /* A chapter starts a new page with its heading a third of the way down; --col-h is the page's height (pager.js).
    Padding, not margin: a margin at the top of a column is dropped. */
 .prose .ch { break-before: column; -webkit-column-break-before: always; padding-top: calc(var(--col-h, 60vh) / 3); }
+.prose p.who { font-weight: var(--fw-strong); margin-bottom: 0; break-after: avoid; }  /* a speaker's name, over the speech */
 .prose p.h { text-align: center; font-weight: var(--fw-strong); margin: 0 0 .35em; break-after: avoid; break-inside: avoid; }
 .prose p.h.ch { font-size: 1.3em; line-height: 1.6; }
 .prose p.h.mk { letter-spacing: .1em; }

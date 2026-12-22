@@ -32,7 +32,7 @@ export function plan(book) {
         if (line.mk) { rec.mk = 'h mk ch'; opening = false; para = false; }
       }
       if (!para || head || f.includes('s') || f === 'c' || opening) {
-        rec.open = [head ? 'h' : f === 'c' ? 'c' : '', opening && 'ch'].filter(Boolean).join(' ');
+        rec.open = [head ? 'h' : f === 'c' ? 'c' : f.includes('n') ? 'who' : '', opening && 'ch'].filter(Boolean).join(' ');
         opening = false;
         para = true;
       }
