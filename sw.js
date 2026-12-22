@@ -23,6 +23,7 @@ self.addEventListener('activate', (e) => e.waitUntil((async () => {
 self.addEventListener('fetch', (e) => {
   const { request } = e, url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== location.origin || url.searchParams.has('now')) return;  // now: js/update.js asking for the newest version
+  if (url.pathname.includes('/epub/')) return;  // files to take away, not part of the app
   const media = /\/(img|fonts|icons)\/|\/text\.json$/.test(url.pathname);
   e.respondWith(media ? deviceFirst(e) : networkFirst(e, request.mode === 'navigate' ? './' : request));
 });

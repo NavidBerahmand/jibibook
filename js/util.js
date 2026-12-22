@@ -1,5 +1,6 @@
 export const $ = (id) => document.getElementById(id);
 export const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+export const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 export const PUNCT = /^[.،:؛!؟)»\]]+$/;
 
 // Words a..b as running text, with no space before closing punctuation (the page markers are left out).

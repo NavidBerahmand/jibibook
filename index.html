@@ -68,6 +68,7 @@
   <symbol id="i-done" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M8.300 12.300l2.700 2.700 4.800-5.500"/></symbol>
   <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M8 17.500H6.800a4 4 0 0 1-.500-7.970 5.700 5.700 0 0 1 11.100-.7A4.400 4.400 0 0 1 17 17.500h-1M12 11.500v8.500M9.300 17.400l2.700 2.700 2.700-2.700"/></symbol>
   <symbol id="i-kept" viewBox="0 0 24 24"><path d="M6.800 18.500a4 4 0 0 1-.500-7.970 5.700 5.700 0 0 1 11.100-.7A4.400 4.400 0 0 1 17 18.500zM9.300 13.700l2 2 3.500-3.900"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.500 3.500H6.500v17h11v-13zM13.500 3.500v4h4M12 10.800v6M9.600 14.600l2.400 2.400 2.400-2.400"/></symbol>
   <symbol id="i-sort" viewBox="0 0 24 24"><path d="M4.500 7h15M7.500 12h9M10.500 17h3"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M15.500 5.500L20 10l-4.500 4.500M20 10H9.500a5 5 0 0 0 0 10H13"/></symbol>
 </svg>
@@ -145,6 +146,7 @@
         <button type="button" id="bWant" aria-pressed="false"><svg aria-hidden="true"><use href="#i-plus"/></svg><span></span></button>
         <button type="button" id="bKeep" aria-pressed="false"><svg aria-hidden="true"><use href="#i-cloud"/></svg><span></span></button>
         <button type="button" id="bDone" aria-pressed="false"><svg aria-hidden="true"><use href="#i-done"/></svg><span></span></button>
+        <a id="bEpub" type="application/epub+zip"><svg aria-hidden="true"><use href="#i-file"/></svg><span>فایل EPUB</span></a>
       </div>
       <p class="bk-blurb" id="bBlurb"></p>
       <p class="bk-meta" id="bMeta"></p>
@@ -174,7 +176,47 @@
       </div>
       <p class="hint">جای شما در هر کتاب، نشانک‌ها و فهرست‌هایتان در یک فایل، برای بردن به دستگاهی دیگر.</p>
       <input type="file" id="sFile" accept=".json,application/json" hidden>
-      <p class="hint about">اسکن‌ها از <a href="https://naskban.ir" target="_blank" rel="noopener">نسکبان</a>، متن با <a href="https://github.com/iw4p/ketab-ocr" target="_blank" rel="noopener">Ketab OCR</a><br><span id="ver"></span></p>
+      <div class="group last">
+        <button type="button" class="g-row go-row" id="sAbout"><span>دربارهٔ کتاب جیبی</span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+      </div>
+      <p class="hint center" id="ver"></p>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="about" role="dialog" aria-modal="true" aria-labelledby="aboutH" hidden>
+  <div class="sh-card">
+    <header class="sh-head">
+      <button type="button" class="cbtn" data-close aria-label="بستن"><svg><use href="#i-x"/></svg></button>
+      <div><h2 id="aboutH">درباره</h2></div>
+    </header>
+    <div class="sh-scroll ab">
+      <div class="ab-top"><svg aria-hidden="true"><use href="#i-logo"/></svg><b>کتاب جیبی</b></div>
+      <p>کتاب جیبی یک کتابخوان ساده برای رمان، داستان کوتاه، نمایش‌نامه و فیلم‌نامهٔ فارسی است. کتاب را باز کنید و بخوانید، بی‌هیچ چیز اضافی. هر کتاب را می‌توانید دانلود کنید تا بدون اینترنت هم باز شود، یا فایل EPUB آن را برای Books و کتابخوان‌های دیگر بگیرید.</p>
+
+      <h3>متن‌ها چطور آماده شده‌اند</h3>
+      <ol>
+        <li>صفحه‌های اسکن‌شدهٔ کتاب را <a href="https://github.com/iw4p/ketab-ocr" target="_blank" rel="noopener">Ketab OCR</a> می‌خواند، بیشترشان را با مدلی که برای حروف چاپی قدیمی دوباره آموزش داده‌ایم.</li>
+        <li>هوش مصنوعی متن را نمونه‌خوانی می‌کند: کتاب‌های هدایت را <span dir="ltr">Claude Opus 5.5</span> و کتاب‌های گلشیری را <span dir="ltr">Claude Sonnet 5.6</span>.</li>
+        <li>فهرست، پاراگراف‌ها و پاورقی‌ها مرتب می‌شوند. فاصله‌ها و نشانه‌ها یکدست می‌شوند، ولی کلمه‌های نویسنده عوض نمی‌شوند.</li>
+      </ol>
+      <p>بیشتر اسکن‌ها از <a href="https://naskban.ir" target="_blank" rel="noopener">نسکبان</a> است. سپاس از همهٔ کسانی که این کتاب‌ها را نگه داشته‌اند.</p>
+
+      <h3>چقدر غلط مانده است</h3>
+      <p>از هر کتاب دو صفحه را تصادفی برداشتیم و کلمه به کلمه با اسکن مقایسه کردیم، روی هم ۵۶ صفحه و حدود ۱۸٬۵۰۰ کلمه. این مقایسه هم کار هوش مصنوعی بود. نزدیک نیم درصد کلمه‌ها غلط بود یا جا افتاده بود:</p>
+      <div class="ab-n">
+        <div><b>۰٫۷٪</b><span>کتاب‌های هدایت<br>حدود ۷ کلمه در هر هزار</span></div>
+        <div><b>هیچ</b><span>کتاب‌های گلشیری<br>در ۱۸ صفحه پیدا نشد</span></div>
+      </div>
+      <p>این عدد برای همهٔ کتاب‌ها یکی نیست. بیشتر غلط‌ها در «نوشته‌های پراکنده»، «حاجی آقا» و «وغ‌وغ ساهاب» است و در بقیه بسیار کمتر دیده شد. چون فقط چند صفحه بررسی شده، عدد واقعی هر کتاب می‌تواند کمی بالاتر یا پایین‌تر باشد.</p>
+
+      <h3>حریم خصوصی</h3>
+      <p>کتاب جیبی ثبت‌نام، تبلیغ، کوکی و آمارگیر ندارد. جای شما در کتاب‌ها، نشانک‌ها، هایلایت‌ها و کتاب‌های دانلودشده فقط روی دستگاه خودتان می‌ماند. با پاک کردن داده‌های مرورگر، این‌ها هم پاک می‌شوند. برای نگه داشتنشان از «تنظیمات» فایل پشتیبان بگیرید.</p>
+
+      <h3>گزارش غلط و پیشنهاد</h3>
+      <p>اگر غلطی دیدید یا پیشنهادی داشتید، <a href="https://github.com/NavidBerahmand/jibibook/issues" target="_blank" rel="noopener">این‌جا بنویسید</a>.</p>
+
+      <p class="ab-end">قلم: «کهربا» از <a href="https://fontiran.com" target="_blank" rel="noopener">فونت ایران</a><br><span id="abVer"></span></p>
     </div>
   </div>
 </div>

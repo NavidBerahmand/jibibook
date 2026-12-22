@@ -11,8 +11,8 @@ import { look, update } from './update.js';
 import { $, fa, toast } from './util.js';
 
 // Shown small in the settings, as in سُرایش. Bump it with every release.
-const VERSION = '0.6.7';
-$('ver').textContent = `نسخهٔ ${fa(VERSION)}`;
+const VERSION = '0.7.0';
+$('ver').textContent = $('abVer').textContent = `نسخهٔ ${fa(VERSION)}`;
 $('siteVer').textContent = fa(VERSION);
 history.scrollRestoration = 'manual';
 

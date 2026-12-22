@@ -2,10 +2,9 @@
 // offer an install prompt of their own; on an iPhone or iPad there is none, so the card says where to tap.
 
 import { get, set } from './store.js';
-import { $ } from './util.js';
+import { $, isApple } from './util.js';
 
 const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 // Safari's own names and signs. Since iOS 27 its small bar has no Share button: Share is in the menu beside the address.
 const sign = (icon, name) => `<span class="tap" dir="ltr"><svg aria-hidden="true"><use href="#${icon}"/></svg>${name}</span>`;
