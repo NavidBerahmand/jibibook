@@ -164,6 +164,7 @@
 .ab li::before { content: counter(s, persian); position: absolute; right: 0; top: 10px; width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center;
   font-size: .84rem; line-height: 1; background: var(--surface-2); }
 .ab-n { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-block: 10px 12px; }
+.ab-n div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .ab-n div { padding: 14px 6px 12px; border-radius: 14px; background: var(--surface); text-align: center; }
 .ab-n b { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1.5; }
 .ab-n span { display: block; font-size: .82rem; line-height: 1.7; color: var(--muted); }
