@@ -51,7 +51,7 @@ export function createDetail({ el, art, fill, onClosed }) {
     const fast = reduce.matches;
     el.animate([{ clipPath: clip(r), transform: `rotate(${r?.lean ?? 0}deg)` }, { clipPath: clip(null), transform: 'rotate(0deg)' }],
       { duration: fast ? 1 : 1050, easing: SHEET, fill: 'both' });
-    el.querySelectorAll('.d-text .m > *').forEach((n, i) => n.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }],
+    el.querySelectorAll('.d-text .m > *').forEach((n, i) => n.animate([{ transform: 'translateY(calc(100% + 1.6em))' }, { transform: 'none' }],
       { duration: fast ? 1 : 900, delay: fast ? 0 : 620 + i * 75, easing: EASE, fill: 'both' }));
     if (fast) unmask(); else { setMask(BLOTS.map(() => 0)); ink(performance.now()); }
     opened = performance.now();

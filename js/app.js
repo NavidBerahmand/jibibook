@@ -1,16 +1,28 @@
 // The library (#library, library.js) and a book (#book-<id>). A book is laid out as running paragraphs of word spans;
 // sections.js puts it into the page a few thousand words at a time and pager.js cuts that into screen pages.
 
-import './theme.js';
+import { isDark, onApply, settings } from './theme.js';
+import { install } from './install.js';
 import { get } from './store.js';
 import * as library from './library.js';
-import { $, fa } from './util.js';
+import { $, fa, toast } from './util.js';
 
 // Shown small in the library's footer, as in سُرایش. Bump it with every release.
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 $('ver').textContent = `نسخه ${fa(VERSION)}`;
+
+const look = $('look');
+const paintLook = () => {
+  look.querySelector('use').setAttribute('href', isDark() ? '#i-sun' : '#i-moon');
+  look.setAttribute('aria-label', isDark() ? 'حالت روشن' : 'حالت تیره');
+};
+look.addEventListener('click', () => settings.set({ appearance: isDark() ? 'light' : 'dark' }));
+onApply(paintLook);
+paintLook();
+
 const cache = {};
-const json = (url) => (cache[url] ??= fetch(url).then((r) => r.json()));
+const json = (url) => (cache[url] ??= fetch(url).then((r) => { if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); })
+  .catch((e) => { delete cache[url]; throw e; }));
 // The reader's code is fetched with the first book, not with the library.
 let R = null;
 const reader = () => (R ??= Promise.all(['pager', 'panels', 'select', 'notes', 'sections', 'gestures'].map((m) => import(`./${m}.js`)))
@@ -40,7 +52,11 @@ const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)
 
 async function showBook(id) {
   $('loading').hidden = false;
-  try { await openBook(id); } finally { await frame(); $('loading').hidden = true; }
+  try { await openBook(id); } catch (e) {
+    console.error(e);
+    if (!navigator.onLine) toast('این کتاب هنوز روی دستگاه نیست. با اینترنت بازش کنید');
+    location.replace('#library');
+  } finally { await frame(); $('loading').hidden = true; }
 }
 
 async function openBook(id) {
@@ -66,3 +82,4 @@ function route() {
 addEventListener('hashchange', route);
 $('close').addEventListener('click', () => { location.hash = '#library'; });
 route();
+install(VERSION, () => json('library/index.json'));

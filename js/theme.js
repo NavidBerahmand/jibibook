@@ -1,5 +1,5 @@
 // Reading settings and the themes. A theme is a page colour and a text colour with a light and a night version
-// (css/themes.css); `appearance` picks the version: with the device or the artifact viewer, or always one of them.
+// (css/themes.css); `appearance` picks the version: light unless the reader chose dark, or to follow the device.
 
 import { get, onChange, set } from './store.js';
 
@@ -9,9 +9,9 @@ export const THEMES = [
 ];
 export const TURNS = [['slide', 'ورق کشویی'], ['fade', 'محو سریع'], ['scroll', 'اسکرول']];
 export const FONTS = [['kahroba', 'کهربا', '"Kahroba"'], ['vazirmatn', 'وزیرمتن', '"Vazirmatn"'], ['parastoo', 'پرستو', '"Parastoo"']];
-export const LOOKS = [['auto', 'همراه دستگاه'], ['light', 'همیشه روشن'], ['dark', 'همیشه تیره']];
+export const LOOKS = [['light', 'روشن'], ['dark', 'تیره'], ['auto', 'همراه دستگاه']];
 const LAYOUT = { font: 'kahroba', weight: 390, leading: 2.05, margin: 1, justify: true };
-const DEFAULTS = { size: 1, theme: 'original', appearance: 'auto', turn: 'slide', light: 1, ...LAYOUT };
+const DEFAULTS = { size: 1, theme: 'original', appearance: 'light', turn: 'slide', light: 1, ...LAYOUT };
 
 export const settings = {
   get: () => ({ ...DEFAULTS, ...get('settings', {}) }),
@@ -30,6 +30,7 @@ export function apply() {
   const s = settings.get();
   root.dataset.tn = s.theme;
   if (isDark(s)) root.dataset.rt = 'dark'; else delete root.dataset.rt;
+  document.querySelector('meta[name=theme-color]').content = isDark(s) ? '#1a1816' : '#ece5d6';  // --top in library.css
   const v = (k, x) => root.style.setProperty(k, x);
   v('--read-font', `${(FONTS.find((f) => f[0] === s.font) ?? FONTS[0])[2]}, var(--ui)`);
   v('--text-scale', s.size);

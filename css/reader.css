@@ -19,7 +19,7 @@ body:has(.reader:not([hidden])) { overflow: hidden; background: var(--page); }
 :root[data-rt="dark"] #markBtn[aria-pressed="true"], :root[data-tn="quiet"] #markBtn[aria-pressed="true"] { color: #e0b54a; }
 
 .ctitle { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.4; cursor: default; }
-#cTitle { max-width: 100%; font-size: .84rem; font-weight: var(--fw-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .25s; }
+#cTitle { max-width: 100%; font-size: .84rem; font-weight: var(--fw-strong); line-height: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .25s; }
 
 .bar { grid-area: bar; position: relative; height: 4px; align-self: center; border-radius: 99px; cursor: pointer;
   background: color-mix(in srgb, var(--text) 13%, transparent); transition: opacity .25s; }
@@ -34,9 +34,9 @@ body:has(.reader:not([hidden])) { overflow: hidden; background: var(--page); }
 
 /* The page: columns as tall as the viewport, overflowing to the left */
 .viewport { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 60px); bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
-  overflow: hidden; touch-action: none; }
+  clip-path: inset(-8px 0); touch-action: none; }  /* clipped a little outside itself: marks over a page's first line reach above it */
 .flow { position: absolute; top: 0; height: 100%; margin: 0; column-fill: auto; will-change: transform; }
-.reader[data-turn="scroll"] .viewport { overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
+.reader[data-turn="scroll"] .viewport { overflow: hidden auto; clip-path: none; touch-action: pan-y; overscroll-behavior: contain; }
 .reader[data-turn="scroll"] .flow { position: static; height: auto; margin: 0 auto; padding: 6px 22px 45%; will-change: auto; }
 
 /* Arrows for a mouse, in the margins either side of the text */
