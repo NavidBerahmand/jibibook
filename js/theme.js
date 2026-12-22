@@ -1,6 +1,7 @@
 // Reading settings and the themes. A theme is a page colour and a text colour with a light and a night version
 // (css/themes.css); `appearance` picks the version: light unless the reader chose dark, or to follow the device.
 
+import { setEdges } from './edges.js';
 import { get, onChange, set } from './store.js';
 
 export const THEMES = [
@@ -23,10 +24,17 @@ const root = document.documentElement, darkQuery = matchMedia('(prefers-color-sc
 const hostDark = () => (root.dataset.theme === 'dark' || root.dataset.theme === 'light' ? root.dataset.theme === 'dark' : darkQuery.matches);
 export const isDark = (s = settings.get()) => (s.appearance === 'auto' ? hostDark() : s.appearance === 'dark');
 
-// The strip behind the phone's status bar takes the colour of what lies under it: the app's paper, or the book's page.
+// The phone's own bars take the colour of what lies between them: the app's paper, or the book's page. The light slider
+// shades the page's own two colours, so the bars dim with it.
 let reading = false;
 export function setPage(on) { reading = on; root.classList.toggle('reading', on); tint(); }
-const tint = () => { document.querySelector('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue(reading ? '--page' : '--bg').trim(); };
+const shade = (hex, by) => `rgb(${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * by)).join(' ')})`;
+function tint() {
+  const css = getComputedStyle(root), { light } = settings.get(), of = (k, by) => shade(css.getPropertyValue(k).trim(), by);
+  root.style.setProperty('--page-lit', of('--page', light));
+  root.style.setProperty('--text-lit', of('--text', light));
+  setEdges(reading ? of('--page', light) : of('--bg', 1));
+}
 
 const listeners = new Set();
 export const onApply = (f) => listeners.add(f);
@@ -43,7 +51,6 @@ export function apply() {
   v('--leading', s.leading);
   v('--margin', s.margin);
   v('--align', s.justify ? 'justify' : 'start');
-  v('--dim', (1 - s.light).toFixed(2));
   listeners.forEach((f) => f(s));
 }
 

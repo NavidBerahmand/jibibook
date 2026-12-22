@@ -2,6 +2,8 @@
 // finger, and while one is open it holds one history entry, so the phone's back gesture closes it instead of leaving
 // the screen behind it (as in سُرایش).
 
+import { refreshEdges } from './edges.js';
+
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 let opener = null, entry = false, skip = 0, after = null;
 
@@ -30,6 +32,7 @@ export function closeEl(el) {
   } else el.hidden = true;
   if (opener?.isConnected && !opener.closest('[hidden]')) opener.focus({ preventScroll: true });
   opener = null;
+  if (el.matches('.sheet, .panel')) setTimeout(refreshEdges, 260);
   setTimeout(settle);  // after this tick, in case another sheet takes this one's place
 }
 export function closeAll() {

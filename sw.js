@@ -5,7 +5,7 @@
 const SHELL = `shell-${new URL(location).searchParams.get('v')}`, BOOKS = 'books', WAIT = 3000, SLOW = 15000;
 const FILES = ['./', 'manifest.webmanifest', 'library/index.json', 'library/catalog.json',
   ...['app', 'themes', 'reader', 'sheets', 'covers', 'library'].map((f) => `css/${f}.css`),
-  ...['app', 'awake', 'book', 'catalog', 'covers', 'gestures', 'install', 'jump', 'library', 'notes', 'offline', 'pager', 'panels',
+  ...['app', 'awake', 'book', 'catalog', 'covers', 'edges', 'gestures', 'install', 'jump', 'library', 'notes', 'offline', 'pager', 'panels',
     'sections', 'select', 'settings', 'sheets', 'shelf', 'store', 'theme', 'util'].map((f) => `js/${f}.js`)];
 const MEDIA = ['fonts/kahroba-vf.woff2', 'icons/logo.svg'];
 

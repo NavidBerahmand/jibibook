@@ -20,6 +20,3 @@
 .c-blue, .hl-blue { --hl-solid: #79ade3; --hl: rgb(121 173 227 / .4); }
 .c-pink, .hl-pink { --hl-solid: #ec8db2; --hl: rgb(236 141 178 / .4); }
 :root[data-rt="dark"] .hl { --hl: color-mix(in srgb, var(--hl-solid) 34%, transparent); }
-
-/* The light slider: a web page cannot change the screen, so it lays shade over everything instead */
-.dim { position: fixed; inset: 0; z-index: 200; background: #000; opacity: var(--dim, 0); pointer-events: none; }

@@ -1,7 +1,7 @@
 /* The reading screen: a page between two bars of chrome. Tapping the middle of the page shows the buttons;
    turning a page hides them again, leaving only the title and the page number, faint. */
-.reader { position: fixed; inset: 0; overflow: hidden; background: var(--page); color: var(--text); transition: background-color .3s, color .3s; }
-body:has(.reader:not([hidden])) { overflow: hidden; background: var(--page); }
+.reader { --page: var(--page-lit); --text: var(--text-lit); position: fixed; inset: 0; overflow: hidden; background: var(--page); color: var(--text); }
+body:has(.reader:not([hidden])) { overflow: hidden; }
 
 .chrome-top, .chrome-bot { position: absolute; left: 0; right: 0; z-index: 5; padding-inline: max(14px, env(safe-area-inset-left)); }
 .chrome-top { top: 0; height: calc(env(safe-area-inset-top, 0px) + 60px); padding-top: env(safe-area-inset-top, 0px);
@@ -78,4 +78,4 @@ body:has(.reader:not([hidden])) { overflow: hidden; background: var(--page); }
   cursor: ns-resize; touch-action: none; background: var(--page); box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 25%, transparent), 0 2px 8px rgb(0 0 0 / .25); }
 .guide .grip::before { content: ''; position: absolute; inset: -14px -16px; }
 
-@media (prefers-reduced-motion: reduce) { .reader, .cbtn, .pnum, .bar i, .w.flash { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cbtn, .pnum, .bar i, .w.flash { transition: none; animation: none; } }

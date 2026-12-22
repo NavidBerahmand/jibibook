@@ -51,10 +51,10 @@ export async function keepAll(ids) {
   await Promise.all([one(), one(), one(), one()]);
   return ok;
 }
-// Every cover, fetched quietly, so the library looks whole offline too; the service worker keeps what passes through it.
+// Every cover, fetched quietly, so the library looks whole offline too.
 export async function keepCovers(ids) {
-  if (!has || !navigator.serviceWorker?.controller) return;
+  if (!has) return;
   const c = await caches.open(CACHE);
-  for (const id of ids) if (!await c.match(cover(id))) await fetch(cover(id)).catch(() => {});
+  for (const id of ids) if (!await c.match(cover(id))) await c.add(cover(id)).catch(() => {});
 }
 export async function dropAll() { for (const id of [...kept]) await drop(id); }

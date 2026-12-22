@@ -2,7 +2,7 @@
    hand; a wide screen gets the same app with the bar at the top. The fronts themselves are in covers.css. */
 
 .lib { --pad: 20px; --head: calc(env(safe-area-inset-top, 0px) + 60px); --foot: calc(env(safe-area-inset-bottom, 0px) + 60px);
-  min-height: 100svh; padding: var(--head) 0 calc(var(--foot) + 24px); }
+  background: var(--bg); min-height: 100svh; padding: var(--head) 0 calc(var(--foot) + 24px); }
 
 /* Fixed and flat in the page's own colour: iPhone Safari blurs the top of a page that has no such header. */
 .l-head { position: fixed; inset: 0 0 auto; z-index: 20; height: var(--head); display: flex; align-items: center; gap: 8px;

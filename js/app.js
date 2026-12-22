@@ -5,12 +5,12 @@ import { setPage } from './theme.js';
 import * as library from './library.js';
 import { rest } from './awake.js';
 import { install } from './install.js';
-import { isKept, keep } from './offline.js';
+import { isKept, keep, keepCovers } from './offline.js';
 import { closeAll } from './sheets.js';
 import { $, fa, toast } from './util.js';
 
 // Shown small in the settings, as in سُرایش. Bump it with every release.
-const VERSION = '0.6.0';
+const VERSION = '0.6.2';
 $('ver').textContent = `نسخهٔ ${fa(VERSION)}`;
 history.scrollRestoration = 'manual';
 
@@ -24,24 +24,28 @@ const reader = () => (R ??= Promise.all(['pager', 'panels', 'select', 'notes', '
 
 // How the book was reached: from a screen of the app its close button steps back, from a link it opens the library.
 let inside = false;
+// Each address opened takes a number, so a book that arrives after the reader has gone elsewhere stays closed.
+let turn = 0;
 
 async function showLibrary() {
+  const from = !$('reader').hidden, mine = turn;
+  if (!from) $('loading').hidden = true;  // a book still on its way was given up
   if (R) { const { pager, notes } = await R; pager.close(); notes.close(); }
   rest();
   setPage(false);
   // Leaving a book tears down the sections of its text in the page; the loading screen covers that the way it
   // covers opening one.
-  const from = !$('reader').hidden;
   if (from) { $('loading').hidden = false; await frame(); }
   try {
     $('reader').hidden = true; $('lib').hidden = false;
     // Dropped rather than kept hidden, so the library's own layouts stay quick and the memory comes back.
     if (from) $('prose').replaceChildren();
     const [index, catalog] = await Promise.all([json('library/index.json'), json('library/catalog.json').catch(() => ({}))]);
+    if (mine !== turn) return;
     library.open(index.map((b) => ({ ...b, ...catalog[b.id] })));
     inside = true;
   } finally {
-    if (from) { await frame(); $('loading').hidden = true; }
+    if (from) { await frame(); if (mine === turn) $('loading').hidden = true; }
   }
 }
 
@@ -49,22 +53,25 @@ async function showLibrary() {
 const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
 
 async function showBook(id) {
+  const mine = turn;
+  setPage(true);
   $('loading').hidden = false;
-  try { await openBook(id); } catch (e) {
+  try { await openBook(id, mine); } catch (e) {
+    if (mine !== turn) return;
     console.error(e);
     toast(isKept(id) ? 'این کتاب باز نشد' : 'این کتاب دانلود نشده است. اینترنت را بررسی کنید');
     location.replace('#library');
-  } finally { await frame(); $('loading').hidden = true; }
+  } finally { await frame(); if (mine === turn) $('loading').hidden = true; }
 }
 
-async function openBook(id) {
+async function openBook(id, mine) {
   const [book, { pager, panels, select, notes, sections, jump }] = await Promise.all([json(`library/${id}/text.json`), reader()]);
   await frame();  // let the loading screen paint before the long synchronous layout
+  if (mine !== turn) return;
   book.id = id;
   document.title = book.title;
   if (!$('lib').hidden) library.hide();
   $('lib').hidden = true; $('reader').hidden = false;
-  setPage(true);
   notes.setBook(book);
   Object.assign(book, sections.plan(book));
   $('cTitle').textContent = book.title;
@@ -77,6 +84,7 @@ async function openBook(id) {
 }
 
 function route() {
+  turn++;
   closeAll();
   const m = location.hash.match(/^#book-([\w-]+)/);
   if (m) showBook(m[1]); else showLibrary();
@@ -85,3 +93,4 @@ addEventListener('hashchange', route);
 $('close').addEventListener('click', () => { if (inside) history.back(); else location.replace('#library'); });
 route();
 install(VERSION);
+setTimeout(() => json('library/index.json').then((l) => keepCovers(l.map((b) => b.id))).catch(() => {}), 5000);
