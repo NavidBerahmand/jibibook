@@ -7,10 +7,11 @@ import { rest } from './awake.js';
 import { install } from './install.js';
 import { isKept, keep, keepCovers } from './offline.js';
 import { closeAll } from './sheets.js';
+import { look, update } from './update.js';
 import { $, fa, toast } from './util.js';
 
 // Shown small in the settings, as in سُرایش. Bump it with every release.
-const VERSION = '0.6.4';
+const VERSION = '0.6.6';
 $('ver').textContent = `نسخهٔ ${fa(VERSION)}`;
 $('siteVer').textContent = fa(VERSION);
 history.scrollRestoration = 'manual';
@@ -47,6 +48,7 @@ async function showLibrary() {
     inside = true;
   } finally {
     if (from) { await frame(); if (mine === turn) $('loading').hidden = true; }
+    look();
   }
 }
 
@@ -94,4 +96,5 @@ addEventListener('hashchange', route);
 $('close').addEventListener('click', () => { if (inside) history.back(); else location.replace('#library'); });
 route();
 install(VERSION);
+update(VERSION);
 setTimeout(() => json('library/index.json').then((l) => keepCovers(l.map((b) => b.id))).catch(() => {}), 5000);

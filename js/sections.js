@@ -3,16 +3,17 @@
 // and where the book can be cut into sections (at a chapter, or at a paragraph once a section has grown long).
 // render() turns one section into paragraphs of word spans.
 
-import { fa, PUNCT } from './util.js';
+import { PUNCT } from './util.js';
 
 // Spaces are spans of their own so a highlight can colour the stretched space between two justified words.
 const SPACE = Object.assign(document.createElement('span'), { className: 'sp', textContent: ' ' });
 // Words: a chapter may open a new section once the current one holds SHORT, any paragraph once it holds LONG.
 const SHORT = 3000, LONG = 9000;
+// A book with no chapters marked gets a place in the contents about every so many words, named by how it begins.
+const STEP = 1800;
 
 // Paragraphs follow the print: a line indented at the start opens one, a line stopping short ends it, a centred
 // line stands alone. Each chapter (edits.py marks them) starts a new page, its heading a third of the way down.
-// A book with no chapters marked gets one every tenth printed page, for the contents.
 export function plan(book) {
   // slim.py writes a line as its text, or [text, flags, { ch, mk, n }].
   const read = (l) => {
@@ -55,11 +56,12 @@ export function plan(book) {
   });
   if (!chapters.length) {
     let next = 0;
-    entries.forEach((e, k) => {
-      if (e.page === entries[k - 1]?.page || e.page.n < next) return;
-      chapters.push({ title: chapters.length ? `صفحهٔ ${fa(e.page.n)}` : 'آغاز کتاب', k });
-      next = Math.ceil((e.page.n + 1) / 10) * 10;
-    });
+    for (const { k, open } of lines) {
+      if (open === null || k < next) continue;
+      const words = entries.slice(k, k + 7).map((e) => e.t).join(' ').replace(/^—\s*|[.،:؛]+$/g, '');
+      chapters.push(k ? { title: `${words}…`, k, auto: true } : { title: 'آغاز کتاب', k });
+      next = k + STEP;
+    }
   } else if (chapters[0].k > 0) chapters.unshift({ title: 'آغاز کتاب', k: 0 });
   return { entries, chapters, lines, sections };
 }
@@ -84,7 +86,7 @@ export function render(book, s, marks) {
   return frag;
 }
 
-// Title and author, then the edition the text comes from, as its own imprint gives it.
+// Title, author and translator, then the subtitle if the book has one.
 function titlePage(book) {
   const im = book.imprint || {};
   const sec = Object.assign(document.createElement('section'), { className: 'tp' });
@@ -92,11 +94,8 @@ function titlePage(book) {
   line('tp-title', book.title);
   line('tp-author', book.author);
   line('tp-tr', im.translator && `ترجمهٔ ${im.translator}`);
-  const pub = [im.publisher, im.place].filter(Boolean).join('، '), ed = [im.edition, im.year].filter(Boolean).join('، ');
-  if (pub || ed || im.note) {
+  if (im.note) {
     sec.append(Object.assign(document.createElement('hr'), { className: 'tp-rule' }));
-    line('tp-imp', pub);
-    line('tp-imp', ed);
     line('tp-imp', im.note);
   }
   return sec;

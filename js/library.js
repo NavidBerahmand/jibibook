@@ -171,7 +171,8 @@ export function show(to, shelf) {
     const b = $('tabs').querySelector(`[data-to="${v}"]`);
     if (v === to) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   }
-  $('lTitle').textContent = TITLES[to];
+  $('lTitle').lastElementChild.textContent = to === 'home' ? 'کتاب جیبی' : TITLES[to];
+  $('lTitle').classList.toggle('name', to === 'home');
   $('gear').hidden = to !== 'home';
   $('sortBtn').hidden = to !== 'library';
   document.title = to === 'home' ? 'کتاب جیبی' : `${TITLES[to]} · کتاب جیبی`;

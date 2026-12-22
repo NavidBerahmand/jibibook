@@ -6,7 +6,7 @@ const SHELL = `shell-${new URL(location).searchParams.get('v')}`, BOOKS = 'books
 const FILES = ['./', 'manifest.webmanifest', 'library/index.json', 'library/catalog.json',
   ...['app', 'themes', 'reader', 'sheets', 'covers', 'library'].map((f) => `css/${f}.css`),
   ...['app', 'awake', 'book', 'catalog', 'covers', 'edges', 'gestures', 'install', 'jump', 'library', 'notes', 'offline', 'pager', 'panels',
-    'sections', 'select', 'settings', 'sheets', 'shelf', 'store', 'theme', 'util'].map((f) => `js/${f}.js`)];
+    'sections', 'select', 'settings', 'sheets', 'shelf', 'store', 'theme', 'update', 'util'].map((f) => `js/${f}.js`)];
 const MEDIA = ['fonts/kahroba-vf.woff2', 'icons/logo.svg'];
 
 self.addEventListener('install', (e) => e.waitUntil((async () => {
@@ -22,7 +22,7 @@ self.addEventListener('activate', (e) => e.waitUntil((async () => {
 
 self.addEventListener('fetch', (e) => {
   const { request } = e, url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== location.origin) return;
+  if (request.method !== 'GET' || url.origin !== location.origin || url.searchParams.has('now')) return;  // now: js/update.js asking for the newest version
   const media = /\/(img|fonts|icons)\/|\/text\.json$/.test(url.pathname);
   e.respondWith(media ? deviceFirst(e) : networkFirst(e, request.mode === 'navigate' ? './' : request));
 });

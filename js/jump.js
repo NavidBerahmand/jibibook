@@ -26,7 +26,7 @@ function preview(f) {
   const k = kAt(f), ch = chapterAt(k);
   fill.style.width = `${f * 100}%`;
   tip.style.setProperty('--f', f);
-  tip.firstElementChild.textContent = /^صفحهٔ/.test(ch?.title ?? '') ? '' : ch?.title ?? '';  // a book without chapters lists its pages
+  tip.firstElementChild.textContent = ch && !ch.auto ? ch.title : '';
   tip.lastElementChild.textContent = `صفحهٔ ${fa(pageOfK(k) + 1)}`;
 }
 bar.addEventListener('pointerdown', (e) => {

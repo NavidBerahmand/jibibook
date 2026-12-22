@@ -8,6 +8,10 @@
 .l-head { position: fixed; inset: 0 0 auto; z-index: 20; height: var(--head); display: flex; align-items: center; gap: 8px;
   padding: env(safe-area-inset-top, 0px) var(--pad) 0; background: var(--bg); }
 .l-head h1 { flex: 1; font-size: 1.7rem; font-weight: 800; line-height: 1.5; }
+.l-head h1 svg { display: none; }
+.l-head h1.name { display: flex; align-items: center; gap: 10px; font-size: 1.45rem; }
+.l-head .name svg { display: block; flex: none; width: 38px; height: 38px; --lg-bg: #231f20; --lg-fg: #fff; }
+:root[data-rt="dark"] .l-head .name svg { --lg-bg: #fff; --lg-fg: #231f20; }
 .lib .cbtn { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
 
 .tabs { position: fixed; inset: auto 0 0; z-index: 20; height: var(--foot); padding: 0 max(12px, env(safe-area-inset-right)) env(safe-area-inset-bottom, 0px);
