@@ -92,10 +92,15 @@
     <p class="site-ver" id="siteVer"></p>
   </section>
 
-  <section id="v-library" class="view" aria-label="کتابخانه" hidden>
+  <section id="v-books" class="view" aria-label="همهٔ کتاب‌ها" hidden>
     <button type="button" class="shelf" id="shelfBtn"><b id="shelfNow"></b><span id="shelfN"></span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
     <ul class="books" id="books"></ul>
-    <p class="nothing" id="empty" hidden>این‌جا هنوز کتابی نیست.</p>
+  </section>
+
+  <section id="v-library" class="view" aria-label="کتابخانهٔ من" hidden>
+    <div class="seg" id="libSeg" role="tablist" aria-label="بخش‌های کتابخانه"></div>
+    <ul class="books" id="mine"></ul>
+    <div class="nothing" id="empty" hidden><p id="emptyText"></p><button type="button" class="go-btn" id="emptyGo">دیدن همهٔ کتاب‌ها</button></div>
   </section>
 
   <section id="v-search" class="view" aria-label="جست‌وجو" hidden>
@@ -110,7 +115,8 @@
 
   <nav class="tabs" id="tabs" aria-label="بخش‌های برنامه">
     <button type="button" data-to="home"><svg aria-hidden="true"><use href="#i-home"/></svg>خانه</button>
-    <button type="button" data-to="library"><svg aria-hidden="true"><use href="#i-books"/></svg>کتابخانه</button>
+    <button type="button" data-to="books"><svg aria-hidden="true"><use href="#i-open"/></svg>همهٔ کتاب‌ها</button>
+    <button type="button" data-to="library"><svg aria-hidden="true"><use href="#i-books"/></svg>کتابخانهٔ من</button>
     <button type="button" data-to="search"><svg aria-hidden="true"><use href="#i-search"/></svg>جست‌وجو</button>
   </nav>
 </main>
@@ -123,8 +129,8 @@
 <div class="sheet" id="shelves" role="dialog" aria-modal="true" aria-labelledby="shelvesH" hidden>
   <div class="sh-card">
     <header class="sh-head">
-      <button type="button" class="cbtn" data-close aria-label="بستن مجموعه‌ها"><svg><use href="#i-x"/></svg></button>
-      <div><h2 id="shelvesH">مجموعه‌ها</h2></div>
+      <button type="button" class="cbtn" data-close aria-label="بستن"><svg><use href="#i-x"/></svg></button>
+      <div><h2 id="shelvesH">نویسندگان و موضوع‌ها</h2></div>
     </header>
     <ul class="rows" id="shelfList"></ul>
   </div>
@@ -143,7 +149,7 @@
       <p class="bk-by" id="bAuthor"></p>
       <button type="button" class="go-btn bk-read" id="bRead"></button>
       <div class="bk-acts">
-        <button type="button" id="bWant" aria-pressed="false"><svg aria-hidden="true"><use href="#i-plus"/></svg><span></span></button>
+        <button type="button" id="bMine" aria-pressed="false"><svg aria-hidden="true"><use href="#i-plus"/></svg><span></span></button>
         <button type="button" id="bKeep" aria-pressed="false"><svg aria-hidden="true"><use href="#i-cloud"/></svg><span></span></button>
         <button type="button" id="bDone" aria-pressed="false"><svg aria-hidden="true"><use href="#i-done"/></svg><span></span></button>
         <a id="bEpub" type="application/epub+zip"><svg aria-hidden="true"><use href="#i-file"/></svg><span>فایل EPUB</span></a>
@@ -174,7 +180,7 @@
         <button type="button" class="g-row act" id="sOut">گرفتن فایل پشتیبان</button>
         <button type="button" class="g-row act" id="sIn">بارگذاری فایل پشتیبان</button>
       </div>
-      <p class="hint">جای شما در هر کتاب، نشانک‌ها و فهرست‌هایتان در یک فایل، برای بردن به دستگاهی دیگر.</p>
+      <p class="hint">جای شما در هر کتاب، نشانک‌ها و کتابخانه‌تان در یک فایل، برای بردن به دستگاهی دیگر.</p>
       <input type="file" id="sFile" accept=".json,application/json" hidden>
       <div class="group last">
         <button type="button" class="g-row go-row" id="sAbout"><span>دربارهٔ کتاب جیبی</span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -227,7 +233,7 @@
 
 <section id="reader" class="reader" hidden>
   <header class="chrome-top">
-    <button type="button" class="cbtn" id="close" aria-label="بازگشت به کتابخانه"><svg><use href="#i-x"/></svg></button>
+    <button type="button" class="cbtn" id="close" aria-label="بستن کتاب"><svg><use href="#i-x"/></svg></button>
     <p class="ctitle"><span id="cTitle"></span></p>
     <button type="button" class="cbtn" id="markBtn" aria-label="نشانک گذاشتن روی این صفحه" aria-pressed="false"><svg><use href="#i-mark"/></svg></button>
   </header>

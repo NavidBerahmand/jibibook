@@ -30,16 +30,18 @@ export function find(books, { q = '', shelf = null, by = null } = {}) {
 }
 
 const SORTS = {
-  lib: (a, b) => (a.no ?? 1e9) - (b.no ?? 1e9),
+  // `rank` in the catalogue: 1 for a writer's best-known book. Over all writers the first of each comes before the
+  // second of any.
+  known: (a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9) || (a.no ?? 1e9) - (b.no ?? 1e9),
   title: (a, b) => collator.compare(a.title, b.title),
   author: (a, b) => collator.compare(a.author, b.author) || collator.compare(a.title, b.title),
 };
 
 export function order(books, sort, q = '') {
-  const out = [...books].sort(SORTS[sort] ?? SORTS.lib);
+  const out = [...books].sort(SORTS[sort] ?? SORTS.known);
   const w = words(q);
-  if (sort !== 'lib' || !w.length) return out;
-  // In the library's own order a search lists the titles it found first, then the authors, then the rest.
+  if (sort !== 'known' || !w.length) return out;
+  // In that order a search lists the titles it found first, then the authors, then the rest.
   const rank = (b) => { const t = fold(b.title), a = fold(b.author); return w.every((x) => t.includes(x)) ? 0 : w.every((x) => a.includes(x)) ? 1 : 2; };
   return out.map((b) => [rank(b), b]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
 }
