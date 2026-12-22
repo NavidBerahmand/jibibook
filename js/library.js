@@ -4,7 +4,7 @@
 import { find, order, prepare, tally, byCount } from './catalog.js';
 import { coverHTML } from './covers.js';
 import { onMark, openBook } from './book.js';
-import { isBusy, isKept, keep, keepCovers, onKept, scan } from './offline.js';
+import { isBusy, isKept, keep, onKept, scan } from './offline.js';
 import { setIds } from './settings.js';
 import { closeAll, closeEl, closed, openEl } from './sheets.js';
 import { isDone, isReading, isWanted, pct, readAt, wantedAt } from './shelf.js';
@@ -211,6 +211,5 @@ export function open(list) {
   show(to ?? tab, key && p.get(key) !== pick.value ? { key, value: p.get(key) } : undefined);
   scrollTo(0, at);
   scan();
-  setTimeout(() => keepCovers(books.map((b) => b.id)), 4000);
 }
 export const hide = () => { scrolls[tab] = scrollY; };
