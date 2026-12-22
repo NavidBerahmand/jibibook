@@ -4,7 +4,7 @@ import { coverHTML } from './covers.js';
 import { drop, isBusy, isKept, keep, onKept } from './offline.js';
 import { isDone, isReading, isWanted, pct, setDone, setWanted } from './shelf.js';
 import { closeEl, leave, openEl } from './sheets.js';
-import { $, fa, share, toast } from './util.js';
+import { $, share, toast } from './util.js';
 
 let book = null, changed = () => {};
 export const onMark = (f) => { changed = f; };
@@ -14,7 +14,7 @@ export function openBook(b, from) {
   $('bCover').innerHTML = coverHTML(b);
   $('bTitle').textContent = b.title;
   $('bAuthor').textContent = b.author;
-  $('bMeta').textContent = [b.shelf, b.publisher, b.year && `چاپ ${fa(b.year)}`, `${fa(b.pages)} صفحه`].filter(Boolean).join(' · ');
+  $('bMeta').textContent = b.shelf ?? '';
   $('bBlurb').textContent = b.blurb ?? '';
   $('bookSheet').querySelector('.sh-scroll').scrollTop = 0;
   paint();

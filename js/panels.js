@@ -97,11 +97,11 @@ function renderToc() {
   } else if (tab === 'marks') {
     const ms = [...marks()].sort((x, y) => x.k - y.k);
     if (!ms.length) empty(list, 'هنوز نشانکی نگذاشته‌اید', 'دکمهٔ نشانک بالای صفحه را بزنید تا این صفحه این‌جا بماند.');
-    for (const m of ms) list.append(row({ title: `${m.text}…`, sub: `صفحهٔ چاپی ${fa(m.page)}، ${date.format(m.at)}`, n: pager.pageOfK(m.k) + 1, k: m.k,
+    for (const m of ms) list.append(row({ title: `${m.text}…`, sub: date.format(m.at), n: pager.pageOfK(m.k) + 1, k: m.k,
       del: () => { saveMarks(marks().filter((x) => x.at !== m.at)); markState(); renderToc(); } }));
   } else {
     const hs = [...select.list()].sort((x, y) => x.a - y.a);
-    for (const h of hs) list.append(row({ title: h.text, sub: `صفحهٔ چاپی ${fa(h.page)}، ${date.format(h.at)}`, n: pager.pageOfK(h.a) + 1, k: h.a, color: h.color,
+    for (const h of hs) list.append(row({ title: h.text, sub: date.format(h.at), n: pager.pageOfK(h.a) + 1, k: h.a, color: h.color,
       del: () => { select.save(select.list().filter((x) => x.id !== h.id)); renderToc(); } }));
   }
 }

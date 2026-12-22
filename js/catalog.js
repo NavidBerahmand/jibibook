@@ -1,6 +1,6 @@
 // What the library page asks of its books, apart from the page itself: one spelling to search by, which books
-// pass a search and a filter, the orders they can stand in, and how many stand under each subject, author and
-// publisher.
+// pass a search and a filter, the orders they can stand in, and how many stand under each subject and
+// author.
 
 const collator = new Intl.Collator('fa');
 
@@ -12,24 +12,15 @@ export const fold = (s) => String(s ?? '').toLowerCase()
   .replace(/[۰-۹٠-٩]/g, (d) => d.charCodeAt(0) & 15);
 const words = (q) => fold(q).split(/\s+/).filter(Boolean);
 
-// A print year as a Solar Hijri number, only to sort by. A book gives the year as it prints it: 2535 in the
-// imperial calendar's years, a Gregorian one if it was printed abroad.
-function solar(year) {
-  const y = parseInt(fold(year), 10);
-  return !y ? null : y >= 2500 ? y - 1180 : y >= 1700 ? y - 621 : y;
-}
-
 export const prepare = (books) => books.map((b) => ({
   ...b,
   authors: String(b.author ?? '').split(/[،,]| و /).map((a) => a.trim().replace(/^ترجمهٔ /, '')).filter(Boolean),  // a translator counts too
-  hay: fold([b.title, b.author, b.shelf, b.publisher, b.year].filter(Boolean).join(' ')),
-  y: solar(b.year),
+  hay: fold([b.title, b.author, b.shelf].filter(Boolean).join(' ')),
 }));
 
 const FIELDS = {
   shelf: (b) => (b.shelf ? [b.shelf] : []),
   author: (b) => b.authors,
-  publisher: (b) => (b.publisher ? [b.publisher] : []),
 };
 
 // The books that hold every word of q, stand on `shelf` (if given) and under `by` = { key, value } (if given).
@@ -42,7 +33,6 @@ const SORTS = {
   lib: (a, b) => (a.no ?? 1e9) - (b.no ?? 1e9),
   title: (a, b) => collator.compare(a.title, b.title),
   author: (a, b) => collator.compare(a.author, b.author) || collator.compare(a.title, b.title),
-  year: (a, b) => (a.y ?? 1e9) - (b.y ?? 1e9) || collator.compare(a.title, b.title),
 };
 
 export function order(books, sort, q = '') {
@@ -54,7 +44,7 @@ export function order(books, sort, q = '') {
   return out.map((b) => [rank(b), b]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
 }
 
-// name -> number of books, for 'shelf', 'author' or 'publisher'
+// name -> number of books, for 'shelf' or 'author'
 export function tally(books, key) {
   const m = new Map();
   for (const b of books) for (const v of FIELDS[key](b)) m.set(v, (m.get(v) ?? 0) + 1);
