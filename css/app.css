@@ -34,7 +34,7 @@
 *, *::before, *::after { box-sizing: border-box; font-variation-settings: "CNTR" var(--cntr, 50), "wdth" 100; }
 html { font-size: 106%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
-  margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
+  margin: 0; min-height: 100dvh; background: var(--edge, var(--bg)); color: var(--ink);
   font: 350 1rem/1.75 var(--ui); letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: hidden;
 }
@@ -45,6 +45,12 @@ h1, h2 { font-weight: var(--fw-title); line-height: 1.4; }
 svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
 [hidden] { display: none !important; }
+
+/* The strips Safari colours its bars after (js/edges.js): over the page, under every button and sheet */
+.edge { position: fixed; z-index: 10; left: 0; right: 0; pointer-events: none; }
+.edge.top { top: 0; height: calc(env(safe-area-inset-top, 0px) + 8px); }
+.edge.bottom { bottom: 0; height: calc(env(safe-area-inset-bottom, 0px) + 8px); }
+@media (min-width: 860px) { .edge.bottom { display: none; } }
 
 /* Running text, in the reader and in the customise preview */
 .prose { font-family: var(--read-font, var(--ui)); font-size: var(--text-size); font-weight: var(--fw-text); line-height: var(--leading, 2.05); color: var(--text); }
@@ -70,10 +76,9 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 
 /* A card over the page: a footnote */
 .pop { position: fixed; z-index: 78; width: min(94vw, 600px); padding: 14px 14px 16px; border-radius: 22px;
-  background: var(--bg); box-shadow: 0 24px 70px rgb(15 18 10 / .35); opacity: 0; transform: translateY(8px) scale(.97);
-  transition: opacity .2s, transform .35s cubic-bezier(.22,1,.36,1); pointer-events: none; }
+  background: var(--bg); box-shadow: 0 24px 70px rgb(15 18 10 / .35); display: none; }  /* not merely unseen: Safari would still take its colour */
 :root[data-rt="dark"] .pop { background: var(--surface); }
-.pop.open { opacity: 1; transform: none; pointer-events: auto; }
+.pop.open { display: block; animation: pop .3s cubic-bezier(.22,1,.36,1); }
 .pop-top { display: flex; align-items: center; justify-content: space-between; margin: -4px -2px 8px 0; }
 .pop .label { font-size: .74rem; color: var(--muted); margin: 0 4px; }
 .pop .lb-x { width: 32px; height: 32px; }
@@ -87,10 +92,10 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .note-t { margin: 0 4px; font-family: var(--read-font, var(--ui)); font-size: calc(var(--text-size) * .88);
   line-height: 1.85; color: var(--text); text-align: start; max-height: 45vh; overflow-y: auto; }
 
-@media (prefers-reduced-motion: reduce) { .pop { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pop.open { animation: none; } }
 
 /* ---- loading a book */
-.loading { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: var(--bg);
+.loading { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: var(--edge, var(--bg));
   animation: loading-in .25s .15s both; }
 .loading svg { width: 84px; height: 84px; fill: none; stroke: none; animation: loading-breathe 1.6s ease-in-out infinite alternate; }
 :root[data-rt="dark"] .loading { --lg-bg: #fff; --lg-fg: #231f20; }

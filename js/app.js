@@ -10,7 +10,7 @@ import { closeAll } from './sheets.js';
 import { $, fa, toast } from './util.js';
 
 // Shown small in the settings, as in سُرایش. Bump it with every release.
-const VERSION = '0.6.1';
+const VERSION = '0.6.2';
 $('ver').textContent = `نسخهٔ ${fa(VERSION)}`;
 history.scrollRestoration = 'manual';
 
@@ -54,6 +54,7 @@ const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)
 
 async function showBook(id) {
   const mine = turn;
+  setPage(true);
   $('loading').hidden = false;
   try { await openBook(id, mine); } catch (e) {
     if (mine !== turn) return;
@@ -71,7 +72,6 @@ async function openBook(id, mine) {
   document.title = book.title;
   if (!$('lib').hidden) library.hide();
   $('lib').hidden = true; $('reader').hidden = false;
-  setPage(true);
   notes.setBook(book);
   Object.assign(book, sections.plan(book));
   $('cTitle').textContent = book.title;
