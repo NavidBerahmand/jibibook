@@ -11,8 +11,8 @@
 !/icons/
 !/img/
 !/library/
-library/**/raw.json
-library/**/ocr-report.json
-library/**/report.txt
+# Of a book, the site needs its light text alone (slim.py); the scans and what the pipeline keeps about them stay local.
+/library/*/*
+!/library/*/text.json
 library/report.tsv
 .DS_Store

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>کتاب جیبی</title>
-<meta name="description" content="مرجع کتاب‌های فارسی: متن کامل هر کتاب، کنار اسکن چاپ اصلی‌اش.">
+<meta name="description" content="مرجع کتاب‌های فارسی: متن کامل هر کتاب، از روی چاپ اصلی‌اش.">
 <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
 <!-- Added to a phone's home screen, the library opens on its own, without the browser's bars -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,6 +16,14 @@
 <meta name="theme-color" content="#ece5d6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1a1816" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="fonts/kahroba-vf.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="js/app.js">
+<link rel="modulepreload" href="js/theme.js">
+<link rel="modulepreload" href="js/store.js">
+<link rel="modulepreload" href="js/util.js">
+<link rel="modulepreload" href="js/library.js">
+<link rel="modulepreload" href="js/covers.js">
+<link rel="modulepreload" href="js/detail.js">
+<link rel="modulepreload" href="js/catalog.js">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/themes.css">
 <link rel="stylesheet" href="css/reader.css">
@@ -40,7 +48,6 @@
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
-  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></symbol>
 </svg>
@@ -53,7 +60,7 @@
   </header>
   <section class="mast" aria-labelledby="mastH">
     <h2 id="mastH">مرجع کتاب‌های فارسی</h2>
-    <p class="lead">متن کامل هر کتاب، کنار اسکن چاپ اصلی‌اش.</p>
+    <p class="lead">متن کامل هر کتاب، از روی چاپ اصلی‌اش.</p>
     <form class="m-search" id="qForm" role="search">
       <svg aria-hidden="true"><use href="#i-search"/></svg>
       <input id="q" type="search" enterkeyhint="search" placeholder="عنوان، نویسنده، ناشر یا موضوع" aria-label="جست‌وجوی کتاب" autocomplete="off" spellcheck="false">
@@ -156,10 +163,10 @@
 <div class="sheet" id="search" role="dialog" aria-modal="true" aria-label="جست‌وجو در کتاب" hidden>
   <div class="sh-card">
     <header class="sh-head center"><h2>جست‌وجو در کتاب</h2></header>
-    <p class="found" id="found"></p>
+    <p class="found" id="bookFound"></p>
     <ol class="rows hits" id="hits"></ol>
     <div class="sbar">
-      <label class="sfield"><svg><use href="#i-search"/></svg><input id="q" type="search" enterkeyhint="search" placeholder="در این کتاب" aria-label="عبارت جست‌وجو" autocomplete="off"></label>
+      <label class="sfield"><svg><use href="#i-search"/></svg><input id="bookQ" type="search" enterkeyhint="search" placeholder="در این کتاب" aria-label="عبارت جست‌وجو" autocomplete="off"></label>
       <button type="button" class="cbtn" data-close aria-label="بستن جست‌وجو"><svg><use href="#i-x"/></svg></button>
     </div>
   </div>
@@ -211,22 +218,6 @@
   </div>
 </div>
 
-</div>
-
-<div class="pop" id="pop" role="dialog" aria-label="تصویر اسکن کلمه">
-  <div class="pop-top">
-    <p class="label">اسکن کتاب</p>
-    <button type="button" class="lb-x" id="popX" aria-label="بستن اسکن"><svg><use href="#i-x"/></svg></button>
-  </div>
-  <canvas id="crop" role="img"></canvas>
-</div>
-
-<div class="scanpage" id="scanPage" role="dialog" aria-modal="true" aria-label="صفحهٔ اسکن کتاب">
-  <div class="sp-top">
-    <p class="label">اسکن کتاب</p>
-    <button type="button" class="lb-x" id="spX" aria-label="بستن اسکن"><svg><use href="#i-x"/></svg></button>
-  </div>
-  <div class="sp-frame" id="spFrame"><img id="spImg" alt="" draggable="false"><span class="sp-glow" id="spGlow"></span><span class="sp-mark" id="spMark"></span></div>
 </div>
 
 <div class="pop note" id="note" role="dialog" aria-labelledby="noteLabel">

@@ -8,7 +8,6 @@
 
 import { get, set } from './store.js';
 import { onApply, settings } from './theme.js';
-import { close as closeScan } from './scan.js';
 import { marks } from './notes.js';
 import { paint } from './select.js';
 import { render } from './sections.js';
@@ -56,7 +55,6 @@ function span(a, b) {
   while (hi < b) { hi++; nodes[hi] = add(hi, false); }
   while (lo < a) drop(lo++);
   while (hi > b) drop(hi--);
-  closeScan();
   paint();
 }
 function add(s, first) {
@@ -222,7 +220,7 @@ export function go(i, anim = true) {
   cur = i;
   if (mode === 'scroll') vp.scrollTo({ top: i * H, behavior: anim && !still.matches ? 'smooth' : 'instant' });
   else place(anim, changed);
-  if (changed) { closeScan(); if (anim) reader.classList.remove('chrome'); }
+  if (changed && anim) reader.classList.remove('chrome');
   settle();
 }
 

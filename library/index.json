@@ -3,133 +3,168 @@
   "id": "boof-e-kour",
   "title": "بوف کور",
   "author": "صادق هدایت",
-  "pages": 107,
-  "cover": "boof-e-kour/cover.jpg"
+  "pages": 107
  },
  {
   "id": "zende-be-gur",
   "title": "زنده به گور",
   "author": "صادق هدایت",
-  "pages": 119,
-  "cover": "zende-be-gur/cover.jpg"
+  "pages": 119
  },
  {
   "id": "parvin",
   "title": "پروین دختر ساسان",
   "author": "صادق هدایت",
-  "pages": 28,
-  "cover": null
+  "pages": 28
  },
  {
   "id": "se-ghatre-khun",
   "title": "سه قطره خون",
   "author": "صادق هدایت",
-  "pages": 230,
-  "cover": null
+  "pages": 230
  },
  {
   "id": "sayeh-roshan",
   "title": "سایه روشن",
   "author": "صادق هدایت",
-  "pages": 168,
-  "cover": null
+  "pages": 168
  },
  {
   "id": "alaviyeh-khanom",
   "title": "علویه خانم",
   "author": "صادق هدایت",
-  "pages": 26,
-  "cover": null
+  "pages": 26
  },
  {
   "id": "maziar",
   "title": "مازیار",
   "author": "صادق هدایت",
-  "pages": 134,
-  "cover": null
+  "pages": 134
  },
  {
   "id": "vagh-vagh-sahab",
   "title": "وغ‌وغ ساهاب",
   "author": "صادق هدایت و مسعود فرزاد",
-  "pages": 64,
-  "cover": null
+  "pages": 64
  },
  {
   "id": "sag-e-velgard",
   "title": "سگ ولگرد",
   "author": "صادق هدایت",
-  "pages": 163,
-  "cover": "sag-e-velgard/cover.jpg"
+  "pages": 163
  },
  {
   "id": "karnameh-ardeshir",
   "title": "زند وهومن یسن و کارنامهٔ اردشیر بابکان",
   "author": "صادق هدایت",
-  "pages": 207,
-  "cover": null
+  "pages": 207
  },
  {
   "id": "haji-agha",
   "title": "حاجی آقا",
   "author": "صادق هدایت",
-  "pages": 35,
-  "cover": null
+  "pages": 35
  },
  {
   "id": "afsane-afarinesh",
   "title": "افسانهٔ آفرینش",
   "author": "صادق هدایت",
-  "pages": 29,
-  "cover": null
+  "pages": 29
  },
  {
   "id": "gorouh-e-mahkumin",
   "title": "گروه محکومین و پیام کافکا",
   "author": "فرانتس کافکا، ترجمهٔ صادق هدایت",
-  "pages": 142,
-  "cover": "gorouh-e-mahkumin/cover.jpg"
+  "pages": 142
  },
  {
   "id": "masakh",
   "title": "مسخ",
   "author": "فرانتس کافکا، ترجمهٔ صادق هدایت",
-  "pages": 39,
-  "cover": null
+  "pages": 39
  },
  {
   "id": "neveshteha-ye-parakande",
   "title": "نوشته‌های پراکنده",
   "author": "صادق هدایت",
-  "pages": 670,
-  "cover": "neveshteha-ye-parakande/cover.jpg"
+  "pages": 670
  },
  {
   "id": "toop-e-morvari",
   "title": "توپ مرواری",
   "author": "صادق هدایت",
-  "pages": 65,
-  "cover": null
+  "pages": 65
  },
  {
   "id": "al-besat",
   "title": "البعثة الاسلامیة الی البلاد الافرنجیة",
   "author": "صادق هدایت",
-  "pages": 113,
-  "cover": null
+  "pages": 113
  },
  {
   "id": "chand-dastan",
   "title": "چند داستان",
   "author": "صادق هدایت",
-  "pages": 75,
-  "cover": null
+  "pages": 75
  },
  {
   "id": "gerakus",
   "title": "گراکوس شکارچی و داستان‌های دیگر",
   "author": "ترجمهٔ صادق هدایت",
-  "pages": 151,
-  "cover": "gerakus/cover.jpg"
+  "pages": 151
+ },
+ {
+  "id": "shazde-ehtejab",
+  "title": "شازده احتجاب",
+  "author": "هوشنگ گلشیری",
+  "pages": 91
+ },
+ {
+  "id": "kristin-o-kid",
+  "title": "کریستین و کید",
+  "author": "هوشنگ گلشیری",
+  "pages": 121
+ },
+ {
+  "id": "barre-ye-gomshode",
+  "title": "برهٔ گمشدهٔ راعی",
+  "author": "هوشنگ گلشیری",
+  "pages": 211
+ },
+ {
+  "id": "masum-e-panjom",
+  "title": "معصوم پنجم",
+  "author": "هوشنگ گلشیری",
+  "pages": 21
+ },
+ {
+  "id": "mesl-e-hamishe",
+  "title": "مثل همیشه",
+  "author": "هوشنگ گلشیری",
+  "pages": 109
+ },
+ {
+  "id": "namazkhane",
+  "title": "نمازخانهٔ کوچک من",
+  "author": "هوشنگ گلشیری",
+  "pages": 114
+ },
+ {
+  "id": "jobbe-khane",
+  "title": "جبه‌خانه",
+  "author": "هوشنگ گلشیری",
+  "pages": 110
+ },
+ {
+  "id": "dast-e-tarik",
+  "title": "دست تاریک، دست روشن",
+  "author": "هوشنگ گلشیری",
+  "pages": 149
+ },
+ {
+  "id": "davazdah-rokh",
+  "title": "دوازده رخ",
+  "author": "هوشنگ گلشیری",
+  "pages": 83
  }
 ]

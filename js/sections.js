@@ -1,5 +1,5 @@
 // A book goes into the page a few thousand words at a time, so a long novel opens as quickly as a short story and
-// its pages stay light to turn. plan() reads the whole book once: where each paragraph opens, following the scan,
+// its pages stay light to turn. plan() reads the whole book once: where each paragraph opens, following the print,
 // and where the book can be cut into sections (at a chapter, or at a paragraph once a section has grown long).
 // render() turns one section into paragraphs of word spans.
 
@@ -10,15 +10,20 @@ const SPACE = Object.assign(document.createElement('span'), { className: 'sp', t
 // Words: a chapter may open a new section once the current one holds SHORT, any paragraph once it holds LONG.
 const SHORT = 3000, LONG = 9000;
 
-// Paragraphs follow the scan: a line indented at the start opens one, a line stopping short ends it, a centred
+// Paragraphs follow the print: a line indented at the start opens one, a line stopping short ends it, a centred
 // line stands alone. Each chapter (edits.py marks them) starts a new page, its heading a third of the way down.
 // A book with no chapters marked gets one every tenth printed page, for the contents.
 export function plan(book) {
+  // slim.py writes a line as its text, or [text, flags, { ch, mk, n }].
+  const read = (l) => {
+    const [text, f = '', more = {}] = Array.isArray(l) ? l : [l];
+    return { f, ch: more.ch, mk: more.mk, words: text.split(' ').map((t, i) => ({ t, n: more.n?.[i] })) };
+  };
   const entries = [], chapters = [], lines = [], sections = [];
   let para = false, opening = false, count = 0, afterHead = false;
   for (const page of book.pages) {
-    for (const line of page.lines) {
-      const f = line.f || '', head = f.includes('h');
+    for (const raw of page.lines) {
+      const line = read(raw), f = line.f, head = f.includes('h');
       const rec = { page, line, k: entries.length, mk: null, open: null };
       if (line.ch) {
         opening = true;
@@ -36,7 +41,7 @@ export function plan(book) {
         count = 0;
       }
       lines.push(rec);
-      line.words.forEach((w, i) => entries.push({ page, line, i, t: w.t, el: null }));
+      line.words.forEach((w) => entries.push({ page, t: w.t, el: null }));
       count += line.words.length;
       sections.at(-1).words += line.words.length;
       if (head || f.includes('e') || f === 'c') para = false;
@@ -51,7 +56,7 @@ export function plan(book) {
   if (!chapters.length) {
     let next = 0;
     entries.forEach((e, k) => {
-      if (e.i !== 0 || e.line !== e.page.lines[0] || e.page.n < next) return;
+      if (e.page === entries[k - 1]?.page || e.page.n < next) return;
       chapters.push({ title: chapters.length ? `صفحهٔ ${fa(e.page.n)}` : 'آغاز کتاب', k });
       next = Math.ceil((e.page.n + 1) / 10) * 10;
     });
@@ -70,7 +75,6 @@ export function render(book, s, marks) {
     if (open !== null) { para = document.createElement('p'); para.className = open; frag.append(para); }
     line.words.forEach((w, i) => {
       const el = Object.assign(document.createElement('span'), { className: 'w', textContent: w.t });
-      el.dataset.k = k + i;
       book.entries[k + i].el = el;
       if (para.lastChild && !PUNCT.test(w.t)) para.append(SPACE.cloneNode(true));
       para.append(el, ...marks(page, w));
@@ -80,7 +84,7 @@ export function render(book, s, marks) {
   return frag;
 }
 
-// Title and author, then the edition the scans come from, as its own imprint gives it.
+// Title and author, then the edition the text comes from, as its own imprint gives it.
 function titlePage(book) {
   const im = book.imprint || {};
   const sec = Object.assign(document.createElement('section'), { className: 'tp' });

@@ -21,7 +21,7 @@ export function createDetail({ el, art, fill, onClosed }) {
   function setMask(sizes) {
     const w = art.clientWidth, h = art.clientHeight;
     const st = art.style;
-    st.webkitMaskImage = st.maskImage = BLOTS.map((b) => `url(img/blot-${b[3]}.png)`).join(',');
+    st.webkitMaskImage = st.maskImage = BLOTS.map((b) => `url(img/blot-${b[3]}.webp)`).join(',');
     st.webkitMaskSize = st.maskSize = sizes.map((z) => `${z}px ${z}px`).join(',');
     st.webkitMaskPosition = st.maskPosition = BLOTS.map((b, i) => `${b[0] * w - sizes[i] / 2}px ${b[1] * h - sizes[i] / 2}px`).join(',');
   }

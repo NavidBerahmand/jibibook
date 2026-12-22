@@ -1,6 +1,5 @@
-// The library (#library, library.js) and a book (#book-<id>). A book is laid out as running paragraphs of word spans, each
-// word knowing its line and page on the scan; sections.js puts it into the page a few thousand words at a time and
-// pager.js cuts that into screen pages.
+// The library (#library, library.js) and a book (#book-<id>). A book is laid out as running paragraphs of word spans;
+// sections.js puts it into the page a few thousand words at a time and pager.js cuts that into screen pages.
 
 import './theme.js';
 import { get } from './store.js';
@@ -9,17 +8,17 @@ import { prepare as prepareCovers } from './covers.js';
 import { $, fa } from './util.js';
 
 // Shown small in the library's footer, as in سُرایش. Bump it with every release.
-const VERSION = '0.2.58';
+const VERSION = '0.3.0';
 $('ver').textContent = `نسخه ${fa(VERSION)}`;
 const cache = {};
 const json = (url) => (cache[url] ??= fetch(url).then((r) => r.json()));
 // The reader's code is fetched with the first book, not with the library.
 let R = null;
-const reader = () => (R ??= Promise.all(['pager', 'panels', 'select', 'scan', 'notes', 'sections', 'gestures'].map((m) => import(`./${m}.js`)))
-  .then(([pager, panels, select, scan, notes, sections]) => ({ pager, panels, select, scan, notes, sections })));
+const reader = () => (R ??= Promise.all(['pager', 'panels', 'select', 'notes', 'sections', 'gestures'].map((m) => import(`./${m}.js`)))
+  .then(([pager, panels, select, notes, sections]) => ({ pager, panels, select, notes, sections })));
 
 async function showLibrary() {
-  if (R) { const { pager, panels, scan, notes } = await R; pager.close(); panels.closeAll(); scan.close(); notes.close(); }
+  if (R) { const { pager, panels, notes } = await R; pager.close(); panels.closeAll(); notes.close(); }
   document.title = 'کتاب جیبی';
   const from = $('reader').hidden ? null : $('cTitle').dataset.id;
   // Leaving a book tears down the sections of its text in the page; the loading screen covers that the way it
@@ -46,11 +45,9 @@ async function showBook(id) {
 }
 
 async function openBook(id) {
-  const [book, { pager, panels, select, scan, notes, sections }] = await Promise.all([json(`library/${id}/book.json`), reader()]);
+  const [book, { pager, panels, select, notes, sections }] = await Promise.all([json(`library/${id}/text.json`), reader()]);
   await frame();  // let the loading screen paint before the long synchronous layout
-  book.dir = `library/${id}`;
   book.id = id;
-  for (const p of book.pages) for (const l of p.lines) l.words = l.words.map((w) => (Array.isArray(w) ? { t: w[0], x0: w[1], x1: w[2], n: w[3] } : w));
   document.title = book.title;
   library.hide();
   $('lib').hidden = true; $('reader').hidden = false;
@@ -58,7 +55,6 @@ async function openBook(id) {
   Object.assign(book, sections.plan(book));
   $('cTitle').textContent = book.title;
   $('cTitle').dataset.id = id;
-  scan.setBook(book, book.entries);
   select.setBook(book);
   panels.setBook(book);
   pager.open(book);
