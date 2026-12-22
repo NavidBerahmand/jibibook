@@ -1,249 +1,216 @@
-// The library page, laid out as a book is: a title page with the search field, the subjects as its contents, the
-// books as flat fronts (or as a list), and an index of authors, subjects and publishers. Nothing here depends on
-// how many books there are: subjects, index and counts all come from the catalogue.
+// The app outside a book: three screens under one bar. Home goes on with what is being read, the library holds every
+// book, search finds one. Tapping a book being read opens it where it was left; any other shows its sheet first.
 
-import { get, set } from './store.js';
+import { find, order, prepare, tally, byCount } from './catalog.js';
 import { coverHTML } from './covers.js';
-import { createDetail } from './detail.js';
-import { prepare, find, order, tally, byName, byCount, initial } from './catalog.js';
-import { $, fa } from './util.js';
+import { onMark, openBook } from './book.js';
+import { isBusy, isKept, keep, keepCovers, onKept, scan } from './offline.js';
+import { setIds } from './settings.js';
+import { closeAll, closeEl, closed, openEl } from './sheets.js';
+import { isDone, isReading, isWanted, pct, readAt, wantedAt } from './shelf.js';
+import { get, onChange, set } from './store.js';
+import { $, fa, toast } from './util.js';
 
-const reduce = matchMedia('(prefers-reduced-motion: reduce)'), narrow = matchMedia('(max-width: 767px)');
-const PAGE = 60;  // books listed at first, and added by each «نمایش … کتاب دیگر»
-const TABS = 7;   // subjects that get a tab of their own; the index holds them all
-const LETTERS = 60;  // an index with more names than this is read one letter at a time
-const RESUME = 3;  // books being read that the title page offers to go on with
-const SORTS = [['lib', 'پیش‌فرض'], ['title', 'عنوان'], ['author', 'نویسنده'], ['year', 'سال چاپ']];
-const VIEWS = [['grid', 'جلد'], ['list', 'فهرست']];
-const INDEXES = [['author', 'نویسندگان'], ['shelf', 'موضوع‌ها'], ['publisher', 'ناشران']];
-const KIND = { author: 'نویسنده', publisher: 'ناشر' };
+const TITLES = { home: 'خانه', library: 'کتابخانه', search: 'جست‌وجو' };
+const ROW = 12;  // books in a row on the home screen, before «همه»
+const SORTS = [['recent', 'تازه‌خوانده'], ['title', 'عنوان'], ['author', 'نویسنده']];
+const VIEWS = [['grid', 'جلدها'], ['list', 'فهرست']];
+const SHELVES = [
+  ['all', 'همهٔ کتاب‌ها', 'i-books', () => true],
+  ['reading', 'در حال خواندن', 'i-open', (b) => isReading(b.id)],
+  ['want', 'می‌خواهم بخوانم', 'i-plus', (b) => isWanted(b.id)],
+  ['done', 'تمام‌شده', 'i-done', (b) => isDone(b.id)],
+  ['kept', 'دانلودشده', 'i-kept', (b) => isKept(b.id)],
+];
 
-let books = [], hits = [], detail = null, built = false, opener = null, after = null, leftAt = 0, noteTimer = 0;
-// What is listed: a search, a subject, and one author or publisher (by = { key, value }) picked from the index.
-const state = { q: '', shelf: null, by: null, sort: 'lib', view: 'grid', shown: PAGE, index: 'author', letter: null };
+let books = [], tab = 'home', built = false;
+let pick = { key: 'all', value: null };  // the collection open in the library: a shelf, an author or a subject
+const scrolls = { home: 0, library: 0, search: 0 };
 
-const progress = (b) => get('progress', {})[b.id]?.frac;
-const pct = (f) => `٪${fa(Math.round(f * 100))}`;
-const num = (n) => fa(n.toLocaleString('en-US')).replace(/,/g, '٬');
-const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-const glide = () => (reduce.matches ? 'auto' : 'smooth');
-const go = (patch) => { Object.assign(state, { shown: PAGE }, patch); render(); };
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const icon = (id) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = `<use href="#${id}"/>`; return s; };
+const recent = (a, b) => readAt(b.id) - readAt(a.id);
 
-// ---- a row of boxed labels, a red block sliding under the chosen one. items: [value, label, count?]
-function segment(nav, items, active, pick) {
-  const key = items.map((i) => i[0]).join('\n');
-  if (nav.dataset.key !== key) {  // rebuilt only when the labels change, so a focused one keeps the focus
-    nav.dataset.key = key;
-    nav.querySelectorAll('button').forEach((x) => x.remove());
-    nav.append(...items.map(([value, label, count]) => {
-      const btn = el('button', { type: 'button', className: 'lbl' }, label, ...(count == null ? [] : [el('i')]));
-      btn.addEventListener('click', () => pick(value));
-      return btn;
-    }));
-  }
-  nav.querySelectorAll('button').forEach((btn, i) => {
-    const [value, , count] = items[i];
-    btn.setAttribute('aria-pressed', value === active);
-    if (count != null) btn.lastChild.textContent = fa(count);
-    btn.classList.toggle('none', count === 0);
-  });
-  slide(nav);
-}
-function slide(nav) {
-  const on = nav.querySelector('[aria-pressed="true"]'), ind = nav.querySelector('.ind');
-  ind.style.opacity = on ? 1 : 0;
-  if (!on) return;
-  const r = on.getBoundingClientRect(), n = nav.getBoundingClientRect();  // not offsetWidth: a label's width is rarely a whole pixel
-  Object.assign(ind.style, { width: `${r.width}px`, height: `${r.height}px`, transform: `translate(${r.left - n.left}px,${r.top - n.top}px)` });
-}
-
-// ---- the title page's figures
-function stats() {
-  const pages = books.reduce((n, b) => n + (b.pages || 0), 0);
-  $('stats').replaceChildren(...[[books.length, 'کتاب'], [tally(books, 'author').size, 'نویسنده'], [pages, 'صفحه']]
-    .map(([n, unit]) => el('span', {}, el('b', { textContent: num(n) }), ` ${unit}`)));
-}
-
-// ---- the books being read, the last one opened first: each is one step from where it was left
-function resume() {
-  const p = get('progress', {});
-  const open = books.filter((b) => p[b.id]?.frac > 0 && p[b.id].frac < 1).sort((a, b) => (p[b.id].at ?? 0) - (p[a.id].at ?? 0)).slice(0, RESUME);
-  $('resume').hidden = !open.length;
-  $('resume').replaceChildren('ادامهٔ خواندن', ...open.map((b) => el('a', { className: 'box', href: `#book-${b.id}` }, el('span', { textContent: b.title }), el('i', { textContent: pct(p[b.id].frac) }))));
-}
-
-// ---- the books
-function render() {
-  const pool = find(books, { q: state.q, by: state.by });  // before the subject, so each tab can say how many it holds
-  hits = order(state.shelf ? pool.filter((b) => b.shelf === state.shelf) : pool, state.sort, state.q);
-  subjects(pool);
-  $('found').textContent = state.q || state.shelf || state.by ? `${num(hits.length)} کتاب` : 'همهٔ کتاب‌ها';
-  $('chip').hidden = !state.by;
-  if (state.by) $('chip').firstChild.textContent = `${KIND[state.by.key]}: ${state.by.value}`;
-  $('qClear').hidden = !state.q;
-  $('sort').value = state.sort;
-  $('sortNow').textContent = SORTS.find((s) => s[0] === state.sort)[1];
-  segment($('views'), VIEWS, state.view, (view) => { set('libView', view); state.view = view; render(); });
-  const list = $('books'), fresh = !$('lib').classList.contains('ready');
-  list.className = `books ${state.view}${fresh ? ' rise' : ''}`;  // the first books rise onto the page, one after another
-  list.replaceChildren(...hits.slice(0, state.shown).map(item));
-  if (fresh) [...list.children].slice(0, 24).forEach((li, i) => li.style.setProperty('--i', i));
-  $('empty').hidden = hits.length > 0;
-  rest();
-  mark();
-  note();
-}
-
-function subjects(pool) {
-  const all = byCount(tally(books, 'shelf')), held = tally(pool, 'shelf');
-  const top = all.slice(0, TABS).map(([name]) => name);
-  if (state.shelf && !top.includes(state.shelf)) top.push(state.shelf);
-  const items = [[null, 'همه', pool.length], ...top.map((name) => [name, name, held.get(name) ?? 0])];
-  if (all.length > top.length) items.push(['+', 'بیشتر']);
-  segment($('tabs'), items, state.shelf, (v) => (v === '+' ? openIndex('shelf') : go({ shelf: v })));
-}
-
-function item(b) {
-  const f = progress(b), grid = state.view === 'grid';
-  const a = el('a', { href: `#book-${b.id}`, className: grid ? 'bk' : 'rw' });
-  a.innerHTML = `<span class="cv" aria-hidden="true">${coverHTML(b)}</span>`;  // the caption says the same to a screen reader
-  const title = el('b', { textContent: b.title }), author = el('small', { textContent: b.author });
-  if (grid) a.append(title, author, ...(f ? [el('span', { className: 'lbl bk-p', textContent: `خوانده‌شده ${pct(f)}` })] : []));
-  else a.append(el('span', { className: 'rw-t' }, title, author), el('span', { className: 'rw-s', textContent: b.shelf ?? '' }),
-    el('span', { className: 'rw-p', textContent: [b.publisher, b.year && fa(b.year)].filter(Boolean).join('، ') }),
-    el('span', { className: 'rw-n', textContent: f ? pct(f) : `${fa(b.pages)} صفحه` }));
+// ---- a book, as a front on its own or as a row
+function link(b, className, ...kids) {
+  const a = el('a', { className, href: `#book-${b.id}` }, ...kids);
   a.addEventListener('click', (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return;  // a new tab or window goes straight to the book
+    if (e.metaKey || e.ctrlKey || e.shiftKey || isReading(b.id)) return;
     e.preventDefault();
-    opener = a; after = null;
-    detail.open(b, () => { const r = a.firstChild.getBoundingClientRect(); return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height } : null; });
+    openBook(b, a);
   });
-  return el('li', {}, a);
+  return a;
+}
+function front(b) {
+  const cv = el('span', { className: 'cv', innerHTML: coverHTML(b) });
+  cv.setAttribute('aria-hidden', 'true');
+  const a = link(b, 'front', cv);
+  a.setAttribute('aria-label', `${b.title}، ${b.author}`);
+  return a;
+}
+const status = (b) => (isReading(b.id) ? pct(b.id) : isDone(b.id) ? 'تمام‌شده' : '');
+function foot(b) {
+  const more = el('button', { type: 'button', className: 'ib' }, icon('i-more'));
+  more.setAttribute('aria-label', `گزینه‌های «${b.title}»`);
+  more.addEventListener('click', () => openBook(b, more));
+  const kids = [el('span', { className: 'st', textContent: status(b) })];
+  if (!isKept(b.id)) {
+    const dl = el('button', { type: 'button', className: `ib${isBusy(b.id) ? ' busy' : ''}` }, icon('i-cloud'));
+    dl.setAttribute('aria-label', `دانلود «${b.title}»`);
+    dl.addEventListener('click', async () => { if (!await keep(b.id)) toast('دانلود نشد. اینترنت را بررسی کنید'); });
+    kids.push(dl);
+  }
+  return el('div', { className: 'ft' }, ...kids, more);
+}
+function item(b, view) {
+  const li = el('li', {}, view === 'grid' ? front(b) : row(b), foot(b));
+  li.dataset.id = b.id;
+  return li;
+}
+function row(b) {
+  const cv = el('span', { className: 'cv', innerHTML: coverHTML(b) });
+  cv.setAttribute('aria-hidden', 'true');
+  return link(b, 'line', cv, el('span', { className: 'tx' }, el('b', { textContent: b.title }), el('small', { textContent: b.author })));
 }
 
-function rest() {
-  const n = hits.length - state.shown;
-  $('moreBooks').hidden = n <= 0;
-  if (n > 0) $('moreBooks').textContent = `نمایش ${num(Math.min(PAGE, n))} کتاب دیگر`;
+// ---- home
+function home() {
+  const reading = books.filter((b) => isReading(b.id)).sort(recent), [now, ...rest] = reading;
+  const wanted = books.filter((b) => isWanted(b.id) && !isReading(b.id)).sort((a, b) => wantedAt(b.id) - wantedAt(a.id));
+  const out = [];
+  if (now) {
+    const a = front(now);
+    a.className = 'now';
+    a.append(el('span', { className: 'tx' }, el('small', { textContent: 'ادامهٔ خواندن' }), el('b', { textContent: now.title }),
+      el('span', { textContent: now.author }), el('i', { className: 'pg' }), el('small', { textContent: `${pct(now.id)} خوانده شده` })));
+    a.querySelector('.pg').style.setProperty('--f', get('progress')[now.id].frac);
+    out.push(a);
+  }
+  if (rest.length) out.push(strip('کتاب‌های نیمه‌خوانده', rest, { key: 'reading' }));
+  if (wanted.length) out.push(strip('می‌خواهم بخوانم', wanted, { key: 'want' }));
+  // Then what there is to begin, an author at a time; a joint or translated book is listed with its best-known name.
+  const fresh = books.filter((b) => !isReading(b.id) && !isWanted(b.id) && !isDone(b.id)), seen = new Set();
+  for (const [author] of byCount(tally(books, 'author'))) {
+    const own = fresh.filter((b) => !seen.has(b.id) && b.authors.includes(author));
+    own.forEach((b) => seen.add(b.id));
+    if (own.length) out.push(strip(author, own, { key: 'author', value: author }));
+  }
+  $('homeBody').replaceChildren(...out);
 }
-function more() {
-  const from = state.shown;
-  state.shown += PAGE;
-  $('books').append(...hits.slice(from, state.shown).map(item));
-  rest();
+function strip(title, list, to) {
+  const head = el('button', { type: 'button', className: 'sec' }, el('h2', { textContent: title }), icon('i-chev'));
+  head.addEventListener('click', () => show('library', to));
+  return el('section', {}, head, el('ul', { className: 'strip' }, ...list.slice(0, ROW).map((b) => el('li', {}, front(b)))));
 }
 
-// ---- the index
-function index() {
-  const lists = Object.fromEntries(INDEXES.map(([key]) => [key, byName(tally(books, key))]));
-  const tabs = INDEXES.filter(([key]) => lists[key].length);
-  if (!lists[state.index]?.length) state.index = tabs[0]?.[0];
-  const all = lists[state.index] ?? [];
-  const letters = all.length > LETTERS ? [...new Set(all.map(([name]) => initial(name)))] : [];
-  if (letters.length && !letters.includes(state.letter)) state.letter = letters[0];
-  $('index').hidden = !tabs.length;
-  $('ixLetters').hidden = !letters.length;
-  segment($('ixTabs'), tabs.map(([key, label]) => [key, label, lists[key].length]), state.index, (key) => { state.index = key; index(); });
-  segment($('ixLetters'), letters.map((l) => [l, l]), state.letter, (letter) => { state.letter = letter; index(); });
-  $('ixList').replaceChildren(...all.filter(([name]) => !letters.length || initial(name) === state.letter).map(([name, n]) => {
-    const btn = el('button', { type: 'button' }, el('span', { textContent: name }), el('i'), el('b', { textContent: fa(n) }));
-    btn.dataset.name = name;
-    btn.addEventListener('click', () => choose(state.index, name));
-    return el('li', {}, btn);
+// ---- the library
+const shelfOf = () => SHELVES.find((s) => s[0] === pick.key);
+const held = (key, value) => (SHELVES.find((s) => s[0] === key) ? books.filter(SHELVES.find((s) => s[0] === key)[3]) : find(books, { by: { key, value } }));
+function library() {
+  const sort = get('libSort', 'recent'), view = get('libView') === 'list' ? 'list' : 'grid';
+  const list = held(pick.key, pick.value);
+  const sorted = sort === 'recent' ? order(list, 'lib').sort(recent) : order(list, sort);
+  $('shelfNow').textContent = pick.value ?? shelfOf()[1];
+  $('shelfN').textContent = `${fa(list.length)} کتاب`;
+  $('books').className = `books ${view}`;
+  $('books').replaceChildren(...sorted.map((b) => item(b, view)));
+  $('empty').hidden = list.length > 0;
+}
+// After a download or a mark only the line under each front changes, so no cover flickers.
+function refoot() {
+  for (const li of $('books').children) li.lastElementChild.replaceWith(foot(books.find((b) => b.id === li.dataset.id)));
+}
+
+function menu(ul, items, now, choose) {
+  ul.replaceChildren(...items.map(([id, name]) => {
+    const b = el('button', { type: 'button', textContent: name }, icon('i-check'));
+    b.setAttribute('role', 'menuitemradio');
+    b.setAttribute('aria-checked', String(id === now));
+    b.addEventListener('click', () => { closeAll(); choose(id); library(); });
+    return b;
   }));
-  mark();
 }
-// The entry the books above are listed by, if it is in the open index.
-function mark() {
-  const now = state.index === 'shelf' ? state.shelf : state.by?.key === state.index ? state.by.value : null;
-  for (const btn of $('ixList').querySelectorAll('button')) btn.setAttribute('aria-current', btn.dataset.name === now);
-}
-function openIndex(key) {
-  state.index = key;
-  index();
-  $('index').scrollIntoView({ behavior: glide() });
-}
-// Lists the books of one subject, author or publisher, from the top.
-function choose(key, value) {
-  $('q').value = '';
-  go(key === 'shelf' ? { q: '', shelf: value, by: null } : { q: '', shelf: null, by: { key, value } });
-  $('catalog').scrollIntoView({ behavior: glide() });
+function openSort() {
+  menu($('mView'), VIEWS, get('libView') === 'list' ? 'list' : 'grid', (v) => set('libView', v));
+  menu($('mSort'), SORTS, get('libSort', 'recent'), (v) => set('libSort', v));
+  openEl($('sortMenu'), $('sortBtn'));
 }
 
-// ---- a book's page
-function fill(b) {
-  const f = progress(b);
-  $('dSub').replaceChildren(...b.authors.flatMap((name, i) => {
-    const btn = el('button', { type: 'button', textContent: name, title: `همهٔ کتاب‌های ${name}` });
-    btn.addEventListener('click', () => { after = () => choose('author', name); detail.close(); });
-    return i ? ['، ', btn] : [btn];
-  }));
-  $('dTitle').textContent = b.title;
-  $('dMeta').textContent = [b.shelf, b.publisher, b.year && `چاپ ${fa(b.year)}`, `${fa(b.pages)} صفحه`].filter(Boolean).join(' · ');
-  $('dBlurb').textContent = b.blurb ?? '';
-  $('dCredit').textContent = b.naskban ? 'برداشت اسکن از نسکبان و متن با Ketab OCR خوانده شده.' : 'متن با Ketab OCR خوانده شده.';
-  const read = $('dRead');
-  read.href = `#book-${b.id}`;
-  read.lastChild.textContent = f ? `ادامهٔ خواندن · ${pct(f)}` : 'شروع خواندن';
+function shelfRow(key, value, name, ico, n) {
+  const go = el('button', { type: 'button', className: 'go' }, ...(ico ? [icon(ico)] : []), el('span', { className: 't', textContent: name }), el('span', { className: 'n', textContent: fa(n) }));
+  go.addEventListener('click', () => { closeEl($('shelves')); closed(() => show('library', { key, value })); });
+  const li = el('li', { className: !$('shelves').hidden && pick.key === key && (pick.value ?? null) === (value ?? null) ? 'here' : '' }, go);
+  return li;
+}
+const names = (key) => byCount(tally(books, key)).map(([name, n]) => shelfRow(key, name, name, null, n));
+function openShelves() {
+  openEl($('shelves'), $('shelfBtn'));
+  $('shelfList').replaceChildren(...SHELVES.map(([key, name, ico]) => shelfRow(key, null, name, ico, held(key).length)),
+    el('li', { className: 'cap', textContent: 'نویسندگان' }), ...names('author'), el('li', { className: 'cap', textContent: 'موضوع‌ها' }), ...names('shelf'));
 }
 
-// ---- the address carries what is listed (#library?q=…&shelf=…&author=…), so one author's books can be linked to
-function recall() {
-  const p = new URLSearchParams(location.hash.split('?')[1] ?? '');
-  const key = Object.keys(KIND).find((k) => p.get(k));
-  Object.assign(state, { q: p.get('q') ?? '', shelf: p.get('shelf') || null, by: key ? { key, value: p.get(key) } : null });
+// ---- search
+function search() {
+  const q = $('q').value.trim(), hits = q ? order(find(books, { q }), 'lib', q) : [];
+  $('qClear').hidden = !q;
+  $('found').replaceChildren(...(q ? hits.map((b) => item(b, 'list'))
+    : [el('li', { className: 'cap', textContent: 'نویسندگان' }), ...names('author'), el('li', { className: 'cap', textContent: 'موضوع‌ها' }), ...names('shelf')]));
+  $('found').className = q ? 'books list' : 'rows';
+  $('none').hidden = !q || hits.length > 0;
 }
-function note() {
-  clearTimeout(noteTimer);
-  noteTimer = setTimeout(() => {
-    if ($('lib').hidden || location.hash.startsWith('#book-')) return;
-    const p = new URLSearchParams();
-    if (state.q) p.set('q', state.q);
-    if (state.shelf) p.set('shelf', state.shelf);
-    if (state.by) p.set(state.by.key, state.by.value);
-    const query = String(p), hash = query ? `#library?${query}` : '#library';
-    if (hash === location.hash || (!query && !location.hash.includes('?'))) return;
-    try { history.replaceState(null, '', hash); } catch {}  // Safari allows only so many a minute
-  }, 400);
+
+// ---- moving between the screens
+const DRAW = { home, library, search };
+export function show(to, shelf) {
+  const again = to === tab && !$('lib').hidden;
+  if (!$('lib').hidden) scrolls[tab] = scrollY;
+  if (shelf) { pick = { value: null, ...shelf }; scrolls.library = 0; }
+  tab = to;
+  for (const v of Object.keys(TITLES)) {
+    $(`v-${v}`).hidden = v !== to;
+    const b = $('tabs').querySelector(`[data-to="${v}"]`);
+    if (v === to) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  }
+  $('lTitle').textContent = TITLES[to];
+  $('gear').hidden = to !== 'home';
+  $('sortBtn').hidden = to !== 'library';
+  document.title = to === 'home' ? 'کتاب جیبی' : `${TITLES[to]} · کتاب جیبی`;
+  DRAW[to]();
+  // Tabs are not steps to go back through: each takes the place of the one before in the address.
+  const q = to === 'library' && pick.value ? `?${new URLSearchParams({ [pick.key]: pick.value })}` : '';
+  if (`#${to}${q}` !== location.hash) history.replaceState(history.state, '', `#${to}${q}`);
+  scrollTo(0, again && !shelf ? 0 : scrolls[to]);
 }
 
 function build() {
   built = true;
-  const lib = $('lib'), q = $('q');
-  if (get('libView') === 'list') state.view = 'list';
-  detail = createDetail({ el: $('detail'), art: $('dArt'), fill, onClosed: () => { opener?.focus({ preventScroll: true }); after?.(); after = null; } });
-  $('sort').append(...SORTS.map(([value, label]) => el('option', { value, textContent: label })));
-  $('sort').addEventListener('change', (e) => go({ sort: e.target.value }));
-  q.addEventListener('input', () => go({ q: q.value.trim() }));
-  // On a phone the field goes up under the header, so the keyboard leaves room for what it finds.
-  q.addEventListener('focus', () => { if (narrow.matches) $('qForm').scrollIntoView({ behavior: glide(), block: 'start' }); });
-  $('qForm').addEventListener('submit', (e) => { e.preventDefault(); q.blur(); });
-  $('qClear').addEventListener('click', () => { q.value = ''; go({ q: '' }); q.focus({ preventScroll: true }); });
-  $('find').addEventListener('click', () => { if (!narrow.matches) scrollTo({ top: 0, behavior: glide() }); q.focus({ preventScroll: true }); });
-  $('toIndex').addEventListener('click', () => $('index').scrollIntoView({ behavior: glide() }));
-  $('chip').addEventListener('click', () => go({ by: null }));
-  $('moreBooks').addEventListener('click', more);
-  $('reset').addEventListener('click', () => { q.value = ''; go({ q: '', shelf: null, by: null }); });
-  addEventListener('keydown', (e) => {
-    if (lib.hidden || detail.isOpen) return;
-    if (e.key === '/' && !e.target.closest?.('input, select, textarea')) { e.preventDefault(); $('find').click(); }
-    else if (e.key === 'Escape' && e.target === q && q.value) { q.value = ''; go({ q: '' }); }
+  for (const b of $('tabs').querySelectorAll('[data-to]')) b.addEventListener('click', () => {
+    const again = tab === b.dataset.to;
+    show(b.dataset.to, again && tab === 'library' ? { key: 'all' } : undefined);
+    if (again && tab === 'search') $('q').focus();
   });
-  // The labels' widths change when the web font arrives, and when the page comes back from behind a book.
-  for (const nav of lib.querySelectorAll('.l-tabs')) new ResizeObserver(() => slide(nav)).observe(nav);
+  $('sortBtn').addEventListener('click', () => ($('sortMenu').hidden ? openSort() : closeEl($('sortMenu'))));
+  $('shelfBtn').addEventListener('click', openShelves);
+  $('q').addEventListener('input', search);
+  $('qForm').addEventListener('submit', (e) => { e.preventDefault(); $('q').blur(); });
+  $('qClear').addEventListener('click', () => { $('q').value = ''; search(); $('q').focus(); });
+  const redraw = () => { if (!$('lib').hidden) DRAW[tab](); };
+  onMark(() => (tab === 'library' && pick.key !== 'done' && pick.key !== 'want' ? refoot() : redraw()));
+  onKept(() => { if (tab === 'library' && pick.key !== 'kept') refoot(); else if (tab !== 'home') redraw(); });
+  onChange(redraw);
 }
 
-// focusId: the book just closed. The page comes back where it was left.
-export function show(list, focusId) {
+// The app's address opened, or a book just closed: draws the screen the address names, or the one last left.
+export function open(list) {
   if (!built) build();
   books = order(prepare(list), 'lib');
-  if (location.hash.includes('?')) recall();
-  $('q').value = state.q;
-  stats();
-  resume();
-  render();
-  index();
-  $('lib').classList.add('ready');
-  if (focusId) scrollTo(0, leftAt);
+  setIds(books.map((b) => b.id));
+  const [, to, query] = location.hash.match(/^#(home|library|search)(?:\?(.*))?$/) ?? [];
+  const p = new URLSearchParams(query ?? ''), key = ['author', 'shelf'].find((k) => p.get(k));
+  const at = scrolls[to ?? tab];
+  show(to ?? tab, key && p.get(key) !== pick.value ? { key, value: p.get(key) } : undefined);
+  scrollTo(0, at);
+  scan();
+  setTimeout(() => keepCovers(books.map((b) => b.id)), 4000);
 }
-export const hide = () => { leftAt = scrollY; };
+export const hide = () => { scrolls[tab] = scrollY; };

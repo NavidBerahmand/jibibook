@@ -26,6 +26,7 @@ let lo = 0, hi = -1, nodes = [], meas = [], measKey = '', off = 0, tidyTimer = n
 export const view = () => ({ mode, cur, total, W, open: !!book });
 export const state = () => ({ cur: before(lo) + cur, total: before(book.sections.length) });
 export const chapterIndex = () => book.chapters.findLastIndex((c) => c.k <= anchor);
+export const chapterAt = (k) => book.chapters.findLast((c) => c.k <= k);
 
 export async function open(b) {
   book = b; active = true; cur = 0; off = 0; lo = 0; hi = -1; nodes = []; meas = []; measKey = '';
@@ -36,9 +37,11 @@ export async function open(b) {
   if (book !== b) return;
   span(secOf(anchor), secOf(anchor));
   layout();
-  goK(anchor, false);
+  if (anchor) goK(anchor, false); else front();
 }
-export function close() { active = false; book = null; clearTimeout(tidyTimer); }
+// A book not begun yet opens on its title page, which holds no word of the text.
+function front() { go(0, false); anchor = 0; }
+export function close() { savePlace(); active = false; book = null; clearTimeout(tidyTimer); }
 
 // ---- the sections in the page
 function secOf(k) {
@@ -119,7 +122,7 @@ export function pageOfK(k) {
   const s = secOf(k), sec = book.sections[s];
   return before(s) + Math.floor(((k - sec.k0) / Math.max(1, sec.words)) * est(s, rate()));
 }
-function kAt(frac) {  // the word a fraction of the way through the book's pages
+export function kAt(frac) {  // the word a fraction of the way through the book's pages
   const r = rate(), g = frac * Math.max(0, before(book.sections.length) - 1);
   let o = 0;
   for (let s = 0; s <= last(); s++) {
@@ -179,9 +182,9 @@ function measure() {
 
 function relayout() {
   if (!active || hi < lo) return;
-  const k = anchor;
+  const k = anchor, title = !k && !lo && !cur;
   layout();
-  goK(k, false);
+  if (title) front(); else goK(k, false);
 }
 
 // ---- turning
@@ -246,13 +249,19 @@ function settle(k) {
   anchor = a;
   status(a, b);
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    if (!book) return;
-    const st = state();
-    set('progress', { ...get('progress', {}), [book.id]: { k: anchor, frac: st.total > 1 ? st.cur / (st.total - 1) : 1, at: Date.now() } });
-  }, 400);
+  saveTimer = setTimeout(savePlace, 400);
   later();
 }
+// Kept soon after a page is turned, and at once when the book or the app is left.
+function savePlace() {
+  if (!saveTimer || !book) return;
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  const st = state();
+  set('progress', { ...get('progress', {}), [book.id]: { k: anchor, frac: st.total > 1 ? st.cur / (st.total - 1) : 1, at: Date.now() } });
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') savePlace(); });
+addEventListener('pagehide', savePlace);
 
 function status(a, b) {
   const st = state();
@@ -260,11 +269,6 @@ function status(a, b) {
   $('barFill').style.width = `${st.total > 1 ? (st.cur / (st.total - 1)) * 100 : 100}%`;
   document.dispatchEvent(new CustomEvent('reader:page', { detail: { cur: st.cur, total: st.total, a, b } }));
 }
-
-$('bar').addEventListener('click', (e) => {
-  const r = e.currentTarget.getBoundingClientRect();
-  goK(kAt((r.right - e.clientX) / r.width), false);
-});
 
 let scrollFrame = 0;
 vp.addEventListener('scroll', () => {

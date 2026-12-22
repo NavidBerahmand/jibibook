@@ -1,12 +1,13 @@
-// Offline reading. The shell (page, styles, scripts, lists) comes from the network whenever it answers, so a release
-// shows at once, and from its last copy when it does not. Books, covers and fonts come from the copy on the device
-// first and are refreshed behind it.
+// Offline reading, after سُرایش. The shell (page, styles, scripts, lists) comes from the network whenever it answers in
+// time, so a release shows at once, and from its last copy when it does not. Books, covers and fonts live in a cache
+// of their own that a release leaves alone; the app decides which books are kept there (js/offline.js).
 
-const SHELL = `shell-${new URL(location).searchParams.get('v')}`, BOOKS = 'books', WAIT = 4000;
+const SHELL = `shell-${new URL(location).searchParams.get('v')}`, BOOKS = 'books', WAIT = 3000, SLOW = 15000;
 const FILES = ['./', 'manifest.webmanifest', 'library/index.json', 'library/catalog.json',
   ...['app', 'themes', 'reader', 'sheets', 'covers', 'library'].map((f) => `css/${f}.css`),
-  ...['app', 'theme', 'store', 'util', 'library', 'covers', 'detail', 'catalog', 'install', 'pager', 'panels', 'select', 'notes', 'sections', 'gestures'].map((f) => `js/${f}.js`)];
-const MEDIA = ['fonts/kahroba-vf.woff2', 'icons/logo.svg', 'img/blot-0.webp', 'img/blot-1.webp', 'img/blot-2.webp'];
+  ...['app', 'awake', 'book', 'catalog', 'covers', 'gestures', 'install', 'jump', 'library', 'notes', 'offline', 'pager', 'panels',
+    'sections', 'select', 'settings', 'sheets', 'shelf', 'store', 'theme', 'util'].map((f) => `js/${f}.js`)];
+const MEDIA = ['fonts/kahroba-vf.woff2', 'icons/logo.svg'];
 
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   await (await caches.open(SHELL)).addAll(FILES.map((f) => new Request(f, { cache: 'reload' })));
@@ -28,12 +29,16 @@ self.addEventListener('fetch', (e) => {
 
 async function deviceFirst(e) {
   const cache = await caches.open(BOOKS), kept = await cache.match(e.request);
-  const fresh = fetch(e.request).then(async (r) => { if (r.status === 200) await cache.put(e.request, r.clone()); return r; });
+  // A refresh never brings back a book that was removed from the device in the meantime.
+  const fresh = fetch(e.request).then(async (r) => { if (r.status === 200 && (!kept || await cache.match(e.request))) await cache.put(e.request, r.clone()); return r; });
   if (!kept) return fresh;
   e.waitUntil(fresh.catch(() => {}));
   return kept;
 }
 
+// After one slow or failed answer the rest of the page comes from the saved copy for a while, so its files stay of
+// one release and a weak connection is waited for once, not once a file.
+let slowUntil = 0;
 async function networkFirst(e, key) {
   const cache = await caches.open(SHELL);
   // no-cache asks the server whether the file changed, so scripts of two releases never mix.
@@ -41,5 +46,9 @@ async function networkFirst(e, key) {
   const kept = await cache.match(key, { ignoreSearch: true });
   if (!kept) return fresh;
   e.waitUntil(fresh.catch(() => {}));
-  return Promise.race([fresh.catch(() => kept), new Promise((r) => setTimeout(r, WAIT, kept))]);
+  if (Date.now() < slowUntil) return kept;
+  let timer;
+  const saved = () => { slowUntil = Date.now() + SLOW; return kept; };
+  const late = new Promise((r) => { timer = setTimeout(() => r(saved()), WAIT); });
+  return Promise.race([fresh.then((r) => (r.ok ? r : saved()), saved).finally(() => clearTimeout(timer)), late]);
 }
