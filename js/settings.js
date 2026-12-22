@@ -27,6 +27,7 @@ $('look').addEventListener('click', () => settings.set({ appearance: isDark() ? 
 onApply(paintLook);
 paintLook();
 $('gear').addEventListener('click', () => openEl($('settings'), $('gear')));
+$('sAbout').addEventListener('click', () => { openEl($('about'), $('gear')); $('about').querySelector('.sh-scroll').scrollTop = 0; });
 
 // ---- offline
 function paintKept() {

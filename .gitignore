@@ -12,6 +12,7 @@
 !/icons/
 !/img/
 !/library/
+!/epub/
 # Of a book, the site needs its light text alone (slim.py); the scans and what the pipeline keeps about them stay local.
 /library/*/*
 !/library/*/text.json
