@@ -6,7 +6,7 @@ const SHELL = `shell-${new URL(location).searchParams.get('v')}`, BOOKS = 'books
 const FILES = ['./', 'manifest.webmanifest', 'library/index.json', 'library/catalog.json',
   ...['app', 'themes', 'reader', 'sheets', 'covers', 'library'].map((f) => `css/${f}.css`),
   ...['app', 'awake', 'book', 'catalog', 'covers', 'edges', 'gestures', 'install', 'jump', 'library', 'marked', 'notes', 'offline', 'pager', 'panels',
-    'sections', 'select', 'settings', 'sheets', 'shelf', 'store', 'theme', 'update', 'util'].map((f) => `js/${f}.js`)];
+    'sections', 'select', 'settings', 'sheets', 'shelf', 'stats', 'store', 'theme', 'update', 'util'].map((f) => `js/${f}.js`)];
 const MEDIA = ['fonts/kahroba-vf.woff2', 'icons/logo.svg'];
 
 self.addEventListener('install', (e) => e.waitUntil((async () => {
