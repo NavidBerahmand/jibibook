@@ -48,6 +48,7 @@
 .now .tx { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .now b { font-size: 1.24rem; font-weight: 700; line-height: 1.6; }
 .now span span { color: var(--ink-soft); font-size: .92rem; }
+.now q { margin-top: 6px; font-size: .92rem; line-height: 1.9; quotes: none; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .now small { font-size: .8rem; color: var(--muted); }
 .now .pg { height: 4px; margin: 10px 0 4px; border-radius: 9px; background: linear-gradient(var(--accent), var(--accent)) right / calc(var(--f, 0) * 100%) 100% no-repeat, var(--surface-2); }
 

@@ -21,7 +21,8 @@ const ID = /^[\w-]{1,60}$/;
 const each = (o, ok) => Object.fromEntries(Object.entries(plain(o) ? o : {}).filter(([id, x]) => ID.test(id) && ok(x)));
 // Only well-formed entries are taken in, so a damaged file cannot break the pages that show them.
 const CHECK = {
-  progress: (o) => each(o, (x) => plain(x) && num(x.k) && num(x.frac) && num(x.at)),
+  progress: (o) => each(o, (x) => plain(x) && num(x.k) && num(x.frac) && num(x.at)
+    && ['say', 'ch'].every((f) => x[f] === undefined || typeof x[f] === 'string') && (x.left === undefined || num(x.left))),
   marks: (o) => each(o, (x) => Array.isArray(x) && x.every((m) => plain(m) && num(m.k) && num(m.at) && num(m.page) && typeof m.text === 'string')),
   highlights: (o) => each(o, (x) => Array.isArray(x) && x.every((h) => plain(h) && num(h.a) && num(h.b) && num(h.at) && num(h.page) && /^(yellow|green|blue|pink)$/.test(h.color) && typeof h.text === 'string')),
   want: (o) => each(o, num),

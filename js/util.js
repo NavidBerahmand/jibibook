@@ -1,5 +1,13 @@
 export const $ = (id) => document.getElementById(id);
 export const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+// Minutes as a reader would say them; WPM is how many words of Persian prose are read in one.
+export const WPM = 200;
+export function minutes(m) {
+  if (m < 1) return 'کمتر از یک دقیقه';
+  if (m < 55) return `حدود ${fa(Math.round(m))} دقیقه`;
+  const h = Math.round(m / 30) / 2, whole = Math.floor(h), n = whole === 1 ? 'یک' : fa(whole);
+  return h === whole ? `حدود ${n} ساعت` : `حدود ${n} ساعت و نیم`;
+}
 export const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 export const PUNCT = /^[.،:؛!؟)»\]]+$/;
 

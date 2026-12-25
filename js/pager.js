@@ -11,7 +11,7 @@ import { onApply, settings } from './theme.js';
 import { marks } from './notes.js';
 import { paint } from './select.js';
 import { render } from './sections.js';
-import { $, fa } from './util.js';
+import { $, fa, minutes, textOf, WPM } from './util.js';
 
 const reader = $('reader'), vp = $('viewport'), flow = $('prose');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -257,15 +257,31 @@ function savePlace() {
   if (!saveTimer || !book) return;
   clearTimeout(saveTimer);
   saveTimer = null;
-  const st = state();
-  set('progress', { ...get('progress', {}), [book.id]: { k: anchor, frac: st.total > 1 ? st.cur / (st.total - 1) : 1, at: Date.now() } });
+  const st = state(), ch = chapterAt(anchor);
+  set('progress', { ...get('progress', {}), [book.id]: { k: anchor, frac: st.total > 1 ? st.cur / (st.total - 1) : 1, at: Date.now(),
+    say: line(anchor), ch: ch && !ch.auto ? ch.title : '', left: book.entries.length - anchor } });
+}
+// The words the page opens with, for the card on the home screen: from the start of their sentence where that is near.
+function line(k) {
+  const es = book.entries, ends = (i) => /[.!؟?…]»?$/.test(es[i].t);
+  let a = k;
+  while (a > 0 && k - a < 12 && !ends(a - 1)) a--;
+  const whole = a === 0 || ends(a - 1);
+  if (!whole) a = k;
+  return `${whole ? '' : '…'}${textOf(es, a, a + 34)}${a + 34 < es.length - 1 ? '…' : ''}`;
+}
+// How long is left: to the end of the chapter, or of the book in its last chapter and where none are marked.
+function toEnd(k) {
+  const next = book.chapters.find((c) => c.k > k && !c.auto);
+  return `${minutes(((next?.k ?? book.entries.length) - k) / WPM)} تا پایان ${next ? 'فصل' : 'کتاب'}`;
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') savePlace(); });
 addEventListener('pagehide', savePlace);
 
 function status(a, b) {
   const st = state();
-  $('pnum').textContent = `${fa(st.cur + 1)} از ${fa(st.total)}`;
+  $('pnum').firstElementChild.textContent = `${fa(st.cur + 1)} از ${fa(st.total)}`;
+  $('pnum').lastElementChild.textContent = ` · ${toEnd(a)}`;
   $('barFill').style.width = `${st.total > 1 ? (st.cur / (st.total - 1)) * 100 : 100}%`;
   document.dispatchEvent(new CustomEvent('reader:page', { detail: { cur: st.cur, total: st.total, a, b } }));
 }

@@ -41,6 +41,7 @@ body:has(.reader:not([hidden])) { overflow: hidden; }
 
 .reader:not(.chrome) .cbtn, .reader:not(.chrome) .bar { opacity: 0; pointer-events: none; }
 .reader:not(.chrome) #cTitle { opacity: .42; font-weight: var(--fw-text); }
+.reader:not(.chrome) .pnum .left { display: none; }
 .reader:not(.chrome) .pnum { opacity: .42; transform: translateY(-5px); }
 
 /* The page: columns as tall as the viewport, overflowing to the left */
