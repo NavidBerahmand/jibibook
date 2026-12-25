@@ -58,6 +58,9 @@
 .rows .go { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 4px; text-align: start; }
 .rows .t { display: block; line-height: 1.7; }
 .rows .s { display: block; font-size: .76rem; color: var(--muted); margin-top: 2px; }
+.rows .clip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.rows .nt { display: block; margin-top: 4px; font-size: .9rem; line-height: 1.8; color: var(--ink-soft); white-space: pre-line; }
+.rows .nt::before { content: '✎ '; color: var(--accent); }
 .rows .n { flex: none; color: var(--muted); font-size: .84rem; font-variant-numeric: tabular-nums; }
 .rows li.here .t, .rows li.here .n { color: var(--accent); font-weight: var(--fw-strong); }
 .rows .del { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
@@ -124,6 +127,11 @@
 @keyframes busy { to { opacity: .25; } }
 .bk-blurb { max-width: 34rem; margin: 18px auto 0; text-align: start; line-height: 2; }
 .bk-meta { max-width: 34rem; margin: 12px auto 0; text-align: start; font-size: .84rem; color: var(--muted); }
+
+/* The note of a highlight */
+.h-body { padding: 4px 20px 24px; }
+.h-text { margin: 4px 0 16px; padding-inline-start: 14px; border-inline-start: 4px solid var(--hl-solid); max-height: 9.5em; overflow-y: auto; line-height: 1.9; }
+.h-body textarea { display: block; width: 100%; padding: 14px; border: 0; border-radius: 14px; background: var(--surface); color: inherit; font: inherit; line-height: 1.9; resize: vertical; }
 
 /* Customise */
 .preview { margin: 4px 16px 12px; padding: 18px 20px; max-height: 32%; overflow: hidden; border-radius: 16px; background: var(--page); color: var(--text);

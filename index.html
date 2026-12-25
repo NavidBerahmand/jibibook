@@ -28,6 +28,7 @@
 <link rel="modulepreload" href="js/catalog.js">
 <link rel="modulepreload" href="js/shelf.js">
 <link rel="modulepreload" href="js/book.js">
+<link rel="modulepreload" href="js/marked.js">
 <link rel="modulepreload" href="js/sheets.js">
 <link rel="modulepreload" href="js/offline.js">
 <link rel="modulepreload" href="js/settings.js">
@@ -70,6 +71,8 @@
   <symbol id="i-kept" viewBox="0 0 24 24"><path d="M6.800 18.500a4 4 0 0 1-.500-7.970 5.700 5.700 0 0 1 11.100-.7A4.400 4.400 0 0 1 17 18.500zM9.300 13.700l2 2 3.500-3.900"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.500 3.500H6.500v17h11v-13zM13.500 3.500v4h4M12 10.800v6M9.600 14.600l2.400 2.400 2.400-2.400"/></symbol>
   <symbol id="i-sort" viewBox="0 0 24 24"><path d="M4.500 7h15M7.500 12h9M10.500 17h3"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 19l1-4L16.500 4.500l3 3L9 18zM14 7l3 3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11" height="11" rx="2"/><path d="M15.500 8.500v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M15.500 5.500L20 10l-4.500 4.500M20 10H9.500a5 5 0 0 0 0 10H13"/></symbol>
 </svg>
 
@@ -99,6 +102,7 @@
 
   <section id="v-library" class="view" aria-label="کتابخانهٔ من" hidden>
     <div class="seg" id="libSeg" role="tablist" aria-label="بخش‌های کتابخانه"></div>
+    <button type="button" class="shelf" id="markedBtn" hidden><b>هایلایت‌ها و یادداشت‌ها</b><span id="markedBtnN"></span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
     <ul class="books" id="mine"></ul>
     <div class="nothing" id="empty" hidden><p id="emptyText"></p><button type="button" class="go-btn" id="emptyGo">دیدن همهٔ کتاب‌ها</button></div>
   </section>
@@ -180,7 +184,7 @@
         <button type="button" class="g-row act" id="sOut">گرفتن فایل پشتیبان</button>
         <button type="button" class="g-row act" id="sIn">بارگذاری فایل پشتیبان</button>
       </div>
-      <p class="hint">جای شما در هر کتاب، نشانک‌ها و کتابخانه‌تان در یک فایل، برای بردن به دستگاهی دیگر.</p>
+      <p class="hint">جای شما در هر کتاب، نشانک‌ها، هایلایت‌ها و کتابخانه‌تان در یک فایل، برای بردن به دستگاهی دیگر.</p>
       <input type="file" id="sFile" accept=".json,application/json" hidden>
       <div class="group last">
         <button type="button" class="g-row go-row" id="sAbout"><span>دربارهٔ کتاب جیبی</span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -275,6 +279,40 @@
       <button type="button" role="tab" data-tab="highlights" aria-selected="false">هایلایت‌ها</button>
     </div>
     <ol class="rows" id="tocList"></ol>
+  </div>
+</div>
+
+<div class="selbar" id="selbar" role="toolbar" aria-label="کار با متن انتخاب‌شده" hidden>
+  <p id="selNote" hidden></p>
+  <div class="sb-row">
+    <div class="dots" id="dots"></div>
+    <button type="button" id="selEdit"><svg aria-hidden="true"><use href="#i-note"/></svg>یادداشت</button>
+    <button type="button" id="selCopy"><svg aria-hidden="true"><use href="#i-copy"/></svg>کپی</button>
+    <button type="button" id="selDel" class="red" hidden><svg aria-hidden="true"><use href="#i-trash"/></svg>حذف</button>
+  </div>
+</div>
+
+<div class="sheet" id="hSheet" role="dialog" aria-modal="true" aria-labelledby="hTitle" hidden>
+  <div class="sh-card">
+    <header class="sh-head">
+      <button type="button" class="cbtn" data-close aria-label="بستن"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      <div><h2 id="hTitle">یادداشت</h2></div>
+      <button type="button" class="cbtn ok" data-close aria-label="تأیید"><svg aria-hidden="true"><use href="#i-check"/></svg></button>
+    </header>
+    <div class="sh-scroll h-body">
+      <blockquote class="h-text" id="hText"></blockquote>
+      <textarea id="hNote" rows="6" placeholder="یادداشت شما" aria-label="یادداشت شما"></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="marked" role="dialog" aria-modal="true" aria-labelledby="markedH" hidden>
+  <div class="sh-card">
+    <header class="sh-head">
+      <button type="button" class="cbtn" data-close aria-label="بستن"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      <div><h2 id="markedH">هایلایت‌ها و یادداشت‌ها</h2><p id="markedN"></p></div>
+    </header>
+    <ol class="rows" id="markedList"></ol>
   </div>
 </div>
 

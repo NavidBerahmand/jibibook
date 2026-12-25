@@ -5,6 +5,7 @@
 import { find, order, prepare, tally, byCount } from './catalog.js';
 import { coverHTML } from './covers.js';
 import { onMark, openBook } from './book.js';
+import { onMarked, openMarked, setBooks, total } from './marked.js';
 import { isBusy, isKept, keep, onKept, scan } from './offline.js';
 import { setIds } from './settings.js';
 import { closeAll, closeEl, closed, openEl } from './sheets.js';
@@ -147,6 +148,8 @@ function library() {
     b.addEventListener('click', () => show('library', key));
     return b;
   }));
+  $('markedBtn').hidden = !total();
+  $('markedBtnN').textContent = fa(total());
   $('emptyText').textContent = none;
   $('empty').hidden = list.length > 0;
 }
@@ -234,6 +237,8 @@ function build() {
   $('q').addEventListener('input', search);
   $('qForm').addEventListener('submit', (e) => { e.preventDefault(); $('q').blur(); });
   $('qClear').addEventListener('click', () => { $('q').value = ''; search(); $('q').focus(); });
+  $('markedBtn').addEventListener('click', () => openMarked($('markedBtn')));
+  onMarked(redraw);
   onMark(marked);
   onKept(() => { if (tab === 'library') { if (shelf === 'kept') redraw(); else refoot(); } });
   onChange(redraw);
@@ -244,6 +249,7 @@ export function open(list) {
   if (!built) build();
   books = prepare(list);
   setIds(books.map((b) => b.id));
+  setBooks(books);
   const [, named, query] = location.hash.match(/^#(home|books|library|search)(?:\?(.*))?$/) ?? [];
   const p = new URLSearchParams(query ?? ''), key = ['author', 'shelf'].find((k) => p.get(k));
   const to = key ? 'books' : named ?? tab;  // before 0.10 an author's books were at #library?author=

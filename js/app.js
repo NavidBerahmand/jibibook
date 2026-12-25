@@ -11,7 +11,7 @@ import { look, update } from './update.js';
 import { $, fa, toast } from './util.js';
 
 // Shown small in the settings, as in سُرایش. Bump it with every release.
-const VERSION = '0.11.0';
+const VERSION = '0.12.0';
 $('ver').textContent = $('abVer').textContent = `نسخهٔ ${fa(VERSION)}`;
 $('siteVer').textContent = fa(VERSION);
 history.scrollRestoration = 'manual';
@@ -55,11 +55,11 @@ async function showLibrary() {
 // A long book takes a moment to fetch and lay out; the loading screen covers it, and fades in only if it lasts.
 const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
 
-async function showBook(id) {
+async function showBook(id, at) {
   const mine = turn;
   setPage(true);
   $('loading').hidden = false;
-  try { await openBook(id, mine); } catch (e) {
+  try { await openBook(id, mine, at); } catch (e) {
     if (mine !== turn) return;
     console.error(e);
     toast(isKept(id) ? 'این کتاب باز نشد' : 'این کتاب دانلود نشده است. اینترنت را بررسی کنید');
@@ -67,7 +67,7 @@ async function showBook(id) {
   } finally { await frame(); if (mine === turn) $('loading').hidden = true; }
 }
 
-async function openBook(id, mine) {
+async function openBook(id, mine, at) {
   const [book, { pager, panels, select, notes, sections, jump }] = await Promise.all([json(`library/${id}/text.json`), reader()]);
   await frame();  // let the loading screen paint before the long synchronous layout
   if (mine !== turn) return;
@@ -82,15 +82,21 @@ async function openBook(id, mine) {
   select.setBook(book);
   panels.setBook(book);
   jump.forget();
-  pager.open(book);
+  const opened = pager.open(book);
   keep(id);
+  if (at == null) return;
+  // From the list of highlights: to the words, with the arrow leading back to where the reader was.
+  await opened;
+  if (mine !== turn) return;
+  history.replaceState(history.state, '', `#book-${id}`);
+  jump.jump(at);
 }
 
 function route() {
   turn++;
   closeAll();
-  const m = location.hash.match(/^#book-([\w-]+)/);
-  if (m) showBook(m[1]); else showLibrary();
+  const m = location.hash.match(/^#book-([\w-]+)(?:\?k=(\d+))?/);
+  if (m) showBook(m[1], m[2] && +m[2]); else showLibrary();
 }
 addEventListener('hashchange', route);
 $('close').addEventListener('click', () => { if (inside) history.back(); else location.replace('#home'); });

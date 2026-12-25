@@ -82,7 +82,7 @@ for (const el of document.querySelectorAll('.sheet, .panel')) {
   const c = card(el);
   let y0 = 0, last = 0, t = 0, v = 0, d = 0, on = null;
   c.addEventListener('touchstart', (e) => {
-    on = e.touches.length > 1 || e.target.closest('input, .popmenu') ? false : null;
+    on = e.touches.length > 1 || e.target.closest('input, textarea, .popmenu') ? false : null;
     y0 = last = e.touches[0].clientY; t = e.timeStamp; v = d = 0;
   }, { passive: true });
   c.addEventListener('touchmove', (e) => {

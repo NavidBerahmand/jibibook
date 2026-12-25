@@ -24,7 +24,8 @@ const CHECK = {
   progress: (o) => each(o, (x) => plain(x) && num(x.k) && num(x.frac) && num(x.at)
     && ['say', 'ch'].every((f) => x[f] === undefined || typeof x[f] === 'string') && (x.left === undefined || num(x.left))),
   marks: (o) => each(o, (x) => Array.isArray(x) && x.every((m) => plain(m) && num(m.k) && num(m.at) && num(m.page) && typeof m.text === 'string')),
-  highlights: (o) => each(o, (x) => Array.isArray(x) && x.every((h) => plain(h) && num(h.a) && num(h.b) && num(h.at) && num(h.page) && /^(yellow|green|blue|pink)$/.test(h.color) && typeof h.text === 'string')),
+  highlights: (o) => each(o, (x) => Array.isArray(x) && x.every((h) => plain(h) && num(h.a) && num(h.b) && num(h.at) && num(h.page) && /^(yellow|green|blue|pink)$/.test(h.color) && typeof h.text === 'string'
+    && typeof h.id === 'string' && (h.note === undefined || typeof h.note === 'string'))),
   want: (o) => each(o, num),
   done: (o) => each(o, (x) => typeof x === 'boolean'),
 };

@@ -69,8 +69,27 @@ body:has(.reader:not([hidden])) { overflow: hidden; }
 
 /* Highlights: words and the spaces between them */
 .hl { background: var(--hl); border-radius: 0; cursor: pointer; }
+.hl.noted { position: relative; }
+.hl.noted::after { content: ''; position: absolute; left: -3px; top: .32em; width: 7px; height: 7px; border-radius: 50%; background: var(--hl-solid); box-shadow: 0 0 0 1.5px var(--page); }
 .w.flash { animation: flash 1.7s ease-out; }
 @keyframes flash { 0%, 45% { background-color: color-mix(in srgb, var(--accent) 38%, transparent); } }
+
+/* The bar for selected words and for a highlight: by the words with a mouse, at the foot of a touch screen */
+.selbar { position: fixed; z-index: 76; padding: 6px; border-radius: 18px; background: var(--surface); color: var(--ink);
+  box-shadow: 0 12px 36px rgb(15 18 10 / .3), 0 0 0 .5px rgb(0 0 0 / .12); user-select: none; -webkit-user-select: none; animation: pop .18s cubic-bezier(.2,.9,.3,1.1); }
+.selbar.foot { left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); max-width: 460px; margin-inline: auto; animation-name: up; }
+.selbar p { max-width: 340px; max-height: 26vh; overflow-y: auto; margin: 4px 8px 8px; font-size: .92rem; line-height: 1.8; white-space: pre-line; }
+.selbar.foot p { max-width: none; }
+.sb-row { display: flex; align-items: center; gap: 2px; }
+.sb-row .dots { display: flex; flex: 1; }
+.dot { width: 40px; height: 44px; display: grid; place-items: center; }
+.dot::before { content: ''; width: 26px; height: 26px; border-radius: 50%; background: var(--hl-solid); }
+.dot[aria-pressed="true"]::before { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--hl-solid); }
+.sb-row > button { display: grid; justify-items: center; min-width: 54px; padding: 4px 6px; border-radius: 12px; font-size: .74rem; line-height: 1.6; }
+.sb-row > button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.sb-row > button svg { width: 20px; height: 20px; }
+.sb-row .red { color: #b4442f; }
+:root[data-rt="dark"] .sb-row .red { color: #e2826d; }
 
 /* Line guide */
 .guide { position: absolute; left: 0; right: 0; z-index: 4; pointer-events: none;
@@ -79,4 +98,4 @@ body:has(.reader:not([hidden])) { overflow: hidden; }
   cursor: ns-resize; touch-action: none; background: var(--page); box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 25%, transparent), 0 2px 8px rgb(0 0 0 / .25); }
 .guide .grip::before { content: ''; position: absolute; inset: -14px -16px; }
 
-@media (prefers-reduced-motion: reduce) { .cbtn, .pnum, .bar i, .w.flash { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cbtn, .pnum, .bar i, .w.flash, .selbar { transition: none; animation: none; } }

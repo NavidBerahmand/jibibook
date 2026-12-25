@@ -54,7 +54,7 @@ function openToc() {
 }
 for (const b of $('toc').querySelectorAll('[data-tab]')) b.addEventListener('click', () => { tab = b.dataset.tab; renderToc(); });
 
-function row({ title, sub, n, current, k, del, color }) {
+function row({ title, note, sub, n, current, k, del, color }) {
   const li = document.createElement('li');
   if (current) li.className = 'here';
   if (color) { const c = document.createElement('i'); c.className = `swatch c-${color}`; li.append(c); }
@@ -63,6 +63,8 @@ function row({ title, sub, n, current, k, del, color }) {
   t.innerHTML = '<span class="t"></span><span class="s"></span>';
   t.firstChild.textContent = title;
   if (sub) t.lastChild.textContent = sub; else t.lastChild.remove();
+  if (note) t.firstChild.after(Object.assign(document.createElement('span'), { className: 'nt', textContent: note }));
+  if (color) t.firstChild.classList.add('clip');
   const num = Object.assign(document.createElement('span'), { className: 'n', textContent: fa(n) });
   go.append(t, num);
   if (current) go.setAttribute('aria-current', 'true');
@@ -84,10 +86,6 @@ function empty(list, title, hint) {
   list.append(li);
 }
 function renderToc() {
-  // New highlights can't be made any more; the tab stays for a reader who still has some.
-  const kept = select.list().length > 0;
-  $('toc').querySelector('[data-tab="highlights"]').hidden = !kept;
-  if (!kept && tab === 'highlights') tab = 'chapters';
   for (const b of $('toc').querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
   const list = $('tocList');
   list.textContent = '';
@@ -101,7 +99,8 @@ function renderToc() {
       del: () => { saveMarks(marks().filter((x) => x.at !== m.at)); markState(); renderToc(); } }));
   } else {
     const hs = [...select.list()].sort((x, y) => x.a - y.a);
-    for (const h of hs) list.append(row({ title: h.text, sub: date.format(h.at), n: pager.pageOfK(h.a) + 1, k: h.a, color: h.color,
+    if (!hs.length) empty(list, 'هنوز هایلایتی ندارید', 'روی متن نگه دارید، بخشی را انتخاب کنید و یک رنگ بزنید.');
+    for (const h of hs) list.append(row({ title: h.text, note: h.note, sub: date.format(h.at), n: pager.pageOfK(h.a) + 1, k: h.a, color: h.color,
       del: () => { select.save(select.list().filter((x) => x.id !== h.id)); renderToc(); } }));
   }
 }
