@@ -10,6 +10,8 @@ export const readAt = (id) => entry(id)?.at ?? 0;
 export const isDone = (id) => get('done', {})[id] ?? frac(id) >= 1;
 export const isReading = (id) => frac(id) > 0 && !isDone(id);
 export const isMine = (id) => id in get('want', {});
+// The words the reader stopped at, the chapter and how many words are left; missing until a book is opened again after 0.11.
+export const stop = (id) => ({ say: '', ch: '', left: 0, ...entry(id) });
 export const pct = (id) => `٪${fa(Math.max(1, Math.min(99, Math.round(frac(id) * 100))))}`;
 
 export const setDone = (id, on) => set('done', { ...get('done', {}), [id]: on });

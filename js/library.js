@@ -8,9 +8,9 @@ import { onMark, openBook } from './book.js';
 import { isBusy, isKept, keep, onKept, scan } from './offline.js';
 import { setIds } from './settings.js';
 import { closeAll, closeEl, closed, openEl } from './sheets.js';
-import { isDone, isMine, isReading, mineAt, pct, readAt, setMine } from './shelf.js';
+import { isDone, isMine, isReading, mineAt, pct, readAt, setMine, stop } from './shelf.js';
 import { get, onChange, set } from './store.js';
-import { $, fa, toast } from './util.js';
+import { $, fa, minutes, toast, WPM } from './util.js';
 
 const TITLES = { home: 'خانه', books: 'همهٔ کتاب‌ها', library: 'کتابخانهٔ من', search: 'جست‌وجو' };
 const ROW = 10;  // books in a row on the home screen, before the tile that leads to the rest
@@ -91,10 +91,11 @@ function home() {
   const mine = books.filter((b) => isMine(b.id) && !isReading(b.id)).sort((a, b) => mineAt(b.id) - mineAt(a.id));
   const out = [];
   if (now) {
-    const a = front(now);
+    const a = front(now), { say, ch, left } = stop(now.id);
     a.className = 'now';
     a.append(el('span', { className: 'tx' }, el('small', { textContent: 'ادامهٔ خواندن' }), el('b', { textContent: now.title }),
-      el('span', { textContent: now.author }), el('i', { className: 'pg' }), el('small', { textContent: `${pct(now.id)} خوانده شده` })));
+      el('span', { textContent: now.author }), ...(say ? [el('q', { textContent: say })] : []), el('i', { className: 'pg' }),
+      el('small', { textContent: [ch !== now.title && ch, pct(now.id), left && `${minutes(left / WPM)} مانده`].filter(Boolean).join(' · ') })));
     a.querySelector('.pg').style.setProperty('--f', get('progress')[now.id].frac);
     out.push(a);
   }
