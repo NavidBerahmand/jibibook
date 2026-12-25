@@ -224,6 +224,7 @@ export function go(i, anim = true) {
   if (mode === 'scroll') vp.scrollTo({ top: i * H, behavior: anim && !still.matches ? 'smooth' : 'instant' });
   else place(anim, changed);
   if (changed && anim) reader.classList.remove('chrome');
+  if (changed) document.dispatchEvent(new Event('reader:turn'));
   settle();
 }
 

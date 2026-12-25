@@ -1,14 +1,15 @@
 // Turning pages by hand: swipes, taps at the sides, the keyboard, a trackpad or mouse wheel;
-// and a tap on a note number for the note.
+// and a tap on a note number for the note, or on a highlight for its bar.
 
 import { drag, go, place, view } from './pager.js';
 import { show as showNote } from './notes.js';
+import { openHighlight } from './select.js';
 import { $ } from './util.js';
 
 const reader = $('reader'), vp = $('viewport'), flow = $('prose');
 const turn = (d) => go(view().cur + d);
 
-const overlay = () => !!String(getSelection()).trim() || !!document.querySelector('.popmenu:not([hidden]), .panel:not([hidden])');
+const overlay = () => !!String(getSelection()).trim() || !!document.querySelector('.popmenu:not([hidden]), .panel:not([hidden]), .selbar:not([hidden])');
 const busy = () => overlay() || !!document.querySelector('.pop.open');
 // lastType comes from pointerdown: a tap's click event may call itself a mouse click (so it seemed in Safari on iPhone).
 let down = null, wasBusy = false, swallow = false, lastType = 'mouse';
@@ -51,6 +52,8 @@ vp.addEventListener('click', (e) => {
   const fn = !wasBusy && e.target.closest('.fn');
   if (fn) { showNote(fn); return; }
   if (wasBusy || String(getSelection()).trim()) return;
+  const hl = e.target.closest('.hl');
+  if (hl) { openHighlight(hl); return; }
   const { mode, W } = view(), f = (e.clientX - vp.getBoundingClientRect().left) / W;
   if (mode !== 'scroll' && lastType !== 'mouse') {
     if (f < .25) { turn(1); return; }
