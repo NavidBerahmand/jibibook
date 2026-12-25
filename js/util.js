@@ -1,7 +1,6 @@
 export const $ = (id) => document.getElementById(id);
 export const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
-// Minutes as a reader would say them; WPM is how many words of Persian prose are read in one.
-export const WPM = 200;
+// Minutes as a reader would say them.
 export function minutes(m) {
   if (m < 1) return 'کمتر از یک دقیقه';
   if (m < 55) return `حدود ${fa(Math.round(m))} دقیقه`;

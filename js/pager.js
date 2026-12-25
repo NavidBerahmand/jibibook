@@ -11,7 +11,8 @@ import { onApply, settings } from './theme.js';
 import { marks } from './notes.js';
 import { paint } from './select.js';
 import { render } from './sections.js';
-import { $, fa, minutes, textOf, WPM } from './util.js';
+import { toRead } from './stats.js';
+import { $, fa, textOf } from './util.js';
 
 const reader = $('reader'), vp = $('viewport'), flow = $('prose');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -274,7 +275,7 @@ function line(k) {
 // How long is left: to the end of the chapter, or of the book in its last chapter and where none are marked.
 function toEnd(k) {
   const next = book.chapters.find((c) => c.k > k && !c.auto);
-  return `${minutes(((next?.k ?? book.entries.length) - k) / WPM)} تا پایان ${next ? 'فصل' : 'کتاب'}`;
+  return `${toRead((next?.k ?? book.entries.length) - k)} تا پایان ${next ? 'فصل' : 'کتاب'}`;
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') savePlace(); });
 addEventListener('pagehide', savePlace);

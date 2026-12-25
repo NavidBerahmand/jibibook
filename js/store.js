@@ -26,6 +26,8 @@ const CHECK = {
   marks: (o) => each(o, (x) => Array.isArray(x) && x.every((m) => plain(m) && num(m.k) && num(m.at) && num(m.page) && typeof m.text === 'string')),
   highlights: (o) => each(o, (x) => Array.isArray(x) && x.every((h) => plain(h) && num(h.a) && num(h.b) && num(h.at) && num(h.page) && /^(yellow|green|blue|pink)$/.test(h.color) && typeof h.text === 'string'
     && typeof h.id === 'string' && (h.note === undefined || typeof h.note === 'string'))),
+  read: (o) => Object.fromEntries(Object.entries(plain(o) ? o : {}).filter(([day]) => /^\d{4}-\d\d-\d\d$/.test(day))
+    .map(([day, books]) => [day, each(books, (x) => Array.isArray(x) && x.length === 2 && x.every((n) => num(n) && n >= 0))])),
   want: (o) => each(o, num),
   done: (o) => each(o, (x) => typeof x === 'boolean'),
 };
@@ -37,6 +39,11 @@ export function restore(file) {
     if (k === 'marks' || k === 'highlights') for (const id in theirs) {
       const seen = new Set((mine[id] ?? []).map((m) => m.at));
       out[id] = [...(mine[id] ?? []), ...theirs[id].filter((m) => !seen.has(m.at))];
+    }
+    // The same day in both: the fuller count of each book, so a file loaded twice adds nothing.
+    if (k === 'read') for (const day in theirs) {
+      out[day] = { ...theirs[day], ...mine[day] };
+      for (const id in theirs[day]) if (theirs[day][id][0] > (mine[day]?.[id]?.[0] ?? 0)) out[day][id] = theirs[day][id];
     }
     set(k, out);
   }

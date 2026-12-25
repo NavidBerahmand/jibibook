@@ -4,6 +4,7 @@
 import { setPage } from './theme.js';
 import * as library from './library.js';
 import { rest } from './awake.js';
+import { begin, end } from './stats.js';
 import { install } from './install.js';
 import { isKept, keep, keepCovers } from './offline.js';
 import { closeAll } from './sheets.js';
@@ -11,7 +12,7 @@ import { look, update } from './update.js';
 import { $, fa, toast } from './util.js';
 
 // Shown small in the settings, as in سُرایش. Bump it with every release.
-const VERSION = '0.12.0';
+const VERSION = '0.13.0';
 $('ver').textContent = $('abVer').textContent = `نسخهٔ ${fa(VERSION)}`;
 $('siteVer').textContent = fa(VERSION);
 history.scrollRestoration = 'manual';
@@ -34,6 +35,7 @@ async function showLibrary() {
   if (!from) $('loading').hidden = true;  // a book still on its way was given up
   if (R) { const { pager, notes } = await R; pager.close(); notes.close(); }
   rest();
+  end();
   setPage(false);
   // Leaving a book tears down the sections of its text in the page; the loading screen covers that the way it
   // covers opening one.
@@ -82,6 +84,7 @@ async function openBook(id, mine, at) {
   select.setBook(book);
   panels.setBook(book);
   jump.forget();
+  begin(id);
   const opened = pager.open(book);
   keep(id);
   if (at == null) return;

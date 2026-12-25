@@ -29,6 +29,7 @@
 <link rel="modulepreload" href="js/shelf.js">
 <link rel="modulepreload" href="js/book.js">
 <link rel="modulepreload" href="js/marked.js">
+<link rel="modulepreload" href="js/stats.js">
 <link rel="modulepreload" href="js/sheets.js">
 <link rel="modulepreload" href="js/offline.js">
 <link rel="modulepreload" href="js/settings.js">
@@ -103,6 +104,7 @@
   <section id="v-library" class="view" aria-label="کتابخانهٔ من" hidden>
     <div class="seg" id="libSeg" role="tablist" aria-label="بخش‌های کتابخانه"></div>
     <button type="button" class="shelf" id="markedBtn" hidden><b>هایلایت‌ها و یادداشت‌ها</b><span id="markedBtnN"></span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+    <button type="button" class="shelf" id="statsBtn" hidden><b>آمار خواندن</b><span></span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
     <ul class="books" id="mine"></ul>
     <div class="nothing" id="empty" hidden><p id="emptyText"></p><button type="button" class="go-btn" id="emptyGo">دیدن همهٔ کتاب‌ها</button></div>
   </section>
@@ -184,7 +186,7 @@
         <button type="button" class="g-row act" id="sOut">گرفتن فایل پشتیبان</button>
         <button type="button" class="g-row act" id="sIn">بارگذاری فایل پشتیبان</button>
       </div>
-      <p class="hint">جای شما در هر کتاب، نشانک‌ها، هایلایت‌ها و کتابخانه‌تان در یک فایل، برای بردن به دستگاهی دیگر.</p>
+      <p class="hint">جای شما در هر کتاب، نشانک‌ها، هایلایت‌ها، آمار خواندن و کتابخانه‌تان در یک فایل، برای بردن به دستگاهی دیگر.</p>
       <input type="file" id="sFile" accept=".json,application/json" hidden>
       <div class="group last">
         <button type="button" class="g-row go-row" id="sAbout"><span>دربارهٔ کتاب جیبی</span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -224,7 +226,7 @@
       <p>این مقایسه هم کار هوش مصنوعی بود و فقط چند صفحه از هر کتاب را دید، پس عدد واقعی می‌تواند بیشتر باشد. در کتاب‌هایی که اسکن کم‌رنگ یا حروف خیلی ریز دارند، مثل «وغ‌وغ ساهاب» و «نوشته‌های پراکنده»، احتمال غلط بیشتر است.</p>
 
       <h3>حریم خصوصی</h3>
-      <p>کتاب جیبی ثبت‌نام، تبلیغ، کوکی و آمارگیر ندارد. جای شما در کتاب‌ها، نشانک‌ها، هایلایت‌ها و کتاب‌های دانلودشده فقط روی دستگاه خودتان می‌ماند. با پاک کردن داده‌های مرورگر، این‌ها هم پاک می‌شوند. برای نگه داشتنشان از «تنظیمات» فایل پشتیبان بگیرید.</p>
+      <p>کتاب جیبی ثبت‌نام، تبلیغ، کوکی و آمارگیر ندارد. جای شما در کتاب‌ها، نشانک‌ها، هایلایت‌ها، آمار خواندن و کتاب‌های دانلودشده فقط روی دستگاه خودتان می‌ماند. با پاک کردن داده‌های مرورگر، این‌ها هم پاک می‌شوند. برای نگه داشتنشان از «تنظیمات» فایل پشتیبان بگیرید.</p>
 
       <h3>گزارش غلط و پیشنهاد</h3>
       <p>اگر غلطی دیدید یا پیشنهادی داشتید، <a href="https://github.com/NavidBerahmand/jibibook/issues" target="_blank" rel="noopener">این‌جا بنویسید</a>.</p>
@@ -313,6 +315,26 @@
       <div><h2 id="markedH">هایلایت‌ها و یادداشت‌ها</h2><p id="markedN"></p></div>
     </header>
     <ol class="rows" id="markedList"></ol>
+  </div>
+</div>
+
+<div class="sheet" id="stats" role="dialog" aria-modal="true" aria-labelledby="statsH" hidden>
+  <div class="sh-card">
+    <header class="sh-head">
+      <button type="button" class="cbtn" data-close aria-label="بستن"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      <div><h2 id="statsH">آمار خواندن</h2></div>
+    </header>
+    <div class="sh-scroll st-body">
+      <div class="st-nums" id="stNums"></div>
+      <div class="st-chart">
+        <p id="stSay" aria-live="polite"></p>
+        <div class="st-bars" id="stBars" role="img"></div>
+        <p class="st-axis" aria-hidden="true"><span id="stFrom"></span><span>امروز</span></p>
+      </div>
+      <ul class="rows" id="stBooks"></ul>
+      <p class="hint">این آمار فقط روی همین دستگاه است و جایی فرستاده نمی‌شود. مکث‌های بیشتر از پنج دقیقه حساب نمی‌شوند.</p>
+      <button type="button" class="wide reset" id="stClear">پاک کردن آمار</button>
+    </div>
   </div>
 </div>
 

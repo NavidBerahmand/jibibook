@@ -10,8 +10,9 @@ import { isBusy, isKept, keep, onKept, scan } from './offline.js';
 import { setIds } from './settings.js';
 import { closeAll, closeEl, closed, openEl } from './sheets.js';
 import { isDone, isMine, isReading, mineAt, pct, readAt, setMine, stop } from './shelf.js';
+import * as stats from './stats.js';
 import { get, onChange, set } from './store.js';
-import { $, fa, minutes, toast, WPM } from './util.js';
+import { $, fa, toast } from './util.js';
 
 const TITLES = { home: 'خانه', books: 'همهٔ کتاب‌ها', library: 'کتابخانهٔ من', search: 'جست‌وجو' };
 const ROW = 10;  // books in a row on the home screen, before the tile that leads to the rest
@@ -96,7 +97,7 @@ function home() {
     a.className = 'now';
     a.append(el('span', { className: 'tx' }, el('small', { textContent: 'ادامهٔ خواندن' }), el('b', { textContent: now.title }),
       el('span', { textContent: now.author }), ...(say ? [el('q', { textContent: say })] : []), el('i', { className: 'pg' }),
-      el('small', { textContent: [ch !== now.title && ch, pct(now.id), left && `${minutes(left / WPM)} مانده`].filter(Boolean).join(' · ') })));
+      el('small', { textContent: [ch !== now.title && ch, pct(now.id), left && `${stats.toRead(left)} مانده`].filter(Boolean).join(' · ') })));
     a.querySelector('.pg').style.setProperty('--f', get('progress')[now.id].frac);
     out.push(a);
   }
@@ -149,6 +150,7 @@ function library() {
     return b;
   }));
   $('markedBtn').hidden = !total();
+  $('statsBtn').hidden = !stats.any();
   $('markedBtnN').textContent = fa(total());
   $('emptyText').textContent = none;
   $('empty').hidden = list.length > 0;
@@ -239,6 +241,8 @@ function build() {
   $('qClear').addEventListener('click', () => { $('q').value = ''; search(); $('q').focus(); });
   $('markedBtn').addEventListener('click', () => openMarked($('markedBtn')));
   onMarked(redraw);
+  $('statsBtn').addEventListener('click', () => stats.openStats($('statsBtn')));
+  stats.onStats(redraw);
   onMark(marked);
   onKept(() => { if (tab === 'library') { if (shelf === 'kept') redraw(); else refoot(); } });
   onChange(redraw);
@@ -250,6 +254,7 @@ export function open(list) {
   books = prepare(list);
   setIds(books.map((b) => b.id));
   setBooks(books);
+  stats.setBooks(books);
   const [, named, query] = location.hash.match(/^#(home|books|library|search)(?:\?(.*))?$/) ?? [];
   const p = new URLSearchParams(query ?? ''), key = ['author', 'shelf'].find((k) => p.get(k));
   const to = key ? 'books' : named ?? tab;  // before 0.10 an author's books were at #library?author=

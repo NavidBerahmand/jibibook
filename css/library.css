@@ -84,6 +84,8 @@
 .line b { display: block; font-weight: 600; line-height: 1.7; }
 .line small { display: block; font-size: .84rem; line-height: 1.7; color: var(--muted); }
 
+#markedBtn:not([hidden]) + #statsBtn { margin-top: -18px; }
+
 /* ---- search */
 .lib .sfield { margin: 2px var(--pad) 14px; padding-inline-end: 6px; }
 .lib .sfield:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 30%, transparent); }
