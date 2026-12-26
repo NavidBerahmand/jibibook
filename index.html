@@ -365,14 +365,17 @@
     </header>
     <div class="sh-scroll st-body">
       <dl class="ledger" id="stSums"></dl>
-      <div class="tabrow" id="stSpan" role="tablist" aria-label="بازهٔ زمان"></div>
-      <dl class="ledger" id="stParts"></dl>
-      <dl class="ledger" id="stNums"></dl>
-      <div class="st-chart">
+      <section class="st-cal" aria-labelledby="stMonth">
+        <header>
+          <button type="button" class="cbtn" id="stPrev" aria-label="ماه قبل"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <h3 id="stMonth" aria-live="polite"></h3>
+          <button type="button" class="cbtn" id="stNext" aria-label="ماه بعد"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+        </header>
+        <div class="st-week" id="stWeek" aria-hidden="true"></div>
+        <div class="st-days" id="stDays" role="group" aria-labelledby="stMonth"></div>
         <p id="stSay" aria-live="polite"></p>
-        <div class="st-bars" id="stBars" role="img"></div>
-        <p class="st-axis" aria-hidden="true"><span id="stFrom"></span><span>امروز</span></p>
-      </div>
+      </section>
+      <dl class="ledger" id="stNums"></dl>
       <ul class="rows" id="stBooks"></ul>
       <p class="hint">این آمار روی همین دستگاه است، و اگر گوگل درایو خودتان را وصل کرده باشید، در آن. جای دیگری فرستاده نمی‌شود. مکث‌های بیشتر از پنج دقیقه حساب نمی‌شوند. بعد از حدود ده دقیقه خواندن، زمان باقی‌ماندهٔ کتاب‌ها با سرعت خود شما حساب می‌شود.</p>
       <button type="button" class="wide reset" id="stClear">پاک کردن آمار</button>
