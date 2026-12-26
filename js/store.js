@@ -43,6 +43,7 @@ const CHECK = {
     .map(([day, books]) => [day, each(books, (x) => Array.isArray(x) && x.length === 2 && x.every((n) => num(n) && n >= 0))])),
   want: (o) => each(o, num),
   done: (o) => each(o, (x) => typeof x === 'boolean'),
+  goal: (o) => each(o, num),  // { min: minutes of reading a day }
 };
 export function restore(file) {
   if (file?.app !== 'jibibook' || !plain(file.state)) throw new Error('not a backup');
@@ -62,7 +63,7 @@ const tell = () => listeners.forEach((f) => f());
 
 // ---- one entry at a time, for sync. An entry is named by its list, its book and, where a book has many, its own id.
 const LISTS = {
-  progress: null, want: null, done: null,
+  progress: null, want: null, done: null, goal: null,
   marks: (m) => m.at, highlights: (h) => h.id,
 };
 const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
@@ -73,7 +74,7 @@ function entries(k, o) {
   return out;
 }
 // When an entry was last changed. Those from before sync have no time kept; most carry one of their own.
-const timeOf = (name, x) => get('stamps', {})[name] ?? (x === undefined ? 0 : typeof x === 'number' ? x : x.at ?? 1);
+const timeOf = (name, x) => get('stamps', {})[name] ?? (x === undefined ? 0 : typeof x === 'number' ? x || 1 : x.at ?? 1);
 
 function stamp(k, was, now) {
   const own = LISTS[k], stamps = { ...get('stamps', {}) };

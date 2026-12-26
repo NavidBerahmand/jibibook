@@ -2,6 +2,8 @@
 // sections.js puts it into the page a few thousand words at a time and pager.js cuts that into screen pages.
 
 import { setPage } from './theme.js';
+import { prepare } from './catalog.js';
+import { openBook as openInfo } from './book.js';
 import * as library from './library.js';
 import { rest } from './awake.js';
 import { begin, end } from './stats.js';
@@ -21,6 +23,10 @@ history.scrollRestoration = 'manual';
 const cache = {};
 const json = (url) => (cache[url] ??= fetch(url).then((r) => { if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); })
   .catch((e) => { delete cache[url]; throw e; }));
+const everyBook = async () => {
+  const [index, catalog] = await Promise.all([json('library/index.json'), json('library/catalog.json').catch(() => ({}))]);
+  return index.map((b) => ({ ...b, ...catalog[b.id] }));
+};
 // The reader's code is fetched with the first book, not with the library.
 let R = null;
 const reader = () => (R ??= Promise.all(['pager', 'panels', 'select', 'notes', 'sections', 'jump', 'gestures'].map((m) => import(`./${m}.js`)))
@@ -45,9 +51,9 @@ async function showLibrary() {
     $('reader').hidden = true; $('lib').hidden = false;
     // Dropped rather than kept hidden, so the library's own layouts stay quick and the memory comes back.
     if (from) $('prose').replaceChildren();
-    const [index, catalog] = await Promise.all([json('library/index.json'), json('library/catalog.json').catch(() => ({}))]);
+    const list = await everyBook();
     if (mine !== turn) return;
-    library.open(index.map((b) => ({ ...b, ...catalog[b.id] })));
+    library.open(list);
     inside = true;
   } finally {
     if (from) { await frame(); if (mine === turn) $('loading').hidden = true; }
@@ -111,6 +117,13 @@ onMoved(async (id, k) => {
   toast('رفتیم به جایی که در دستگاه دیگر بودید');
 });
 start();
+// The name over the page opens the book's own sheet.
+$('cTitle').addEventListener('click', async () => {
+  const { id } = $('cTitle').dataset, mine = turn;
+  const b = prepare(await everyBook().catch(() => [])).find((x) => x.id === id);
+  if (mine !== turn) return;
+  if (b) openInfo(b, $('cTitle')); else toast('اطلاعات کتاب باز نشد. اینترنت را بررسی کنید');
+});
 $('close').addEventListener('click', () => { if (inside) history.back(); else location.replace('#home'); });
 route();
 install(VERSION);

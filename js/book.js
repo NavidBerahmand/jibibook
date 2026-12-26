@@ -1,4 +1,4 @@
-// A book's own sheet, over the library: what it is, one button to read it, and what can be done with it.
+// A book's own sheet, over the library or the book itself: what it is, one button to read it, and what can be done with it.
 
 import { coverHTML } from './covers.js';
 import { drop, isBusy, isKept, keep, onKept } from './offline.js';
@@ -41,7 +41,10 @@ function paint() {
 }
 onKept(paint);
 
-$('bRead').addEventListener('click', () => leave(`#book-${book.id}`));
+$('bRead').addEventListener('click', () => {
+  const to = `#book-${book.id}`;
+  if (location.hash === to) closeEl($('bookSheet')); else leave(to);  // opened over the book itself, it only steps aside
+});
 $('bMine').addEventListener('click', () => {
   const on = !isMine(book.id);
   setMine(book.id, on);
