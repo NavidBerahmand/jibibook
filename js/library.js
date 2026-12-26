@@ -9,12 +9,13 @@ import { onMarked, openMarked, setBooks, total } from './marked.js';
 import { isBusy, isKept, keep, onKept, scan } from './offline.js';
 import { setIds } from './settings.js';
 import { closeAll, closeEl, closed, openEl } from './sheets.js';
-import { isDone, isMine, isReading, mineAt, pct, readAt, setMine, stop } from './shelf.js';
+import { frac, isDone, isMine, isReading, mineAt, pct, readAt, setMine, stop } from './shelf.js';
 import * as stats from './stats.js';
 import { get, onChange, set } from './store.js';
 import { $, fa, toast } from './util.js';
 
 const TITLES = { home: 'خانه', books: 'همهٔ کتاب‌ها', library: 'کتابخانهٔ من', search: 'جست‌وجو' };
+const NOW = 5;   // books being read that get a card of their own at the top of the home screen
 const ROW = 10;  // books in a row on the home screen, before the tile that leads to the rest
 const SORTS = { books: [['known', 'معروف‌ترین'], ['title', 'عنوان'], ['author', 'نویسنده']], library: [['recent', 'تازه‌ترین'], ['title', 'عنوان'], ['author', 'نویسنده']] };
 const VIEWS = [['grid', 'جلدها'], ['list', 'فهرست']];
@@ -97,20 +98,31 @@ function row(b) {
 }
 
 // ---- home
+// A book being read, with where it was left; tapping it goes on from there.
+function card(b) {
+  const a = front(b), { say, ch, left } = stop(b.id);
+  a.className = 'now';
+  a.append(el('span', { className: 'tx' }, el('small', { textContent: 'ادامهٔ خواندن' }), el('b', { textContent: b.title }),
+    el('span', { textContent: b.author }), ...(say ? [el('q', { textContent: say })] : []), el('i', { className: 'pg' }),
+    el('small', { textContent: [ch !== b.title && ch, pct(b.id), left && `${stats.toRead(left)} مانده`].filter(Boolean).join(' · ') })));
+  a.querySelector('.pg').style.setProperty('--f', frac(b.id));
+  return a;
+}
 function home() {
-  const reading = books.filter((b) => isReading(b.id)).sort(recent), [now, ...rest] = reading;
+  const reading = books.filter((b) => isReading(b.id)).sort(recent);
   const mine = books.filter((b) => isMine(b.id) && !isReading(b.id)).sort((a, b) => mineAt(b.id) - mineAt(a.id));
   const out = [];
-  if (now) {
-    const a = front(now), { say, ch, left } = stop(now.id);
-    a.className = 'now';
-    a.append(el('span', { className: 'tx' }, el('small', { textContent: 'ادامهٔ خواندن' }), el('b', { textContent: now.title }),
-      el('span', { textContent: now.author }), ...(say ? [el('q', { textContent: say })] : []), el('i', { className: 'pg' }),
-      el('small', { textContent: [ch !== now.title && ch, pct(now.id), left && `${stats.toRead(left)} مانده`].filter(Boolean).join(' · ') })));
-    a.querySelector('.pg').style.setProperty('--f', get('progress')[now.id].frac);
-    out.push(a);
+  if (reading.length) {
+    const cards = reading.slice(0, NOW).map((b) => el('li', {}, card(b)));
+    if (reading.length > 1) {
+      const more = el('button', { type: 'button', className: 'more' }, el('b', { textContent: 'بیشتر' }), el('small', { textContent: `${fa(reading.length)} کتاب در حال خواندن` }), icon('i-chev'));
+      more.addEventListener('click', () => show('library', 'reading'));
+      cards.push(el('li', {}, more));
+    }
+    const row = el('ul', { className: `nows${reading.length > 1 ? '' : ' one'}` }, ...cards);
+    row.setAttribute('aria-label', 'ادامهٔ خواندن');
+    out.push(row);
   }
-  if (rest.length) out.push(strip('کتاب‌های نیمه‌خوانده', rest, () => show('library', 'reading')));
   if (mine.length) out.push(strip('کتابخانهٔ من', mine, () => show('library', 'mine')));
   // Then every writer's row, the best-known book first and all their works behind the last tile. A joint or translated
   // book stands in the row of the name with the most books.
