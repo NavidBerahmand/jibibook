@@ -19,6 +19,9 @@ export const settings = {
   get: () => ({ ...DEFAULTS, ...get('settings', {}) }),
   set(patch) { set('settings', { ...get('settings', {}), ...patch }); apply(); },
   resetLayout() { this.set(LAYOUT); },
+  // Those of another device, taken over whole; what it had left as it was comes back to that here too.
+  adopt(theirs) { this.set(this.whole(theirs)); },
+  whole: (some) => Object.fromEntries(Object.entries(DEFAULTS).map(([k, x]) => [k, typeof some[k] === typeof (x ?? '') ? some[k] : x])),
 };
 
 const root = document.documentElement, darkQuery = matchMedia('(prefers-color-scheme: dark)');

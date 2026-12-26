@@ -5,8 +5,9 @@
 // worker/sync.js only renews the permission.
 
 import { closeAll } from './sheets.js';
-import { get, merge, onWrite, pack, places } from './store.js';
-import { $, fa, toast } from './util.js';
+import { get, looks, merge, onWrite, pack, places, setKind } from './store.js';
+import { FONTS, pageOf, PAGES, settings } from './theme.js';
+import { $, fa, isApple, toast } from './util.js';
 
 // Public by nature: it stands in the address of Google's own page. Were it empty, the site would offer no sync.
 const CLIENT = '869019282256-67reit1bcjahqutlo4l23rpfuc87364s.apps.googleusercontent.com';
@@ -130,7 +131,28 @@ addEventListener('online', () => sync());
 
 // ---- the card on the home screen, and the part in the settings
 const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'همین حالا' : m < 60 ? `${fa(m)} دقیقه پیش` : new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(t); };
+// Which kind of device this is, for the reader to know its settings by from another one.
+const KINDS = { iphone: 'آیفون', ipad: 'آیپد', mac: 'مک', android: 'اندروید', windows: 'ویندوز', other: 'دستگاه دیگر' };
+const ua = navigator.userAgent, app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+setKind((/iPhone|iPod/.test(ua) ? 'iphone' : isApple ? 'ipad' : /Android/.test(ua) ? 'android' : /Macintosh/.test(ua) ? 'mac' : /Windows/.test(ua) ? 'windows' : 'other') + (app ? '-app' : ''));
+const nameOf = (of) => `${KINDS[of.replace(/-app$/, '')] ?? KINDS.other}${of.endsWith('-app') ? '، برنامهٔ نصب‌شده' : ''}`;
+const day = new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long' });
+const looksLike = (s) => [FONTS.find(([id]) => id === s.font)?.[1], PAGES.find(([id]) => id === pageOf(s))?.[1]].filter(Boolean).join('، ');
+function paintLooks(linked) {
+  const seen = new Set([JSON.stringify(settings.whole(settings.get()))]), list = [];
+  for (const x of linked ? looks() : []) {  // the same settings are offered once
+    const as = JSON.stringify(settings.whole(x.settings));
+    if (!seen.has(as)) { seen.add(as); list.push(x); }
+  }
+  $('sLooks').hidden = !list.length;
+  $('sLooksList').replaceChildren(...list.slice(0, 5).map(({ of, at, settings: theirs }) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'g-row act', textContent: `${nameOf(of)}، ${day.format(at)} · ${looksLike(settings.whole(theirs))}` });
+    b.addEventListener('click', () => { settings.adopt(theirs); paint(); toast('تنظیمات خواندن آن دستگاه این‌جا هم آمد'); });
+    return b;
+  }));
+}
 function paint() {
+  paintLooks(on());
   const { at, lost, no } = load(), linked = on();
   $('drive').hidden = !CLIENT || linked || !!no;
   $('sDrive').hidden = !CLIENT;

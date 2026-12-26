@@ -22,7 +22,7 @@ export function set(k, v) {
   if (k === 'read') count(get('read', {}), v); else if (mine) stamp(k, get(k, {}), v);
   put(k, v);
   save();
-  if (mine) writes.forEach((f) => f());
+  if (mine || k === 'settings') writes.forEach((f) => f());
 }
 
 // ---- backup: all of it as one file
@@ -146,6 +146,19 @@ function partsIn(p) {
   return { from: p.from, by };
 }
 
+// ---- the reading settings, font and colours and the rest. Each device keeps its own and none is changed by another's:
+// { device: [time, kind of device, settings] }, those of the other devices only held for the reader to choose from.
+const KEPT = 12;  // a browser whose data was cleared comes back as a new device, so the oldest are let go
+const looksIn = (o) => Object.entries(plain(o) ? o : {}).filter(([d, x]) => /^[a-z0-9]{1,12}$/.test(d) && Array.isArray(x) && num(x[0]) && typeof x[1] === 'string' && plain(x[2]));
+let kind = '';
+export const setKind = (k) => { kind = k; };
+function looksNow() {
+  const me = device(), { [me]: _, ...rest } = get('looks', {}), own = state.settings;
+  const all = Object.entries(rest).sort(([a, x], [b, y]) => y[0] - x[0] || (a < b ? -1 : 1)).slice(0, KEPT - 1);
+  return sorted(Object.fromEntries(own ? [...all, [me, [own.t, kind, own.v]]] : all));
+}
+export const looks = () => Object.entries(looksNow()).filter(([d]) => d !== device()).map(([, [at, of, settings]]) => ({ at, of, settings })).sort((a, b) => b.at - a.at);
+
 // ---- the whole of it as the file kept in the reader's Drive: each entry with its time, a removed one with its time alone
 const sorted = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)));
 export function pack() {
@@ -153,7 +166,7 @@ export function pack() {
   for (const [name, t] of Object.entries(get('stamps', {}))) items[name] = [t];
   for (const k of Object.keys(LISTS)) for (const [name, x] of Object.entries(entries(k, get(k, {})))) items[name] = [timeOf(name, x), x];
   const { from, by } = parts();
-  return { app: 'jibibook-sync', v: 1, items: sorted(items), read: { from, by: sorted(Object.fromEntries(Object.entries(by).map(([d, x]) => [d, sorted(x)]))) } };
+  return { app: 'jibibook-sync', v: 1, looks: looksNow(), items: sorted(items), read: { from, by: sorted(Object.fromEntries(Object.entries(by).map(([d, x]) => [d, sorted(x)]))) } };
 }
 // Takes in such a file. `since`, if given, holds the times the places in books had when the app was opened: a place that
 // another device left later than that wins over a page turned here while the file was still on its way.
@@ -178,6 +191,9 @@ export function merge(file, since) {
     changed = true;
   }
   put('stamps', stamps);
+  const held = { ...get('looks', {}) };
+  for (const [d, x] of looksIn(file.looks)) if (d !== device() && x[0] > (held[d]?.[0] ?? 0)) held[d] = x.slice(0, 3);
+  put('looks', held);
   const p = parts(), q = partsIn(file.read);
   if (q) {
     const next = q.from > p.from ? q : q.from < p.from ? p : { from: p.from, by: together(p.by, q.by) };
