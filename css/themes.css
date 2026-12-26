@@ -3,10 +3,8 @@
 :root[data-tn="dusk"], .tile[data-tn="dusk"] { --page: #686968; --text: #f1f1f1; }
 :root[data-tn="ink"], .tile[data-tn="ink"] { --page: #312f2d; --text: #bfbbb9; }
 
-/* While a book is open its sheets and menus are cut from the same page */
-:root.reading { --bg: #d0d5ce; --surface: #e0e4de; --surface-2: #b9bfb7; --ink: #242622; --ink-soft: #3b3e38; --muted: #565b53; --line: #b7bdb4; --accent: #8c2a1f; }
-:root.reading[data-tn="dusk"] { --bg: #4c4d4c; --surface: #5a5b5a; --surface-2: #414241; --ink: #f1f1f1; --ink-soft: #dededd; --muted: #c4c5c3; --line: #6b6c6b; --accent: #ffc9bc; }
-:root.reading[data-tn="ink"] { --bg: #292725; --surface: #3b3835; --surface-2: #201e1c; --ink: #d3cec9; --ink-soft: #bfbbb9; --muted: #9b958f; --line: #4a4642; --accent: #ec8a79; }
+/* The sheets and menus over an open book share its colour: paper and ink are the site's own two sets, dusk is this */
+:root.reading[data-tn="dusk"] { --bg: #4c4d4c; --surface: #5a5b5a; --surface-2: #414241; --ink: #f1f1f1; --ink-soft: #dededd; --muted: #c4c5c3; --line: #6b6c6b; --accent: #f1f1f1; }
 
 /* Highlight colours: the solid one for the dots, a see-through one behind the words */
 .c-yellow, .hl-yellow { --hl-solid: #efcb45; --hl: rgb(239 203 69 / .42); }

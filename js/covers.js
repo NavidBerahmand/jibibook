@@ -1,4 +1,4 @@
-// A book's front: a square picture edge to edge, and under it a cream panel with the title, the author and the house
+// A book's front: a square picture edge to edge, and under it a pale panel with the title, the author and the house
 // logo. The picture is img/covers/<id>.webp, one of its own for every book: light, ground and one plain shape.
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);

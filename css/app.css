@@ -9,10 +9,12 @@
 @font-face { font-family: "Kahroba"; src: url(../fonts/kahroba-vf.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
-  --bg: #f4efe5; --surface: #fffdf8; --surface-2: #e8e1d3;
-  --ink: #1f1b17; --ink-soft: #403a33; --muted: #71685d; --line: #e0d8c9;
-  --accent: #b5362a; --accent-soft: #f0ddd3;
-  --shadow: 0 1px 2px rgb(50 38 22 / .1), 0 8px 22px rgb(50 38 22 / .14);
+  /* One set of colours for the whole site, that of the book's paper page (themes.css): grey-green, and near-black for
+     text and for whatever is chosen or pressed. In the dark, that of the ink page. */
+  --bg: #c4c9c2; --surface: #d4d9d2; --surface-2: #b4bab2;
+  --ink: #242622; --ink-soft: #3b3e38; --muted: #4c514a; --line: #abb1a9;
+  --accent: #242622;
+  --shadow: 0 1px 2px rgb(30 34 28 / .14), 0 8px 22px rgb(30 34 28 / .18);
   --ui: "Kahroba", system-ui, sans-serif;
   --cntr: 50;
   --fw-strong: 450; --fw-title: 450; --fw-text: 390;
@@ -23,9 +25,9 @@
   color-scheme: light;
 }
 :root[data-rt="dark"] {
-  --bg: #151311; --surface: #221f1b; --surface-2: #2d2924;
-  --ink: #ede7dc; --ink-soft: #cfc8bc; --muted: #9d9488; --line: #38332c;
-  --accent: #e8705f; --accent-soft: #3d2520;
+  --bg: #312f2d; --surface: #3f3c39; --surface-2: #262422;
+  --ink: #d3cec9; --ink-soft: #bfbbb9; --muted: #a39d97; --line: #4c4844;
+  --accent: #d3cec9;
   --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 8px 22px rgb(0 0 0 / .45);
   color-scheme: dark;
 }

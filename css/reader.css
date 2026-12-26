@@ -64,7 +64,7 @@ body:has(.reader:not([hidden])) { overflow: hidden; }
 @media (pointer: coarse) { .turn { pointer-events: none; } }
 .reader[data-turn="scroll"] .turn { display: none; }
 
-/* Selected text: a wash of the theme's green (--accent), spelled out. With var()/color-mix() here the selection
+/* Selected text: a wash of the olive, spelled out. With var()/color-mix() here the selection
    vanished on a phone, so nothing in these rules depends on how a browser resolves them inside ::selection. */
 .prose ::selection { background: rgb(95 101 73 / .38); color: inherit; }
 :root[data-rt="dark"] .prose ::selection { background: rgb(179 185 150 / .42); }
@@ -90,7 +90,7 @@ body:has(.reader:not([hidden])) { overflow: hidden; }
 .sb-row > button { display: grid; justify-items: center; min-width: 54px; padding: 4px 6px; border-radius: 12px; font-size: .74rem; line-height: 1.6; }
 .sb-row > button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .sb-row > button svg { width: 20px; height: 20px; }
-.sb-row .red { color: #b4442f; }
+.sb-row .red { color: #8f2f1e; }
 :root[data-rt="dark"] .sb-row .red { color: #e2826d; }
 
 @media (prefers-reduced-motion: reduce) { .cbtn, .pnum, .bar i, .w.flash, .selbar { transition: none; animation: none; } }

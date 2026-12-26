@@ -36,7 +36,7 @@
 
 .install { display: flex; align-items: center; gap: 12px; margin: 4px var(--pad) 18px; padding: 12px; border-radius: 18px; background: var(--surface); }
 .install[hidden] { display: none; }
-.install > svg { flex: none; width: 38px; height: 38px; stroke: none; --lg-bg: var(--accent); --lg-fg: #fff; }
+.install > svg { flex: none; width: 38px; height: 38px; stroke: none; --lg-bg: var(--accent); --lg-fg: var(--surface); }
 .install p { flex: 1; font-size: .86rem; line-height: 1.8; }
 .install .ib { margin-inline-start: -8px; }
 .install .tap { white-space: nowrap; font-weight: 600; }

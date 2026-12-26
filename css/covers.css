@@ -1,12 +1,12 @@
-/* A book's front, as covers.js draws it: a square picture and a cream panel. The same wherever it lies: among the
+/* A book's front, as covers.js draws it: a square picture and a pale panel. The same wherever it lies: among the
    books, in the list, on a book's own page. */
 
 /* .cv is the box a front lies in; it carries the same corners so its shadow follows them. */
 .pb, .cv { border-radius: 1.2% / .75%; }
 .cv { display: block; aspect-ratio: 4.25 / 6.87; }  /* a mass-market paperback */
 
-.pb { position: relative; width: 100%; height: 100%; container-type: size; overflow: hidden; background: #f1e6cd; color: #231f20; text-align: start; }
-.pb-art { display: block; width: 100%; height: auto; aspect-ratio: 1; background: #26221e; }
+.pb { position: relative; width: 100%; height: 100%; container-type: size; overflow: hidden; background: #dde1da; color: #231f20; text-align: start; }
+.pb-art { display: block; width: 100%; height: auto; aspect-ratio: 1; background: #242622; }
 .pb-text { position: absolute; inset: 100cqw 8cqw 8cqw; padding-top: 7cqw; }
 .pb-title { margin: 0; font: 800 11.9cqw/1.25 var(--ui); word-spacing: .07em; text-wrap: balance; }
 .pb-title.pb-long { font-size: 9.6cqw; line-height: 1.32; }
