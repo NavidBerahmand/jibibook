@@ -25,6 +25,7 @@ let W = 0, H = 0, top = 0, n = 1, step = 0, cur = 0, total = 1, anchor = 0;
 // going before the text in view leaves the open spread as it was.
 let lo = 0, hi = -1, nodes = [], meas = [], measKey = '', off = 0, tidyTimer = null;
 
+export const wide = () => W >= 980 && W > vp.clientHeight * 1.1;  // room for two pages
 export const view = () => ({ mode, cur, total, W, open: !!book });
 export const state = () => ({ cur: before(lo) + cur, total: before(book.sections.length) });
 export const chapterIndex = () => book.chapters.findLastIndex((c) => c.k <= anchor);
@@ -159,9 +160,10 @@ function layout() {
   reader.dataset.turn = mode;
   W = vp.clientWidth;
   const full = vp.clientHeight, em = parseFloat(getComputedStyle(flow).fontSize), maxText = em * 34, inset = Math.round((W < 600 ? 24 : 44) * s.margin);
-  n = mode !== 'scroll' && W >= 980 && W > full * 1.1 ? 2 : 1;
-  // An open spread has air over and under it even when full; five lines are the least there is.
-  H = Math.min(full, Math.max(Math.round(full * s.fill * (n === 2 ? .86 : 1)), Math.round(em * s.leading * 5)));
+  const open = mode !== 'scroll' && wide();
+  n = open && s.pages !== 1 ? 2 : 1;
+  // A wide screen has air over and under the text even when full; five lines are the least there is.
+  H = Math.min(full, Math.max(Math.round(full * s.fill * (open ? .86 : 1)), Math.round(em * s.leading * 5)));
   top = Math.round((full - H) / 2);
   flow.style.transition = 'none';
   if (mode === 'scroll') {
@@ -173,7 +175,8 @@ function layout() {
     // m: the space at either side of the screen. Two pages have the same between them, and a little more, which
     // keeps the next spread, and the letters that lean out of its lines, out of sight.
     const m = n === 2 ? Math.round(Math.min(Math.max(W * .085 * s.margin, (W - em * 80) / 3), (W - em * 28) / 3))
-      : Math.max(inset, Math.round((W - maxText) / 2));
+      // One page on a wide screen stands in the middle, and the reader's margin makes it narrower or wider.
+      : Math.max(inset, Math.round(open ? Math.max(W * .12, (W - maxText) / 2) + inset - 44 : (W - maxText) / 2));
     const col = Math.floor((W - (n + 1) * m) / n) - (n === 2 ? 6 : 0), gap = n === 2 ? W - 2 * m - 2 * col : 2 * m;
     step = col + gap;
     Object.assign(flow.style, { width: `${col}px`, right: `${m}px`, columnWidth: `${col}px`, columnGap: `${gap}px`, maxWidth: '' });
@@ -311,7 +314,7 @@ vp.addEventListener('scroll', () => {
 let sizeTimer = null;
 new ResizeObserver(() => { clearTimeout(sizeTimer); sizeTimer = setTimeout(relayout, 120); }).observe(vp);
 onApply((s) => {
-  const next = [s.font, s.size, s.weight, s.leading, s.margin, s.justify, s.turn, s.fill].join();
+  const next = [s.font, s.size, s.weight, s.leading, s.margin, s.justify, s.turn, s.fill, s.pages].join();
   if (next === shape) return;
   const fontChanged = shape.split(',')[0] !== s.font;
   shape = next;
