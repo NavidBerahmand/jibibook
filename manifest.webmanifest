@@ -10,6 +10,7 @@
   "display": "standalone",
   "background_color": "#c4c9c2",
   "theme_color": "#c4c9c2",
+  "related_applications": [{ "platform": "webapp", "url": "https://jibibook.com/manifest.webmanifest" }],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
