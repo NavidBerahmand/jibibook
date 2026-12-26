@@ -96,7 +96,11 @@ body:has(.reader:not([hidden])) { overflow: hidden; }
 .dot { width: 40px; height: 44px; display: grid; place-items: center; }
 .dot::before { content: ''; width: 26px; height: 26px; border-radius: 50%; background: var(--hl-solid); }
 .dot[aria-pressed="true"]::before { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--hl-solid); }
-.sb-row > button { display: grid; justify-items: center; min-width: 54px; padding: 4px 6px; border-radius: 12px; font-size: .74rem; line-height: 1.6; }
+.sb-row > button { display: grid; justify-items: center; min-width: 54px; padding: 4px 6px; border-radius: 12px; font-size: .74rem; line-height: 1.6; white-space: nowrap; }
+/* The colours draw closer on a phone, and on the narrowest take a line of their own */
+.selbar.foot .dots { min-width: 0; }
+.selbar.foot .dot { flex: 0 1 40px; min-width: 0; }
+@media (max-width: 374px) { .selbar.foot .sb-row:has(#selDel:not([hidden])) { flex-wrap: wrap; justify-content: space-around; } .selbar.foot .sb-row:has(#selDel:not([hidden])) .dots { flex: 1 0 100%; justify-content: space-around; } }
 .sb-row > button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .sb-row > button svg { width: 20px; height: 20px; }
 .sb-row .red { color: #8f2f1e; }
