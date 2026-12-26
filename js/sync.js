@@ -5,8 +5,7 @@
 // worker/sync.js only renews the permission.
 
 import { closeAll } from './sheets.js';
-import { get, looks, merge, onWrite, pack, places, setKind } from './store.js';
-import { FONTS, pageOf, PAGES, settings } from './theme.js';
+import { get, merge, onWrite, pack, places, setKind } from './store.js';
 import { $, fa, isApple, toast } from './util.js';
 
 // Public by nature: it stands in the address of Google's own page. Were it empty, the site would offer no sync.
@@ -21,6 +20,17 @@ const KEY = 'br.sync';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } };
 const keep = (patch) => { try { localStorage.setItem(KEY, JSON.stringify({ ...load(), ...patch })); return true; } catch { return false; } };
 const on = () => !!load().sealed;
+
+// ---- the kind of device, for the reading settings: an iPhone or iPad of this screen, an Android phone or tablet, or a
+// computer, whatever the size of its window. The browser does not tell the model, so two of one size count as the same.
+// An iPad calls itself a Mac (isApple knows it by its touch), and so does an iPhone asked for the desktop site.
+function kindOf() {
+  const small = Math.min(screen.width, screen.height), size = `${small}x${Math.max(screen.width, screen.height)}`;
+  if (isApple) return `${small < 600 ? 'iphone' : 'ipad'}-${size}`;
+  if (/Android/.test(navigator.userAgent)) return small < 600 ? 'android-phone' : 'android-tablet';
+  return 'desktop';
+}
+setKind(kindOf());
 
 // ---- permission
 const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -97,7 +107,7 @@ async function once() {
   } else for (const f of all) {
     there = await (await drive(`${API}/${f.id}?alt=media`)).json();
     const was = get('progress', {});
-    merge(there, Date.now() - woke < 20000 ? before : undefined);
+    merge(there, Date.now() - woke < 20000 ? before : undefined, !load().at);
     for (const [id, x] of Object.entries(get('progress', {}))) if (x.k !== was[id]?.k) moved(id, x.k);
   }
   before = null;
@@ -131,28 +141,7 @@ addEventListener('online', () => sync());
 
 // ---- the card on the home screen, and the part in the settings
 const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'همین حالا' : m < 60 ? `${fa(m)} دقیقه پیش` : new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(t); };
-// Which kind of device this is, for the reader to know its settings by from another one.
-const KINDS = { iphone: 'آیفون', ipad: 'آیپد', mac: 'مک', android: 'اندروید', windows: 'ویندوز', other: 'دستگاه دیگر' };
-const ua = navigator.userAgent, app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-setKind((/iPhone|iPod/.test(ua) ? 'iphone' : isApple ? 'ipad' : /Android/.test(ua) ? 'android' : /Macintosh/.test(ua) ? 'mac' : /Windows/.test(ua) ? 'windows' : 'other') + (app ? '-app' : ''));
-const nameOf = (of) => `${KINDS[of.replace(/-app$/, '')] ?? KINDS.other}${of.endsWith('-app') ? '، برنامهٔ نصب‌شده' : ''}`;
-const day = new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long' });
-const looksLike = (s) => [FONTS.find(([id]) => id === s.font)?.[1], PAGES.find(([id]) => id === pageOf(s))?.[1]].filter(Boolean).join('، ');
-function paintLooks(linked) {
-  const seen = new Set([JSON.stringify(settings.whole(settings.get()))]), list = [];
-  for (const x of linked ? looks() : []) {  // the same settings are offered once
-    const as = JSON.stringify(settings.whole(x.settings));
-    if (!seen.has(as)) { seen.add(as); list.push(x); }
-  }
-  $('sLooks').hidden = !list.length;
-  $('sLooksList').replaceChildren(...list.slice(0, 5).map(({ of, at, settings: theirs }) => {
-    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'g-row act', textContent: `${nameOf(of)}، ${day.format(at)} · ${looksLike(settings.whole(theirs))}` });
-    b.addEventListener('click', () => { settings.adopt(theirs); paint(); toast('تنظیمات خواندن آن دستگاه این‌جا هم آمد'); });
-    return b;
-  }));
-}
 function paint() {
-  paintLooks(on());
   const { at, lost, no } = load(), linked = on();
   $('drive').hidden = !CLIENT || linked || !!no;
   $('sDrive').hidden = !CLIENT;
