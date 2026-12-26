@@ -208,6 +208,9 @@
       <div class="ab-top"><svg aria-hidden="true"><use href="#i-logo"/></svg><b>کتاب جیبی</b></div>
       <p>کتاب جیبی یک کتابخوان ساده برای رمان، داستان کوتاه، نمایش‌نامه و فیلم‌نامهٔ فارسی است. کتاب را باز کنید و بخوانید، بی‌هیچ چیز اضافی. هر کتاب را می‌توانید دانلود کنید تا بدون اینترنت هم باز شود، یا فایل EPUB آن را برای Books و کتابخوان‌های دیگر بگیرید.</p>
 
+      <h3>زمان باقی‌مانده با سرعت خود شما</h3>
+      <p>پایین صفحهٔ کتاب می‌بینید که تا پایان فصل یا کتاب چقدر مانده است. این زمان اول با سرعت ۲۰۰ کلمه در دقیقه حساب می‌شود. بعد از حدود ده دقیقه خواندن، کتاب جیبی سرعت خود شما را از روی ورق زدنتان یاد می‌گیرد و زمان را با آن حساب می‌کند. مکث‌های بیشتر از پنج دقیقه و صفحه‌هایی که از رویشان می‌پرید، خواندن به حساب نمی‌آیند.</p>
+
       <h3>متن‌ها چطور آماده شده‌اند</h3>
       <ol>
         <li>صفحه‌های اسکن‌شدهٔ کتاب را <a href="https://github.com/iw4p/ketab-ocr" target="_blank" rel="noopener">Ketab OCR</a> می‌خواند، بیشترشان را با مدلی که برای حروف چاپی قدیمی دوباره آموزش داده‌ایم.</li>
@@ -244,7 +247,7 @@
 <section id="reader" class="reader" hidden>
   <header class="chrome-top">
     <button type="button" class="cbtn" id="close" aria-label="بستن کتاب"><svg><use href="#i-x"/></svg></button>
-    <p class="ctitle"><span id="cTitle"></span></p>
+    <p class="ctitle"><button type="button" id="cTitle" aria-haspopup="dialog"></button></p>
     <button type="button" class="cbtn" id="markBtn" aria-label="نشانک گذاشتن روی این صفحه" aria-pressed="false"><svg><use href="#i-mark"/></svg></button>
   </header>
   <div class="viewport" id="viewport">
@@ -351,7 +354,7 @@
         <p class="st-axis" aria-hidden="true"><span id="stFrom"></span><span>امروز</span></p>
       </div>
       <ul class="rows" id="stBooks"></ul>
-      <p class="hint">این آمار فقط روی همین دستگاه است و جایی فرستاده نمی‌شود. مکث‌های بیشتر از پنج دقیقه حساب نمی‌شوند.</p>
+      <p class="hint">این آمار فقط روی همین دستگاه است و جایی فرستاده نمی‌شود. مکث‌های بیشتر از پنج دقیقه حساب نمی‌شوند. بعد از حدود ده دقیقه خواندن، زمان باقی‌ماندهٔ کتاب‌ها با سرعت خود شما حساب می‌شود.</p>
       <button type="button" class="wide reset" id="stClear">پاک کردن آمار</button>
     </div>
   </div>
