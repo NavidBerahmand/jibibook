@@ -7,11 +7,13 @@ import { get, onChange, set } from './store.js';
 export const PAGES = [['paper', 'کاغذ'], ['dusk', 'غروب'], ['ink', 'مرکب']];
 // How much of the screen's height the text takes, the size of the letters staying as it is.
 export const FILLS = [[1, 'تمام صفحه'], [.79, 'بیشتر صفحه'], [.58, 'نیمی از صفحه'], [.38, 'چند خط']];
+// On a screen wide enough for an open book: two pages side by side, or one in the middle.
+export const SPREADS = [[1, 'یک صفحه'], [2, 'دو صفحه']];
 export const TURNS = [['slide', 'ورق کشویی'], ['fade', 'محو سریع'], ['scroll', 'اسکرول']];
 export const FONTS = [['kahroba', 'کهربا', '"Kahroba"'], ['vazirmatn', 'وزیرمتن', '"Vazirmatn"'], ['parastoo', 'پرستو', '"Parastoo"']];
 export const LOOKS = [['light', 'روشن'], ['dark', 'تیره'], ['auto', 'همراه دستگاه']];
 const LAYOUT = { font: 'kahroba', weight: 390, leading: 2.05, margin: 1, justify: true, fill: 1 };
-const DEFAULTS = { size: 1, page: null, appearance: 'light', turn: 'slide', light: 1, ...LAYOUT };
+const DEFAULTS = { size: 1, page: null, appearance: 'light', turn: 'slide', pages: 2, light: 1, ...LAYOUT };
 
 export const settings = {
   get: () => ({ ...DEFAULTS, ...get('settings', {}) }),
