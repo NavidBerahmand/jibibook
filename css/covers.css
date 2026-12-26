@@ -2,7 +2,7 @@
    books, in the list, on a book's own page. */
 
 /* .cv is the box a front lies in; it carries the same corners so its shadow follows them. */
-.pb, .cv { border-radius: 1.2% / .75%; }
+.pb, .cv { border-radius: 3% 1.625% 1.25% 2.25% / 1.875% 1% .775% 1.425%; }  /* worn, no two corners alike */
 .cv { display: block; aspect-ratio: 4.25 / 6.87; }  /* a mass-market paperback */
 
 .pb { position: relative; width: 100%; height: 100%; container-type: size; overflow: hidden; background: #dde1da; color: #231f20; text-align: start; }
@@ -14,3 +14,9 @@
 .pb-author { position: absolute; right: 0; bottom: 0; max-width: 66cqw; margin: 0; font: 600 6.4cqw/1.25 var(--ui); opacity: .8; text-wrap: balance; }
 .pb-author span { display: block; margin-top: .35em; font-size: .74em; font-weight: 500; line-height: 1.3; }
 .pb-seal { position: absolute; left: 0; bottom: 0; width: 13cqw; height: 13cqw; --lg-bg: #231f20; --lg-fg: #fff; }
+
+/* Wear: one pattern of creases and rubbed edges over every front, then a fine grain. Never flipped: the crease runs by
+   the right edge, where a Persian book's spine is. */
+.pb::before, .pb::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.pb::before { z-index: 1; opacity: .7; background: url(../img/wear-cover.webp) center / 100% 100% no-repeat; }
+.pb::after { z-index: 2; opacity: .3; mix-blend-mode: overlay; background: url(../img/grain.webp) center / cover; }
