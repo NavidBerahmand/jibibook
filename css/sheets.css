@@ -64,7 +64,7 @@
 .rows .n { flex: none; color: var(--muted); font-size: .84rem; font-variant-numeric: tabular-nums; }
 .rows li.here .t, .rows li.here .n { color: var(--accent); font-weight: var(--fw-strong); }
 .rows .del { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
-.rows .del:hover { color: #b4442f; background: color-mix(in srgb, #b4442f 10%, transparent); }
+.rows .del:hover { color: #8f2f1e; background: color-mix(in srgb, #8f2f1e 10%, transparent); }
 .rows .del svg { width: 18px; height: 18px; }
 .rows .swatch { flex: none; width: 4px; align-self: stretch; margin: 12px 0; border-radius: 4px; background: var(--hl-solid); }
 .rows li.empty { display: grid; gap: 6px; justify-items: center; text-align: center; border: 0; padding: 70px 24px; color: var(--muted); }
@@ -212,7 +212,7 @@
 .ab-n b { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1.5; }
 .ab-n span { display: block; font-size: .82rem; line-height: 1.7; color: var(--muted); }
 .ab-end { margin-top: 30px !important; text-align: center; font-size: .86rem; color: var(--muted); }
-.reset { margin-top: 16px; color: #b4442f; }
+.reset { margin-top: 16px; color: #8f2f1e; }
 :root[data-rt="dark"] .reset { color: #e2826d; }
 
 /* The switch of سُرایش */
