@@ -117,6 +117,15 @@ function line(name, note, value) {
 // The calendar shows the month that `shown`, any day of it, falls in; `picked` is the day whose time is read out under it.
 let shown = null, picked = null;
 const firstOf = (d) => plus(d, 1 - partsOf(d).d);
+// The line around a day, out of 100. Its round ends reach past its length, so one not yet closed stops short enough to show it.
+function ring(part) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 44 44');
+  svg.setAttribute('aria-hidden', 'true');
+  const circle = '<circle cx="22" cy="22" r="20" pathLength="100"';
+  svg.innerHTML = `${circle}/>${part > 0 ? `${circle} class="on"${part < 1 ? ` stroke-dasharray="${Math.min(94, part * 100)} 200"` : ''}/>` : ''}`;
+  return svg;
+}
 function calendar(secs, now) {
   const first = firstOf(shown ?? now), { y, m } = partsOf(first), today = dayOf(now), aim = goal() * 60, list = [];
   for (let d = first; partsOf(d).m === m; d = plus(d, 1)) list.push({ d, key: dayOf(d), s: secs[dayOf(d)] ?? 0 });
@@ -129,7 +138,7 @@ function calendar(secs, now) {
   $('stDays').replaceChildren(...list.map(({ d, key, s }) => {
     const b = Object.assign(el('button', key === today ? 'today' : ''), { type: 'button', disabled: key > today });
     b.append(el('b', '', fa(partsOf(d).d)));
-    b.style.setProperty('--h', s >= aim ? 1.01 : s / aim);  // a little over, so that a closed ring shows no seam
+    b.firstChild.append(ring(s / aim));
     b.setAttribute('aria-label', `${dateOf.format(d)}${key === today ? '، امروز' : ''}: ${s ? time(s) : 'نخوانده‌اید'}${s >= aim ? '، به هدف رسیدید' : ''}`);
     b.setAttribute('aria-pressed', String(key === picked));
     b.addEventListener('click', () => {

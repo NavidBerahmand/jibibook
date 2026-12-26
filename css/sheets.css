@@ -165,9 +165,10 @@
 .st-days { row-gap: 8px; }
 /* The padding: digits sit a tenth of an em above the middle of the font's line */
 .st-days button { display: grid; justify-items: center; }
-.st-days b { --in: var(--surface); --gap: var(--surface); display: grid; place-items: center; width: 100%; max-width: 46px; aspect-ratio: 1; padding-top: .24em; border-radius: 50%; font-size: 1rem; font-weight: 600; line-height: 1;
-  background: radial-gradient(closest-side, var(--in) calc(100% - 6px), var(--gap) calc(100% - 5.5px) calc(100% - 3.5px), transparent calc(100% - 3px)),
-    conic-gradient(var(--ink) calc(var(--h) * 1turn), color-mix(in srgb, var(--ink) 14%, var(--surface)) 0); }
+.st-days b { position: relative; display: grid; place-items: center; width: 100%; max-width: 46px; aspect-ratio: 1; padding-top: .24em; border-radius: 50%; font-size: 1rem; font-weight: 600; line-height: 1;
+  background: radial-gradient(closest-side, var(--in, transparent) calc(100% - 6px), transparent calc(100% - 5.5px)); }
+.st-days svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke: color-mix(in srgb, var(--ink) 14%, var(--surface)); stroke-width: 3.2; stroke-linecap: round; overflow: visible; }
+.st-days .on { stroke: var(--ink); }
 .st-days :disabled { opacity: .4; }
 .st-days [aria-pressed="true"] b { --in: color-mix(in srgb, var(--ink) 18%, var(--surface)); }
 .st-days .today b { --in: var(--ink); color: var(--bg); }
