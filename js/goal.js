@@ -31,27 +31,29 @@ function sheet(part, lines) {
 }
 const say = (n) => (n > 1 ? `${fa(n)} روز پشت سر هم خوانده‌اید` : n ? 'امروز خواندید. فردا هم بیایید' : 'هر روز کمی بخوانید');
 
+// One button for good: the screen is drawn anew while its sheet is open, and focus has to find it again after.
+const tune = el('button', { type: 'button', className: 'cbtn' }, icon('i-tune'));
+tune.setAttribute('aria-label', 'تنظیم هدف روزانه');
+tune.setAttribute('aria-haspopup', 'dialog');
+tune.addEventListener('click', () => { paint(); openEl($('goal'), tune); });
+
 // `book` is the one to go on with, if there is one; `pick` leads to all of them.
 export function section(book, pick) {
   const { today, week, run, best } = days(READ), aim = goal() * 60, done = today >= aim;
-  const tune = el('button', { type: 'button', className: 'cbtn' }, icon('i-tune'));
-  tune.setAttribute('aria-label', 'تنظیم هدف روزانه');
-  tune.setAttribute('aria-haspopup', 'dialog');
-  tune.addEventListener('click', () => { paint(); openEl($('goal'), tune); });
   const time = el('p', { className: 'gl-time', textContent: clock(today) });
   time.dir = 'ltr';
   const go = book ? el('a', { className: 'go-btn', href: `#book-${book.id}` }, el('b', { textContent: 'ادامهٔ خواندن' }), el('small', { textContent: book.title }))
     : el('button', { type: 'button', className: 'go-btn' }, el('b', { textContent: 'انتخاب کتاب' }));
   if (!book) go.addEventListener('click', pick);
   const row = el('ol', { className: 'gl-week' }, ...week.map(({ s, name, now, ahead }, i) => {
-    const li = el('li', { className: now ? 'now' : ahead ? 'ahead' : '' }, sheet(s / aim, 5), el('span', { textContent: LETTERS[i] }));
+    const li = el('li', { className: now ? 'gl-now' : ahead ? 'ahead' : '' }, sheet(s / aim, 5), el('span', { textContent: LETTERS[i] }));
     li.setAttribute('aria-label', `${name}: ${s >= aim ? 'به هدف رسیدید' : s >= 60 ? `${fa(Math.floor(s / 60))} دقیقه` : 'نخوانده'}`);
     return li;
   }));
   const s = el('section', { className: 'goal' },
     el('header', {}, el('h2', { textContent: 'خواندن امروز' }), tune),
     el('div', { className: 'gl-day' }, sheet(today / aim, 9), el('div', {}, time, el('p', { className: 'gl-of', textContent: done ? `به هدف ${fa(goal())} دقیقه‌ای امروز رسیدید` : `از هدف ${fa(goal())} دقیقه‌ای` }), go)),
-    el('div', { className: 'gl-run' }, row, el('p', {}, el('b', { textContent: say(run) }), ...(best > 1 ? [' ', el('small', { textContent: `بیشترین: ${fa(best)} روز` })] : []))));
+    el('div', { className: 'gl-run' }, row, el('p', {}, el('b', { textContent: say(run) }), ...(best > run ? [' ', el('small', { textContent: `بیشترین: ${fa(best)} روز` })] : []))));
   s.setAttribute('aria-label', 'هدف روزانه');
   return s;
 }
