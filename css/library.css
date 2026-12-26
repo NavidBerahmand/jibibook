@@ -43,7 +43,17 @@
 .install .tap svg { width: 1.35em; height: 1.35em; margin-right: .2em; vertical-align: -.3em; color: var(--accent); }
 .install small { display: block; margin-top: 4px; font-size: .78rem; color: var(--muted); }
 
-.now { display: flex; align-items: center; gap: 18px; margin: 4px var(--pad) 8px; padding: 16px; border-radius: 20px; background: var(--surface); }
+/* The books being read, a card each, moved aside with a finger; the edge of the next one shows there is more */
+.nows { display: flex; gap: 12px; margin: 0; padding: 4px var(--pad) 8px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--pad); scrollbar-width: none; }
+.nows::-webkit-scrollbar { display: none; }
+.nows li { flex: none; display: flex; width: calc(100% - 28px); scroll-snap-align: start; }
+.nows.one li { width: 100%; }
+.nows li:has(.more) { width: 150px; }
+.more { display: grid; align-content: center; justify-items: center; gap: 4px; width: 100%; padding: 14px; border-radius: 20px; background: var(--surface-2); line-height: 1.7; }
+.more b { font-size: 1.1rem; font-weight: 700; }
+.more small { font-size: .8rem; color: var(--ink-soft); }
+.more svg { width: 20px; height: 20px; margin-top: 6px; stroke-width: 2.2; }
+.now { display: flex; align-items: center; gap: 18px; width: 100%; padding: 16px; border-radius: 20px; background: var(--surface); }
 .now .cv { flex: none; width: 104px; }
 .now .tx { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .now b { font-size: 1.24rem; font-weight: 700; line-height: 1.6; }
@@ -117,7 +127,8 @@
   .tabs button { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 112px; padding: 0 14px; border-radius: 99px; font-size: .88rem; }
   .tabs svg { width: 18px; height: 18px; }
   .tabs [aria-current] { background: var(--surface); }
-  .now { max-width: 560px; }
+  .nows { gap: 18px; }
+  .nows li, .nows.one li { width: 480px; }
   .now .cv { width: 132px; }
   .strip { gap: 24px; }
   .strip li { width: 150px; }
