@@ -34,6 +34,11 @@
 /* The release, always in sight in the corner of the home screen, as on Sorayesh */
 .site-ver { position: fixed; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); z-index: 21; font-size: .66rem; line-height: 1; color: var(--muted); pointer-events: none; }
 
+.home-foot { max-width: 34rem; margin: 40px auto 0; padding: 0 var(--pad) 12px; font-size: .74rem; line-height: 1.9; text-align: center; color: var(--muted); }
+.home-foot p + p { margin-top: 6px; }
+.home-foot [lang="en"] { font-family: system-ui, sans-serif; }
+.home-foot a { display: inline-block; padding: 8px; text-decoration: underline; text-underline-offset: 4px; }
+
 .install { display: flex; align-items: center; gap: 12px; margin: 4px var(--pad) 18px; padding: 12px; border-radius: 18px; background: var(--surface); }
 .install[hidden] { display: none; }
 .install > svg { flex: none; width: 38px; height: 38px; stroke: none; --lg-bg: var(--accent); --lg-fg: var(--surface); }
