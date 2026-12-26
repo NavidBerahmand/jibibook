@@ -48,6 +48,8 @@ function pace() {
   return s >= 600 && w >= 600 ? Math.max(80, Math.min(450, Math.round((w / s) * 60))) : null;
 }
 export const toRead = (count) => minutes(count / (pace() ?? WPM));
+// The daily goal in minutes; goal.js sets it.
+export const goal = () => get('goal', {}).min ?? 10;
 export const any = () => rows().length > 0;
 
 // ---- the sheet
@@ -117,9 +119,9 @@ let shown = null, picked = null;
 const firstOf = (d) => plus(d, 1 - partsOf(d).d);
 const clock = (s) => { const m = Math.max(1, Math.round(s / 60)); return fa(`${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`); };
 function calendar(secs, now) {
-  const first = firstOf(shown ?? now), { y, m } = partsOf(first), today = dayOf(now), list = [];
+  const first = firstOf(shown ?? now), { y, m } = partsOf(first), today = dayOf(now), aim = goal() * 60, list = [];
   for (let d = first; partsOf(d).m === m; d = plus(d, 1)) list.push({ d, key: dayOf(d), s: secs[dayOf(d)] ?? 0 });
-  const top = Math.max(...list.map((x) => x.s)), total = sum(list, 's'), name = `${MONTHS[m - 1]} ${fa(y)}`;
+  const total = sum(list, 's'), name = `${MONTHS[m - 1]} ${fa(y)}`;
   $('stMonth').textContent = name;
   // Back as far as the first day read, and no further on than today.
   const start = Object.keys(secs).filter((k) => secs[k]).sort()[0] ?? today;
@@ -128,8 +130,8 @@ function calendar(secs, now) {
   $('stDays').replaceChildren(...list.map(({ d, key, s }) => {
     const b = Object.assign(el('button', key === today ? 'today' : ''), { type: 'button', disabled: key > today });
     b.append(el('b', '', fa(partsOf(d).d)), el('span', '', s ? clock(s) : ''));
-    b.style.setProperty('--h', top ? s / top : 0);
-    b.setAttribute('aria-label', `${dateOf.format(d)}${key === today ? '، امروز' : ''}: ${s ? time(s) : 'نخوانده‌اید'}`);
+    b.style.setProperty('--h', Math.min(1, s / aim));
+    b.setAttribute('aria-label', `${dateOf.format(d)}${key === today ? '، امروز' : ''}: ${s ? time(s) : 'نخوانده‌اید'}${s >= aim ? '، به هدف رسیدید' : ''}`);
     b.setAttribute('aria-pressed', String(key === picked));
     b.addEventListener('click', () => {
       picked = key === picked ? null : key;
@@ -141,6 +143,7 @@ function calendar(secs, now) {
   $('stDays').firstChild.style.gridColumnStart = ((first.getDay() + 1) % 7) + 1;
   const p = list.find((x) => x.key === picked);
   $('stSay').textContent = p ? `${dateOf.format(p.d)}: ${p.s ? time(p.s) : 'نخوانده‌اید'}` : `${name}: ${total ? time(total) : 'نخوانده‌اید'}`;
+  $('stAim').textContent = `حلقهٔ هر روز با ${fa(goal())} دقیقه خواندن کامل می‌شود`;
 }
 function turn(by) {
   const first = firstOf(shown ?? new Date());
