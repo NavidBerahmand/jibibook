@@ -7,7 +7,7 @@ const FILES = ['./', 'manifest.webmanifest', 'library/index.json', 'library/cata
   ...['app', 'themes', 'reader', 'sheets', 'covers', 'library'].map((f) => `css/${f}.css`),
   ...['app', 'awake', 'book', 'catalog', 'covers', 'edges', 'gestures', 'goal', 'install', 'jump', 'library', 'marked', 'notes', 'offline', 'pager', 'panels',
     'sections', 'select', 'settings', 'sheets', 'shelf', 'stats', 'store', 'sync', 'theme', 'update', 'util'].map((f) => `js/${f}.js`)];
-const MEDIA = ['fonts/kahroba-vf.woff2', 'icons/logo.svg'];
+const MEDIA = ['fonts/kahroba-vf.woff2', 'icons/logo.svg', 'img/wear-cover.webp', 'img/grain.webp'];
 
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   await (await caches.open(SHELL)).addAll(FILES.map((f) => new Request(f, { cache: 'reload' })));
