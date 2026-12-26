@@ -16,7 +16,7 @@ body:has(.reader:not([hidden])) { overflow: hidden; }
 #close svg { width: 16px; height: 16px; stroke-width: 2.1; }
 #markBtn[aria-pressed="true"] { color: var(--accent); }
 #markBtn[aria-pressed="true"] svg { fill: currentColor; }
-:root[data-rt="dark"] #markBtn[aria-pressed="true"], :root[data-tn="quiet"] #markBtn[aria-pressed="true"] { color: #e0b54a; }
+:root[data-rt="dark"] #markBtn[aria-pressed="true"] { color: #e0b54a; }
 
 .ctitle { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.4; cursor: default; }
 #cTitle { max-width: 100%; font-size: .84rem; font-weight: var(--fw-strong); line-height: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .25s; }
@@ -47,9 +47,11 @@ body:has(.reader:not([hidden])) { overflow: hidden; }
 /* The page: columns as tall as the viewport, overflowing to the left */
 .viewport { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 60px); bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
   clip-path: inset(-8px 0); touch-action: none; }  /* clipped a little outside itself: marks over a page's first line reach above it */
-.flow { position: absolute; top: 0; height: 100%; margin: 0; column-fill: auto; will-change: transform; }
+.flow { position: absolute; top: var(--top, 0px); height: var(--col-h, 100%); margin: 0; column-fill: auto; will-change: transform; }
 .reader[data-turn="scroll"] .viewport { overflow: hidden auto; clip-path: none; touch-action: pan-y; overscroll-behavior: contain; }
-.reader[data-turn="scroll"] .flow { position: static; height: auto; margin: 0 auto; padding: 6px 22px 45%; will-change: auto; }
+.reader[data-turn="scroll"] .flow { position: static; height: auto; margin: 0 auto; padding: calc(var(--top, 0px) + 6px) var(--side-in, 22px) calc(var(--top, 0px) + 45%); will-change: auto; }
+/* Less of the page: the text shows in a band across the middle. A mask, so that a finger still works above and below it. */
+.reader[data-turn="scroll"] .viewport.part { --cut: linear-gradient(transparent var(--top), #000 0 calc(100% - var(--top)), transparent 0); mask-image: var(--cut); -webkit-mask-image: var(--cut); }
 
 /* Arrows for a mouse, in the margins either side of the text */
 .turn { position: absolute; z-index: 3; top: calc(env(safe-area-inset-top, 0px) + 60px); bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
@@ -90,12 +92,5 @@ body:has(.reader:not([hidden])) { overflow: hidden; }
 .sb-row > button svg { width: 20px; height: 20px; }
 .sb-row .red { color: #b4442f; }
 :root[data-rt="dark"] .sb-row .red { color: #e2826d; }
-
-/* Line guide */
-.guide { position: absolute; left: 0; right: 0; z-index: 4; pointer-events: none;
-  box-shadow: 0 0 0 100vmax rgb(10 12 6 / .45); border-block: 1px solid color-mix(in srgb, var(--text) 20%, transparent); }
-.guide .grip { position: absolute; left: 8px; top: 50%; translate: 0 -50%; width: 14px; height: 40px; border-radius: 99px; pointer-events: auto;
-  cursor: ns-resize; touch-action: none; background: var(--page); box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 25%, transparent), 0 2px 8px rgb(0 0 0 / .25); }
-.guide .grip::before { content: ''; position: absolute; inset: -14px -16px; }
 
 @media (prefers-reduced-motion: reduce) { .cbtn, .pnum, .bar i, .w.flash, .selbar { transition: none; animation: none; } }

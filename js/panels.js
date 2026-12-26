@@ -1,8 +1,8 @@
 // Everything that opens over the page: the "more" menu, contents (chapters, bookmarks, highlights), search,
-// themes and settings, the customise sheet, the line guide and the bookmark button.
+// themes and settings, the sheet for the layout of the text and the bookmark button.
 
 import { get, onChange, set } from './store.js';
-import { FONTS, LOOKS, settings, THEMES, TURNS, onApply } from './theme.js';
+import { FILLS, FONTS, PAGES, pageOf, settings, TURNS } from './theme.js';
 import * as pager from './pager.js';
 import { jump } from './jump.js';
 import * as select from './select.js';
@@ -12,7 +12,7 @@ import { $, fa, share, textOf } from './util.js';
 const reader = $('reader');
 let book = null, tab = 'chapters', page = { cur: 0, total: 1, a: 0, b: 0 };
 
-export function setBook(b) { book = b; closeAll(); index = null; $('bookQ').value = ''; $('hits').textContent = ''; $('bookFound').textContent = ''; guide(); }
+export function setBook(b) { book = b; closeAll(); index = null; $('bookQ').value = ''; $('hits').textContent = ''; $('bookFound').textContent = ''; }
 
 // ---- the more menu
 $('moreBtn').addEventListener('click', () => ($('more').hidden ? openEl($('more'), $('moreBtn')) : closeEl($('more'))));
@@ -20,7 +20,7 @@ $('mToc').addEventListener('click', () => openToc());
 $('mSearch').addEventListener('click', () => openSearch());
 $('mThemes').addEventListener('click', () => { renderThemes(); openEl($('themes'), $('moreBtn')); reader.classList.remove('chrome'); });
 $('mShare').addEventListener('click', () => { closeAll(); share({ title: book.title, text: `«${book.title}»، ${book.author}`, url: location.href }); });
-$('mGuide').addEventListener('click', () => { closeAll(); settings.set({ guide: !settings.get().guide }); });
+$('mLayout').addEventListener('click', () => openLayout($('moreBtn')));
 
 // ---- where the reader is
 document.addEventListener('reader:page', (e) => { page = e.detail; markState(); });
@@ -167,16 +167,26 @@ const SIZES = [.8, .9, 1, 1.1, 1.2, 1.35, 1.5, 1.7, 1.9];
 function renderThemes() {
   const s = settings.get(), tiles = $('tiles');
   tiles.textContent = '';
-  for (const [id, name] of THEMES) {
+  for (const [id, name] of PAGES) {
     const t = Object.assign(document.createElement('button'), { type: 'button', className: 'tile' });
     t.dataset.tn = id;
     t.setAttribute('role', 'radio');
-    t.setAttribute('aria-checked', String(s.theme === id));
+    t.setAttribute('aria-checked', String(pageOf(s) === id));
     t.innerHTML = '<span class="aa">آب</span><span class="nm"></span>';
     t.lastChild.textContent = name;
-    t.addEventListener('click', () => { settings.set({ theme: id }); renderThemes(); });
+    t.addEventListener('click', () => { settings.set({ page: id }); renderThemes(); });
     tiles.append(t);
   }
+  // Each choice is a small screen with as many lines on it as it leaves.
+  $('fills').replaceChildren(...FILLS.map(([fill, name]) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', innerHTML: '<i aria-hidden="true"></i><span></span>' });
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(s.fill === fill));
+    b.style.setProperty('--fill', fill);
+    b.lastChild.textContent = name;
+    b.addEventListener('click', () => { settings.set({ fill }); renderThemes(); });
+    return b;
+  }));
   $('light').value = s.light;
   const i = SIZES.indexOf(s.size);
   $('szDown').disabled = i === 0;
@@ -208,13 +218,25 @@ function choice(btn, items, key) {
   menu.hidden = false;
 }
 $('turnBtn').addEventListener('click', (e) => choice(e.currentTarget, TURNS, 'turn'));
-$('lookBtn').addEventListener('click', (e) => choice(e.currentTarget, LOOKS, 'appearance'));
 
 // ---- customise
-$('customBtn').addEventListener('click', () => {
+function openLayout(from) {
   $('preview').textContent = textOf(book.entries, page.a, page.a + 45);
   renderCustom();
-  openEl($('custom'), $('customBtn'));
+  openEl($('custom'), from);
+}
+$('customBtn').addEventListener('click', () => openLayout($('moreBtn')));
+// A row with a button either side of its value: [id, setting, least, most, step, how the value reads]
+const STEPS = [['cMargin', 'margin', .25, 3, .25, (x) => `٪${fa(Math.round(x * 100))}`], ['cLeading', 'leading', 1.45, 2.85, .1, (x) => fa(x.toFixed(2)).replace('.', '٫')]].map(([id, key, min, max, by, say]) => {
+  const out = document.createElement('output');
+  const [less, more] = [[-1, '−', 'کمتر'], [1, '+', 'بیشتر']].map(([d, textContent, label]) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent });
+    b.setAttribute('aria-label', `${label}: ${$(id).textContent.trim()}`);
+    b.addEventListener('click', () => { settings.set({ [key]: Math.max(min, Math.min(max, +(settings.get()[key] + d * by).toFixed(2))) }); renderCustom(); });
+    return b;
+  });
+  $(id).append(less, out, more);
+  return (s) => { out.textContent = say(s[key]); less.disabled = s[key] <= min; more.disabled = s[key] >= max; };
 });
 function renderCustom() {
   const s = settings.get(), fonts = $('cFont');
@@ -228,36 +250,9 @@ function renderCustom() {
     fonts.append(b);
   }
   $('cWeight').value = s.weight;
-  $('cLeading').value = s.leading;
-  $('cMargin').value = s.margin;
+  STEPS.forEach((paint) => paint(s));
   $('cJustify').setAttribute('aria-checked', String(s.justify));
 }
 $('cWeight').addEventListener('input', (e) => settings.set({ weight: +e.target.value }));
-$('cLeading').addEventListener('input', (e) => settings.set({ leading: +e.target.value }));
-$('cMargin').addEventListener('input', (e) => settings.set({ margin: +e.target.value }));
 $('cJustify').addEventListener('click', () => { settings.set({ justify: !settings.get().justify }); renderCustom(); });
 $('cReset').addEventListener('click', () => { settings.resetLayout(); renderCustom(); });
-
-// ---- line guide: a band of clear text across the page, the rest dimmed; dragged by its grip
-let guideTop = null;
-function guide() {
-  const g = $('guide'), s = settings.get();
-  g.hidden = !s.guide || !book;
-  if (g.hidden) return;
-  const vp = $('viewport').getBoundingClientRect(), r = reader.getBoundingClientRect();
-  const lh = parseFloat(getComputedStyle($('prose')).fontSize) * s.leading;
-  const h = Math.round(lh * 1.15);
-  guideTop ??= vp.top - r.top + vp.height * .35;
-  guideTop = Math.max(vp.top - r.top, Math.min(vp.bottom - r.top - h, guideTop));
-  g.style.height = `${h}px`;
-  g.style.top = `${guideTop}px`;
-}
-onApply(guide);
-addEventListener('resize', guide);
-$('guide').querySelector('.grip').addEventListener('pointerdown', (e) => {
-  const grip = e.currentTarget, y0 = e.clientY, t0 = guideTop;
-  grip.setPointerCapture(e.pointerId);
-  const move = (m) => { guideTop = t0 + m.clientY - y0; guide(); };
-  grip.addEventListener('pointermove', move);
-  grip.addEventListener('pointerup', () => grip.removeEventListener('pointermove', move), { once: true });
-});

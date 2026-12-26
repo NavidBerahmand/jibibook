@@ -19,15 +19,17 @@ const ROW = 10;  // books in a row on the home screen, before the tile that lead
 const SORTS = { books: [['known', 'معروف‌ترین'], ['title', 'عنوان'], ['author', 'نویسنده']], library: [['recent', 'تازه‌ترین'], ['title', 'عنوان'], ['author', 'نویسنده']] };
 const VIEWS = [['grid', 'جلدها'], ['list', 'فهرست']];
 const SHELVES = [
-  ['mine', 'برگزیده‌ها', (b) => isMine(b.id), 'هنوز کتابی به کتابخانه‌تان اضافه نکرده‌اید. کنار هر کتاب، دکمهٔ + را بزنید.'],
   ['reading', 'در حال خواندن', (b) => isReading(b.id), 'هیچ کتابی نیمه‌کاره نیست.'],
   ['done', 'تمام‌شده', (b) => isDone(b.id), 'هنوز کتابی را تمام نکرده‌اید.'],
+  ['mine', 'برگزیده‌ها', (b) => isMine(b.id), 'هنوز کتابی به کتابخانه‌تان اضافه نکرده‌اید. کنار هر کتاب، دکمهٔ + را بزنید.'],
   ['kept', 'دانلودشده', (b) => isKept(b.id), 'هنوز کتابی روی این دستگاه دانلود نشده است.'],
 ];
 
 let books = [], tab = 'home', built = false;
 let pick = null;  // what the books screen is narrowed to: { key: 'author' or 'shelf', value }, or everything
-let shelf = 'mine';  // the part of the library that is open
+let shelf = null;  // the part of the library that is open; until one is chosen, the books being read if there are any
+let kind = null;   // the subject those are narrowed to
+const ledger = () => shelf === 'reading' || shelf === 'done';
 const scrolls = { home: 0, books: 0, library: 0, search: 0 };
 
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -80,6 +82,13 @@ function item(b, view) {
   const li = el('li', {}, view === 'grid' ? front(b) : row(b), foot(b));
   li.dataset.id = b.id;
   return li;
+}
+// A book being read, or finished: its line opens it, and the column that says how far opens its sheet.
+function read(b) {
+  const at = el('button', { type: 'button', className: 'at', textContent: isDone(b.id) ? 'تمام' : pct(b.id) });
+  at.setAttribute('aria-label', `${status(b)}، گزینه‌های «${b.title}»`);
+  at.addEventListener('click', () => openBook(b, at));
+  return el('li', {}, link(b, '', icon('i-book'), el('span', { className: 'tx' }, el('b', { textContent: b.title }), el('small', { textContent: b.author }))), at);
 }
 function row(b) {
   const cv = el('span', { className: 'cv', innerHTML: coverHTML(b) });
@@ -138,10 +147,21 @@ function all() {
   fill($('books'), order(list, get('bookSort', 'known')));
 }
 function library() {
+  shelf ??= books.some((b) => isReading(b.id)) ? 'reading' : 'mine';
   const sort = get('libSort', 'recent'), [, , holds, none] = SHELVES.find((s) => s[0] === shelf);
-  const list = books.filter((b) => holds(b));
+  const every = books.filter((b) => holds(b)), kinds = ledger() ? byCount(tally(every, 'shelf')).map(([name]) => name) : [];
+  if (!kinds.includes(kind)) kind = null;
+  const list = kind ? every.filter((b) => b.shelf === kind) : every;
   const latest = (b) => Math.max(readAt(b.id), shelf === 'mine' ? mineAt(b.id) : 0);
-  fill($('mine'), sort === 'recent' ? order(list, 'known').sort((a, b) => latest(b) - latest(a)) : order(list, sort));
+  const sorted = sort === 'recent' ? order(list, 'known').sort((a, b) => latest(b) - latest(a)) : order(list, sort);
+  if (ledger()) { $('mine').className = 'books reads'; $('mine').replaceChildren(...sorted.map(read)); } else fill($('mine'), sorted);
+  $('libKind').hidden = kinds.length < 2;
+  $('libKind').replaceChildren(...[null, ...kinds].map((name) => {
+    const b = el('button', { type: 'button', textContent: name ?? 'همه' });
+    b.setAttribute('aria-pressed', String(name === kind));
+    b.addEventListener('click', () => { kind = name; library(); });
+    return b;
+  }));
   $('libSeg').replaceChildren(...SHELVES.map(([key, name]) => {
     const b = el('button', { type: 'button', textContent: name });
     b.setAttribute('role', 'tab');
@@ -151,6 +171,7 @@ function library() {
   }));
   $('markedBtn').hidden = !total();
   $('statsBtn').hidden = !stats.any();
+  $('statsBtnN').textContent = `این هفته: ${stats.week()}`;
   $('markedBtnN').textContent = fa(total());
   $('emptyText').textContent = none;
   $('empty').hidden = list.length > 0;
@@ -173,6 +194,7 @@ function menu(ul, items, now, choose) {
 }
 function openSort() {
   const key = tab === 'books' ? 'bookSort' : 'libSort';
+  $('mView').hidden = tab === 'library' && ledger();
   menu($('mView'), VIEWS, viewOf(), (v) => set('libView', v));
   menu($('mSort'), SORTS[tab], get(key, SORTS[tab][0][0]), (v) => set(key, v));
   openEl($('sortMenu'), $('sortBtn'));
@@ -230,7 +252,7 @@ function build() {
   for (const b of $('tabs').querySelectorAll('[data-to]')) b.addEventListener('click', () => {
     const to = b.dataset.to, again = tab === to;
     // The bar's own button always leads to every book, and once more to the library's first part.
-    show(to, to === 'books' ? (pick || again ? null : undefined) : again && to === 'library' ? 'mine' : undefined);
+    show(to, to === 'books' ? (pick || again ? null : undefined) : again && to === 'library' ? null : undefined);
     if (again && to === 'search') $('q').focus();
   });
   $('sortBtn').addEventListener('click', () => ($('sortMenu').hidden ? openSort() : closeEl($('sortMenu'))));
@@ -244,7 +266,7 @@ function build() {
   $('statsBtn').addEventListener('click', () => stats.openStats($('statsBtn')));
   stats.onStats(redraw);
   onMark(marked);
-  onKept(() => { if (tab === 'library') { if (shelf === 'kept') redraw(); else refoot(); } });
+  onKept(() => { if (tab === 'library') { if (shelf === 'kept') redraw(); else if (!ledger()) refoot(); } });
   onChange(redraw);
 }
 
