@@ -28,6 +28,7 @@ const CHECK = {
     && typeof h.id === 'string' && (h.note === undefined || typeof h.note === 'string'))),
   read: (o) => Object.fromEntries(Object.entries(plain(o) ? o : {}).filter(([day]) => /^\d{4}-\d\d-\d\d$/.test(day))
     .map(([day, books]) => [day, each(books, (x) => Array.isArray(x) && x.length === 2 && x.every((n) => num(n) && n >= 0))])),
+  goal: (o) => (plain(o) && num(o.min) && o.min >= 5 && o.min <= 240 ? { min: Math.round(o.min) } : {}),
   want: (o) => each(o, num),
   done: (o) => each(o, (x) => typeof x === 'boolean'),
 };

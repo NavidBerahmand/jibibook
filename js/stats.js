@@ -102,6 +102,23 @@ function spansOf(all, now) {
   ];
 }
 export const week = () => time(sum(spansOf(rows(), new Date())[0].parts, 's'));
+// For the daily goal: the seconds read today and on each day of this week, and the run of days with at least `least`
+// seconds that is still going (a day not yet read does not end it) and the longest there has been.
+export function days(least) {
+  const now = new Date(), secs = {};
+  for (const r of rows()) secs[r.day] = (secs[r.day] ?? 0) + r.s;
+  const on = (d) => secs[dayOf(d)] ?? 0, first = saturday(now), key = dayOf(now);
+  let run = 0;
+  for (let d = on(now) >= least ? now : plus(now, -1); on(d) >= least; d = plus(d, -1)) run++;
+  let best = 0, n = 0, last = null;
+  for (const day of Object.keys(secs).filter((x) => secs[x] >= least).sort()) {
+    const [y, m, d] = day.split('-').map(Number);
+    n = last === dayOf(new Date(y, m - 1, d - 1, 12)) ? n + 1 : 1;
+    last = day; best = Math.max(best, n);
+  }
+  const week = Array.from({ length: 7 }, (_, i) => plus(first, i)).map((d) => ({ s: on(d), name: weekday.format(d), now: dayOf(d) === key, ahead: dayOf(d) > key }));
+  return { today: on(now), week, run, best };
+}
 function line(name, note, value, now) {
   const d = el('div', now ? 'cur' : ''), dt = el('dt', '', name);
   if (note) dt.append(' ', el('small', '', note));

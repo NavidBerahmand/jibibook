@@ -38,6 +38,8 @@
   .sheet { align-items: center; }
   .sh-card { height: min(780px, 88dvh); border-radius: 22px; animation-name: pop; }
 }
+.sh-card.low { height: auto; }  /* one with little in it stands only as tall as that */
+@media (max-width: 759px) { .sh-card.low { align-self: end; } }
 .sheet.closing { animation: fadeOut .23s forwards; }
 .sheet.closing .sh-card { animation: down .25s cubic-bezier(.5,0,.75,0) forwards; }
 /* Close always stands on the left, and is still the first thing the keyboard reaches. */
