@@ -6,6 +6,7 @@ import { byCount, find, formOf, kinds as kindsOf, order, prepare, tally } from '
 import { coverHTML } from './covers.js';
 import { onMark, openBook } from './book.js';
 import { onMarked, openMarked, setBooks, total } from './marked.js';
+import * as goal from './goal.js';
 import { isBusy, isKept, keep, onKept, scan } from './offline.js';
 import { setIds } from './settings.js';
 import { closeAll, closeEl, closed, openEl } from './sheets.js';
@@ -128,6 +129,7 @@ function home() {
   for (const [value, n] of kindsOf(books)) {
     out.push(strip(value, order(books.filter((b) => b.shelf === value), 'known'), () => show('books', { key: 'shelf', value }), n));
   }
+  out.push(goal.section(reading[0], () => show('books', null)));
   $('homeBody').replaceChildren(...out);
 }
 function strip(title, list, go, works = 0) {
@@ -273,6 +275,7 @@ function build() {
   onMarked(redraw);
   $('statsBtn').addEventListener('click', () => stats.openStats($('statsBtn')));
   stats.onStats(redraw);
+  goal.onGoal(redraw);
   onMark(marked);
   onKept(() => { if (tab === 'library') { if (shelf === 'kept') redraw(); else if (!ledger()) refoot(); } });
   onChange(redraw);

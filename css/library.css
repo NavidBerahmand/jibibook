@@ -76,6 +76,35 @@
 .all small { font-size: .78rem; color: var(--muted); }
 .all svg { width: 20px; height: 20px; margin-top: 8px; color: var(--accent); stroke-width: 2.2; }
 
+/* The day's reading, last on the screen: a page inked in line by line, and the week as seven small ones */
+.goal { margin: 26px var(--pad) 8px; padding: 14px 16px 18px; border-radius: 20px; background: var(--surface); }
+.goal header { display: flex; align-items: center; justify-content: space-between; }
+.goal h2 { font-size: 1.16rem; font-weight: 700; line-height: 1.6; }
+.leaf { display: flex; flex-direction: column; justify-content: space-between; flex: none; border-radius: 3px; background: var(--bg); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+.leaf i { height: 4px; border-radius: 9px; background: linear-gradient(var(--accent), var(--accent)) right / calc(var(--f) * 100%) 100% no-repeat, var(--surface-2); }
+.leaf i:last-child { width: 58%; }
+.gl-day { display: flex; align-items: center; gap: 22px; margin-top: 10px; }
+.gl-day .leaf { width: 104px; height: 148px; padding: 18px 14px; }
+.gl-day > div { flex: 1; min-width: 0; }
+.gl-time { font-size: 3rem; font-weight: 800; line-height: 1.25; text-align: right; font-variant-numeric: tabular-nums; }
+.gl-of { font-size: .92rem; color: var(--ink-soft); }
+.goal .go-btn { display: grid; justify-items: center; align-content: center; width: 100%; max-width: 280px; min-height: 52px; height: auto; margin-top: 12px; padding: 6px 16px; line-height: 1.6; }
+.goal .go-btn b { white-space: nowrap; }
+.goal .go-btn small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem; font-weight: var(--fw-text); opacity: .75; }
+.gl-run { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.gl-week { display: flex; justify-content: space-between; margin: 0 0 12px; padding: 0; list-style: none; }
+.gl-week li { display: grid; justify-items: center; gap: 4px; font-size: .84rem; color: var(--muted); }
+.gl-week .leaf { width: 32px; height: 44px; padding: 7px 5px; }
+.gl-week .leaf i { height: 2.5px; }
+.gl-week .leaf.full { background: var(--accent); }
+.gl-week .leaf.full i { background: var(--surface); }
+.gl-week .gl-now { color: var(--ink); font-weight: 700; }
+.gl-week .gl-now .leaf { outline: 1.5px solid var(--accent); outline-offset: 2px; }
+.gl-week .ahead .leaf { opacity: .5; }
+@media (max-width: 359px) { .gl-day { gap: 14px; } .gl-day .leaf { width: 80px; height: 116px; padding: 14px 10px; } .goal .go-btn { padding-inline: 8px; } }
+.gl-run p { font-size: .92rem; }
+.gl-run small { font-size: .84rem; color: var(--muted); }
+
 /* ---- every book, and the reader's library */
 .lib .tabrow button { min-height: 48px; }
 .lib .tabrow button:first-child { padding-inline-start: var(--pad); }
@@ -130,6 +159,10 @@
   .nows { gap: 18px; }
   .nows li, .nows.one li { width: 480px; }
   .now .cv { width: 132px; }
+  .goal { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; padding: 20px 28px 26px; }
+  .goal header { grid-column: 1 / -1; }
+  .gl-run { align-self: center; margin: 0; padding: 0; border: 0; }
+  .gl-week .leaf { width: 40px; height: 56px; padding: 9px 7px; }
   .strip { gap: 24px; }
   .strip li { width: 150px; }
   .books.grid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 28px 32px; }
