@@ -8,8 +8,8 @@ import { closeAll } from './sheets.js';
 import { get, merge, onWrite, pack, places } from './store.js';
 import { $, fa, toast } from './util.js';
 
-// Public by nature: it stands in the address of Google's own page. While it is empty the site offers no sync.
-const CLIENT = '';
+// Public by nature: it stands in the address of Google's own page. Were it empty, the site would offer no sync.
+const CLIENT = '869019282256-67reit1bcjahqutlo4l23rpfuc87364s.apps.googleusercontent.com';
 const HELP = 'https://sync.jibibook.com', SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const API = 'https://www.googleapis.com/drive/v3/files', UP = 'https://www.googleapis.com/upload/drive/v3/files', NAME = 'jibibook.json';
 const HOME = 'https://jibibook.com/';
