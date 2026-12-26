@@ -30,7 +30,7 @@ async function connect() {
   const challenge = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
   location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
     client_id: CLIENT, redirect_uri: HOME, response_type: 'code', scope: SCOPE, access_type: 'offline', prompt: 'consent',
-    state, code_challenge: challenge, code_challenge_method: 'S256', hl: 'fa' })}`);
+    state, code_challenge: challenge, code_challenge_method: 'S256', hl: 'en' })}`);
 }
 // Back from Google, with a code or a refusal in the address. The address is cleaned at once, so reloading does not
 // send the same code twice.
