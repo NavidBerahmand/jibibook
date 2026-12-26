@@ -2,16 +2,15 @@
 // changes the goal. A day is drawn as a page whose lines are inked in as the time is read.
 
 import { openEl } from './sheets.js';
-import { days } from './stats.js';
-import { get, set } from './store.js';
+import { days, goal } from './stats.js';
+import { set } from './store.js';
 import { $, fa } from './util.js';
 
-const START = 10, STEP = 5, LEAST = 5, MOST = 240;  // minutes a day
+const STEP = 5, LEAST = 5, MOST = 240;  // minutes a day
 const PRESETS = [5, 10, 20, 30, 60];
 const READ = 60;  // seconds that make a day one of reading, whatever the goal; so changing the goal breaks no run of days
 const LETTERS = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
 
-const goal = () => get('goal', {}).min ?? START;
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const icon = (id) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = `<use href="#${id}"/>`; return s; };
 const two = (n) => String(n).padStart(2, '0');

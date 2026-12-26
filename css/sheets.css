@@ -154,7 +154,7 @@
 .tabrow button + button { border-inline-start: 1px solid color-mix(in srgb, var(--ink) 7%, transparent); }
 .tabrow [aria-selected="true"], .tabrow [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .tabrow :focus-visible { outline-offset: -3px; }
-/* The month as a calendar: the more was read on a day the darker it is, and today is the dark one */
+/* The month as a calendar: each day a disc, with a ring that closes as the day's reading reaches the goal; today is the dark one */
 .st-cal { margin: 0 0 20px; padding: 10px 10px 14px; background: var(--surface); }
 .st-cal header { display: flex; align-items: center; justify-content: space-between; }
 .st-cal h3 { margin: 0; padding: 0; font-size: 1.06rem; font-weight: 700; color: var(--ink); }
@@ -162,14 +162,17 @@
 #stPrev svg { transform: scaleX(-1); }
 .st-week, .st-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .st-week { margin: 10px 0 4px; text-align: center; font-size: .84rem; color: var(--muted); }
-.st-days button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 52px; padding: 2px 0; border-radius: 8px; line-height: 1.5;
-  background: color-mix(in srgb, var(--ink) calc(4% + var(--h) * 22%), var(--surface)); }
-.st-days b { font-size: 1rem; font-weight: 600; }
-.st-days span { min-height: 1.5em; font-size: .72rem; font-variant-numeric: tabular-nums; }
-.st-days :disabled { background: none; opacity: .4; }
-.st-days .today { background: var(--ink); color: var(--bg); }
-.st-days [aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--ink); }
+.st-days { row-gap: 8px; }
+.st-days button { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.st-days b { --in: var(--surface); --gap: var(--surface); display: grid; place-items: center; width: 100%; max-width: 46px; aspect-ratio: 1; border-radius: 50%; font-size: 1rem; font-weight: 600; line-height: 1;
+  background: radial-gradient(closest-side, var(--in) calc(100% - 6px), var(--gap) calc(100% - 5.5px) calc(100% - 3.5px), transparent calc(100% - 3px)),
+    conic-gradient(var(--ink) calc(var(--h) * 1turn), color-mix(in srgb, var(--ink) 14%, var(--surface)) 0); }
+.st-days span { min-height: 1.5em; font-size: .72rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.st-days :disabled { opacity: .4; }
+.st-days [aria-pressed="true"] b { --in: color-mix(in srgb, var(--ink) 18%, var(--surface)); }
+.st-days .today b { --in: var(--ink); color: var(--bg); }
 #stSay { margin-top: 12px; text-align: center; font-size: .92rem; }
+#stAim { margin-top: 2px; text-align: center; font-size: .8rem; color: var(--muted); }
 .st-body .rows { padding: 10px 4px 0; overflow: visible; }
 
 /* Customise */
