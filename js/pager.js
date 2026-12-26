@@ -18,7 +18,8 @@ const reader = $('reader'), vp = $('viewport'), flow = $('prose');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const MAX = 3;  // sections in the page at once
 let book = null, active = false, mode = 'slide', shape = '';
-let W = 0, H = 0, n = 1, step = 0, cur = 0, total = 1, anchor = 0;
+let W = 0, H = 0, top = 0, n = 1, step = 0, cur = 0, total = 1, anchor = 0;
+// H: the height of the text on a screen, and `top` the empty space over it, as much again lying below.
 // lo..hi: the sections in the page, each with its top-level nodes. meas: screens each section took at this size.
 // off: on a two-page spread, how far the pairing of columns into screens is shifted, so that a section coming in or
 // going before the text in view leaves the open spread as it was.
@@ -137,7 +138,7 @@ export function kAt(frac) {  // the word a fraction of the way through the book'
 // ---- where things are
 function columnOf(el) {
   const r = el.getBoundingClientRect(), f = flow.getBoundingClientRect();
-  if (mode === 'scroll') return Math.max(0, Math.floor((r.top - f.top) / H));
+  if (mode === 'scroll') return Math.max(0, Math.floor((r.top - f.top - top) / H));
   return Math.max(0, Math.floor((f.right - r.right + 1) / step));
 }
 const screenOf = (el) => (mode === 'scroll' ? columnOf(el) : Math.floor((columnOf(el) + off) / n));
@@ -156,22 +157,31 @@ function layout() {
   const s = settings.get();
   mode = s.turn;
   reader.dataset.turn = mode;
-  W = vp.clientWidth; H = vp.clientHeight;
-  const maxText = parseFloat(getComputedStyle(flow).fontSize) * 34;
+  W = vp.clientWidth;
+  const full = vp.clientHeight, em = parseFloat(getComputedStyle(flow).fontSize), maxText = em * 34, inset = Math.round((W < 600 ? 24 : 44) * s.margin);
+  n = mode !== 'scroll' && W >= 980 && W > full * 1.1 ? 2 : 1;
+  // An open spread has air over and under it even when full; five lines are the least there is.
+  H = Math.min(full, Math.max(Math.round(full * s.fill * (n === 2 ? .86 : 1)), Math.round(em * s.leading * 5)));
+  top = Math.round((full - H) / 2);
   flow.style.transition = 'none';
   if (mode === 'scroll') {
-    n = 1; step = H;
-    Object.assign(flow.style, { width: '', right: '', columnWidth: '', columnGap: '', transform: '', maxWidth: `${Math.round(maxText)}px` });
+    step = H;
+    Object.assign(flow.style, { width: '', right: '', columnWidth: '', columnGap: '', transform: '', maxWidth: `${Math.round(maxText + 2 * inset)}px` });
+    reader.style.setProperty('--side-in', `${inset}px`);
     reader.style.setProperty('--side', '0px');
   } else {
-    n = W >= 980 && W > H * 1.1 ? 2 : 1;
-    const side = Math.round((W < 600 ? 24 : 44) * s.margin);
-    const col = Math.floor(W / n), m = Math.max(side, Math.round((col - maxText) / 2));
-    step = col;
-    Object.assign(flow.style, { width: `${col - 2 * m}px`, right: `${m}px`, columnWidth: `${col - 2 * m}px`, columnGap: `${2 * m}px`, maxWidth: '' });
+    // m: the space at either side of the screen. Two pages have the same between them, and a little more, which
+    // keeps the next spread, and the letters that lean out of its lines, out of sight.
+    const m = n === 2 ? Math.round(Math.min(Math.max(W * .085 * s.margin, (W - em * 80) / 3), (W - em * 28) / 3))
+      : Math.max(inset, Math.round((W - maxText) / 2));
+    const col = Math.floor((W - (n + 1) * m) / n) - (n === 2 ? 6 : 0), gap = n === 2 ? W - 2 * m - 2 * col : 2 * m;
+    step = col + gap;
+    Object.assign(flow.style, { width: `${col}px`, right: `${m}px`, columnWidth: `${col}px`, columnGap: `${gap}px`, maxWidth: '' });
     reader.style.setProperty('--side', `${m}px`);
   }
-  flow.style.setProperty('--col-h', `${H}px`);
+  vp.style.setProperty('--col-h', `${H}px`);
+  vp.style.setProperty('--top', `${top}px`);
+  vp.classList.toggle('part', top > 0);
   const key = [shape, mode, W, H, n].join();
   if (key !== measKey) { measKey = key; meas = []; off = 0; }
   measure();
@@ -236,7 +246,7 @@ export function goK(k, anim = false) {
   if (s < lo || s > hi) { span(s, s); off = 0; measure(); }
   if (mode === 'scroll') {
     const r = book.entries[k].el.getBoundingClientRect();
-    vp.scrollTo({ top: vp.scrollTop + r.top - vp.getBoundingClientRect().top - 24, behavior: 'instant' });
+    vp.scrollTo({ top: vp.scrollTop + r.top - vp.getBoundingClientRect().top - top - 24, behavior: 'instant' });
     cur = Math.floor((vp.scrollTop + H * .3) / H);
     settle(k);
     return;
@@ -301,7 +311,7 @@ vp.addEventListener('scroll', () => {
 let sizeTimer = null;
 new ResizeObserver(() => { clearTimeout(sizeTimer); sizeTimer = setTimeout(relayout, 120); }).observe(vp);
 onApply((s) => {
-  const next = [s.font, s.size, s.weight, s.leading, s.margin, s.justify, s.turn, s.theme === 'bold'].join();
+  const next = [s.font, s.size, s.weight, s.leading, s.margin, s.justify, s.turn, s.fill].join();
   if (next === shape) return;
   const fontChanged = shape.split(',')[0] !== s.font;
   shape = next;

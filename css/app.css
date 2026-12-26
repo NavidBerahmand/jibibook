@@ -55,7 +55,7 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 
 /* Running text, in the reader and in the customise preview */
 .prose { font-family: var(--read-font, var(--ui)); font-size: var(--text-size); font-weight: var(--fw-text); line-height: var(--leading, 2.05); color: var(--text); }
-.prose p { text-align: var(--align, justify); margin: 0 0 .55em; orphans: 2; widows: 2; }
+.prose p { text-align: var(--align, justify); text-justify: inter-word; margin: 0 0 .55em; orphans: 2; widows: 2; }
 .prose p.c { text-align: center; font-weight: var(--fw-strong); margin: 1.2em 0; }
 /* A chapter starts a new page with its heading a third of the way down; --col-h is the page's height (pager.js).
    Padding, not margin: a margin at the top of a column is dropped. */

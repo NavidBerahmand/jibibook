@@ -67,8 +67,21 @@
 .all svg { width: 20px; height: 20px; margin-top: 8px; color: var(--accent); stroke-width: 2.2; }
 
 /* ---- every book, and the reader's library */
-.lib .seg { margin: 2px var(--pad) 20px; }
-.lib .seg button { font-size: .82rem; white-space: nowrap; }
+.lib .tabrow button { min-height: 48px; }
+.lib .tabrow button:first-child { padding-inline-start: var(--pad); }
+#libSeg button { flex: 1 0 auto; padding-inline: 10px; font-size: .88rem; }
+.lib .kinds { border-top: 1px solid var(--line); }
+.tabrow ~ .books:not(.reads) { margin-top: 20px; }
+/* Books being read, and those finished: a line each, how far along in a shaded column at its end */
+.books.reads { padding: 0; }
+.reads li { display: flex; border-bottom: 1px solid var(--line); }
+.reads a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 16px; min-height: 76px; padding: 10px var(--pad); }
+.reads a > svg { flex: none; }
+.reads .tx { min-width: 0; line-height: 1.7; }
+.reads b, .reads small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reads b { font-weight: var(--fw-strong); }
+.reads small { font-size: .88rem; color: var(--muted); }
+.reads .at { flex: none; width: 82px; background: color-mix(in srgb, var(--ink) 6%, transparent); font-variant-numeric: tabular-nums; }
 .shelf { display: flex; align-items: center; gap: 8px; width: calc(100% - var(--pad) * 2); margin: 0 var(--pad) 18px; padding: 10px 0; border-bottom: 1px solid var(--line); text-align: start; }
 .shelf b { font-size: 1.04rem; font-weight: 600; }
 .shelf span { flex: 1; font-size: .84rem; color: var(--muted); }
@@ -94,6 +107,10 @@
 
 @media (min-width: 560px) { .books.grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
 @media (min-width: 860px) {
+  .lib .tabrow, .books.reads { margin-inline: var(--pad); }
+  .lib .tabrow button:first-child { padding-inline-start: 16px; }
+  #libSeg button { flex: none; padding-inline: 16px; }
+  .reads a { padding-inline: 16px; }
   .lib { --pad: max(40px, calc((100vw - 1120px) / 2)); --head: 84px; --foot: 0px; padding-bottom: 60px; }
   .l-head h1 { font-size: 1.9rem; }
   .tabs { inset: 20px 50% auto auto; translate: 50% 0; z-index: 21; height: 44px; padding: 4px; border: 0; border-radius: 99px; background: var(--surface-2); }

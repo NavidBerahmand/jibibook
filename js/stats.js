@@ -63,16 +63,70 @@ function time(s) {
 const dateOf = new Intl.DateTimeFormat('fa-IR', { weekday: 'long', day: 'numeric', month: 'long' });
 const short = new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long' });
 
+// ---- the week, the month, the year and all of it, each with the parts it is made of. Weeks begin on Saturday; months
+// and years are those of the Persian calendar, reckoned day by day, so no length of a month has to be known here.
+const MONTHS = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+const persian = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', { year: 'numeric', month: 'numeric', day: 'numeric' });
+const weekday = new Intl.DateTimeFormat('fa-IR', { weekday: 'long' });
+function partsOf(date) {
+  const p = Object.fromEntries(persian.formatToParts(date).map(({ type, value }) => [type, parseInt(value, 10)]));
+  return { y: p.year ?? p.relatedYear, m: p.month, d: p.day };
+}
+const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
+const saturday = (d) => plus(d, -((d.getDay() + 1) % 7));
+let span = 0;
+function spansOf(all, now) {
+  const secs = {};
+  for (const r of all) secs[r.day] = (secs[r.day] ?? 0) + r.s;
+  const on = (d) => secs[dayOf(d)] ?? 0, today = partsOf(now), day = dayOf(now);
+  const first = saturday(now), week = Array.from({ length: 7 }, (_, i) => plus(first, i)).map((d) => ({ name: weekday.format(d), s: on(d), now: dayOf(d) === day }));
+  const month = [];
+  for (let d = plus(now, 1 - today.d); partsOf(d).m === today.m; d = plus(d, 1)) {
+    const n = partsOf(d).d;
+    if (!month.length || d.getDay() === 6) month.push({ from: n, s: 0 });
+    const w = month.at(-1);
+    w.to = n; w.s += on(d); w.now ||= dayOf(d) === day;
+  }
+  for (const w of month) w.name = w.from === w.to ? fa(w.from) : `${fa(w.from)} تا ${fa(w.to)}`;
+  const year = MONTHS.map((name, i) => ({ name, s: 0, now: i + 1 === today.m })), years = { [today.y]: 0 };
+  for (const [key, s] of Object.entries(secs)) {
+    const [y, m, d] = key.split('-').map(Number), p = partsOf(new Date(y, m - 1, d, 12));
+    years[p.y] = (years[p.y] ?? 0) + s;
+    if (p.y === today.y) year[p.m - 1].s += s;
+  }
+  return [
+    { tab: 'هفته', name: 'این هفته', note: '', here: 'امروز', parts: week },
+    { tab: 'ماه', name: 'این ماه', note: MONTHS[today.m - 1], here: 'این هفته', parts: month },
+    { tab: 'سال', name: 'امسال', note: fa(today.y), here: 'این ماه', parts: year },
+    { tab: 'کل', name: 'در کل', note: '', here: 'امسال', parts: Object.entries(years).map(([y, s]) => ({ name: fa(y), s, now: +y === today.y })).reverse() },
+  ];
+}
+export const week = () => time(sum(spansOf(rows(), new Date())[0].parts, 's'));
+function line(name, note, value, now) {
+  const d = el('div', now ? 'cur' : ''), dt = el('dt', '', name);
+  if (note) dt.append(' ', el('small', '', note));
+  d.append(dt, el('dd', '', value));
+  return d;
+}
+
 function paint() {
   const all = rows(), now = new Date();
   const days = Array.from({ length: DAYS }, (_, i) => {
     const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (DAYS - 1 - i), 12);
     return { date, s: sum(all.filter((r) => r.day === dayOf(date)), 's') };
   });
-  const figure = (name, value) => { const d = el('div', ''); d.append(el('span', '', name), el('b', '', value)); return d; };
   const speed = pace(), done = books.filter((b) => isDone(b.id)).length;
-  $('stNums').replaceChildren(figure('امروز', time(days.at(-1).s)), figure('هفت روز اخیر', time(sum(days.slice(-7), 's'))), figure('در مجموع', time(sum(all, 's'))),
-    figure('کتاب تمام‌شده', fa(done)), ...(speed ? [figure('سرعت خواندن شما', `${fa(speed)} کلمه در دقیقه`)] : []));
+  const spans = spansOf(all, now);
+  $('stSums').replaceChildren(...spans.map(({ name, note, parts }) => line(name, note, time(sum(parts, 's')))));
+  $('stSpan').replaceChildren(...spans.map(({ tab }, i) => {
+    const b = Object.assign(el('button', '', tab), { type: 'button' });
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(i === span));
+    b.addEventListener('click', () => { span = i; paint(); $('stSpan').children[i].focus({ preventScroll: true }); });
+    return b;
+  }));
+  $('stParts').replaceChildren(...spans[span].parts.map((p) => line(p.name, p.now && spans[span].here, p.s ? time(p.s) : '–', p.now)));
+  $('stNums').replaceChildren(line('کتاب تمام‌شده', '', fa(done)), ...(speed ? [line('سرعت خواندن شما', '', `${fa(speed)} کلمه در دقیقه`)] : []));
 
   // One bar a day, the days running from right to left as the text does; pointing at one, or a finger on it, reads it out.
   const top = Math.max(...days.map((d) => d.s)), total = `${time(sum(days, 's'))} در ${fa(DAYS)} روز اخیر`, say = $('stSay');

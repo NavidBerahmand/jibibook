@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f4efe5">
 <!-- Before the first paint, so a reader who chose dark never sees a flash of light; theme.js does the rest -->
-<script>try { const a = JSON.parse(localStorage['br.state']).settings.v.appearance; if (a === 'dark' || (a === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.rt = 'dark'; } catch {}</script>
+<script>try { const { appearance: a, page: p } = JSON.parse(localStorage['br.state']).settings.v; if (p && location.hash.startsWith('#book-') ? p !== 'paper' : a === 'dark' || (a === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.rt = 'dark'; } catch {}</script>
 <link rel="preload" href="fonts/kahroba-vf.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="js/app.js">
 <link rel="modulepreload" href="js/theme.js">
@@ -52,7 +52,7 @@
   <symbol id="i-toc" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5v17M12 8.5h4M12 12h4"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol>
   <symbol id="i-aa" viewBox="0 0 24 24"><path d="M3 18l4-11 4 11M4.5 14h5M13 18l3.5-9 3.5 9M14.2 15h4.6"/></symbol>
-  <symbol id="i-guide" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/><rect x="2.5" y="8" width="19" height="8" rx="2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 4v16" stroke-linejoin="miter"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v12M7.5 8L12 3.5 16.5 8M6 11.5H5v9h14v-9h-1"/></symbol>
   <symbol id="i-addhome" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
   <symbol id="i-lines" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
@@ -102,9 +102,10 @@
   </section>
 
   <section id="v-library" class="view" aria-label="کتابخانهٔ من" hidden>
-    <div class="seg" id="libSeg" role="tablist" aria-label="بخش‌های کتابخانه"></div>
     <button type="button" class="shelf" id="markedBtn" hidden><b>هایلایت‌ها و یادداشت‌ها</b><span id="markedBtnN"></span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
-    <button type="button" class="shelf" id="statsBtn" hidden><b>آمار خواندن</b><span></span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+    <button type="button" class="shelf" id="statsBtn" hidden><b>زمان خواندن</b><span id="statsBtnN"></span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+    <div class="tabrow" id="libSeg" role="tablist" aria-label="بخش‌های کتابخانه"></div>
+    <div class="tabrow kinds" id="libKind" role="group" aria-label="موضوع" hidden></div>
     <ul class="books" id="mine"></ul>
     <div class="nothing" id="empty" hidden><p id="emptyText"></p><button type="button" class="go-btn" id="emptyGo">دیدن همهٔ کتاب‌ها</button></div>
   </section>
@@ -256,17 +257,16 @@
   </footer>
   <button type="button" class="turn t-next" id="turnNext" aria-label="صفحهٔ بعد"><svg><use href="#i-chev"/></svg></button>
   <button type="button" class="turn t-prev" id="turnPrev" aria-label="صفحهٔ قبل"><svg><use href="#i-chev"/></svg></button>
-  <div class="guide" id="guide" hidden><span class="grip" aria-hidden="true"></span></div>
 </section>
 
 <div class="popmenu" id="more" role="menu" hidden>
   <div class="pm-top">
-    <button type="button" role="menuitem" id="mGuide"><svg><use href="#i-guide"/></svg>راهنمای خط</button>
+    <button type="button" role="menuitem" id="mLayout"><svg><use href="#i-lines"/></svg>چیدمان متن</button>
     <button type="button" role="menuitem" id="mShare"><svg><use href="#i-share"/></svg>اشتراک</button>
   </div>
   <button type="button" role="menuitem" id="mToc"><svg><use href="#i-toc"/></svg>فهرست</button>
   <button type="button" role="menuitem" id="mSearch"><svg><use href="#i-search"/></svg>جست‌وجو در کتاب</button>
-  <button type="button" role="menuitem" id="mThemes"><svg><use href="#i-aa"/></svg>تم‌ها و تنظیمات</button>
+  <button type="button" role="menuitem" id="mThemes"><svg><use href="#i-aa"/></svg>رنگ و تنظیمات</button>
 </div>
 
 <div class="sheet" id="toc" role="dialog" aria-modal="true" aria-labelledby="tocTitle" hidden>
@@ -322,10 +322,13 @@
   <div class="sh-card">
     <header class="sh-head">
       <button type="button" class="cbtn" data-close aria-label="بستن"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
-      <div><h2 id="statsH">آمار خواندن</h2></div>
+      <div><h2 id="statsH">زمان خواندن</h2></div>
     </header>
     <div class="sh-scroll st-body">
-      <div class="st-nums" id="stNums"></div>
+      <dl class="ledger" id="stSums"></dl>
+      <div class="tabrow" id="stSpan" role="tablist" aria-label="بازهٔ زمان"></div>
+      <dl class="ledger" id="stParts"></dl>
+      <dl class="ledger" id="stNums"></dl>
       <div class="st-chart">
         <p id="stSay" aria-live="polite"></p>
         <div class="st-bars" id="stBars" role="img"></div>
@@ -350,32 +353,32 @@
   </div>
 </div>
 
-<div class="panel" id="themes" role="dialog" aria-label="تم‌ها و تنظیمات" hidden>
+<div class="panel" id="themes" role="dialog" aria-label="رنگ و تنظیمات" hidden>
   <header class="pn-head">
     <button type="button" class="cbtn" data-close aria-label="بستن تنظیمات"><svg><use href="#i-x"/></svg></button>
-    <h2>تم‌ها و تنظیمات</h2>
+    <h2>رنگ و تنظیمات</h2>
   </header>
   <div class="pn-row">
     <div class="pill two">
       <button type="button" id="szDown" aria-label="حروف کوچک‌تر"><span class="a-sm">آ</span></button>
       <button type="button" id="szUp" aria-label="حروف بزرگ‌تر"><span class="a-lg">آ</span></button>
     </div>
-    <div class="pill two">
+    <div class="pill">
       <button type="button" id="turnBtn" aria-label="شیوهٔ ورق زدن" aria-haspopup="menu"><svg><use href="#i-turn"/></svg></button>
-      <button type="button" id="lookBtn" aria-label="روشن یا تیره" aria-haspopup="menu"><svg><use href="#i-sun"/></svg></button>
     </div>
   </div>
   <label class="light"><svg class="s" aria-hidden="true"><use href="#i-sun"/></svg><input type="range" id="light" min="0.45" max="1" step="0.01" aria-label="نور صفحه"><svg aria-hidden="true"><use href="#i-sun"/></svg></label>
-  <div class="tiles" id="tiles" role="radiogroup" aria-label="تم"></div>
-  <button type="button" class="wide" id="customBtn"><svg><use href="#i-gear"/></svg>سفارشی‌سازی</button>
+  <div class="tiles" id="tiles" role="radiogroup" aria-label="رنگ صفحه"></div>
+  <div class="fills" id="fills" role="radiogroup" aria-label="مقدار متن روی صفحه"></div>
+  <button type="button" class="wide" id="customBtn"><svg><use href="#i-gear"/></svg>چیدمان متن</button>
   <div class="popmenu sub" id="choice" role="menu" hidden></div>
 </div>
 
-<div class="sheet" id="custom" role="dialog" aria-modal="true" aria-label="سفارشی‌سازی تم" hidden>
+<div class="sheet" id="custom" role="dialog" aria-modal="true" aria-label="چیدمان متن" hidden>
   <div class="sh-card">
     <header class="sh-head">
       <button type="button" class="cbtn" data-close aria-label="بستن"><svg><use href="#i-x"/></svg></button>
-      <div><h2>سفارشی‌سازی تم</h2></div>
+      <div><h2>چیدمان متن</h2></div>
       <button type="button" class="cbtn ok" data-close aria-label="تأیید"><svg><use href="#i-check"/></svg></button>
     </header>
     <div class="preview prose" id="preview"></div>
@@ -387,11 +390,11 @@
       </div>
       <h3>چیدمان</h3>
       <div class="group">
-        <label class="g-row"><span>فاصلهٔ سطرها</span><input type="range" id="cLeading" min="1.6" max="2.6" step="0.05"></label>
-        <label class="g-row"><span>حاشیه‌ها</span><input type="range" id="cMargin" min="0.4" max="2" step="0.1"></label>
-        <button type="button" class="g-row sw-row" id="cJustify" role="switch" aria-checked="true"><span>تراز دوطرفه</span><span class="sw" aria-hidden="true"><i></i></span></button>
+        <div class="g-row step" id="cMargin" role="group" aria-label="فاصلهٔ متن از کناره‌ها"><span>فاصله از کناره‌ها</span></div>
+        <div class="g-row step" id="cLeading" role="group" aria-label="فاصلهٔ خطوط"><span>فاصلهٔ خطوط</span></div>
+        <button type="button" class="g-row sw-row" id="cJustify" role="switch" aria-checked="true"><span>متن جاستیفای</span><span class="sw" aria-hidden="true"><i></i></span></button>
       </div>
-      <button type="button" class="wide reset" id="cReset">بازنشانی تم</button>
+      <button type="button" class="wide reset" id="cReset">بازنشانی چیدمان</button>
     </div>
   </div>
 </div>
