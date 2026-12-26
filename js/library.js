@@ -2,7 +2,7 @@
 // best-known books of each kind, the books screen holds every book there is, the library only those the reader put there, and search
 // finds one. Tapping a book being read opens it where it was left; any other shows its sheet first.
 
-import { find, order, prepare, tally, byCount } from './catalog.js';
+import { byCount, find, formOf, kinds as kindsOf, order, prepare, tally } from './catalog.js';
 import { coverHTML } from './covers.js';
 import { onMark, openBook } from './book.js';
 import { onMarked, openMarked, setBooks, total } from './marked.js';
@@ -17,7 +17,6 @@ import { $, fa, toast } from './util.js';
 const TITLES = { home: 'خانه', books: 'همهٔ کتاب‌ها', library: 'کتابخانهٔ من', search: 'جست‌وجو' };
 const NOW = 5;   // books being read that get a card of their own at the top of the home screen
 const ROW = 10;  // books in a row on the home screen, before the tile that leads to the rest
-const KINDS = ['رمان', 'داستان بلند', 'داستان کوتاه', 'نمایشنامه', 'فیلم‌نامه', 'طنز', 'افسانه', 'مجموعه'];  // the order of the rows on the home screen; any other kind comes after
 const SORTS = { books: [['known', 'معروف‌ترین'], ['title', 'عنوان'], ['author', 'نویسنده']], library: [['recent', 'تازه‌ترین'], ['title', 'عنوان'], ['author', 'نویسنده']] };
 const VIEWS = [['grid', 'جلدها'], ['list', 'فهرست']];
 const SHELVES = [
@@ -126,8 +125,7 @@ function home() {
   }
   if (mine.length) out.push(strip('کتابخانهٔ من', mine, () => show('library', 'mine')));
   // Then a row for each kind of book, the best-known first.
-  const at = (name) => (KINDS.indexOf(name) + 1 || KINDS.length + 1);
-  for (const [value, n] of byCount(tally(books, 'shelf')).sort((a, b) => at(a[0]) - at(b[0]))) {
+  for (const [value, n] of kindsOf(books)) {
     out.push(strip(value, order(books.filter((b) => b.shelf === value), 'known'), () => show('books', { key: 'shelf', value }), n));
   }
   $('homeBody').replaceChildren(...out);
@@ -152,14 +150,14 @@ function fill(ul, list) {
 }
 function all() {
   const list = pick ? find(books, { by: pick }) : books;
-  $('shelfNow').textContent = pick?.value ?? 'همهٔ نویسندگان و موضوع‌ها';
+  $('shelfNow').textContent = pick?.value ?? 'همهٔ نویسندگان و دسته‌ها';
   $('shelfN').textContent = `${fa(list.length)} کتاب`;
   fill($('books'), order(list, get('bookSort', 'known')));
 }
 function library() {
   shelf ??= books.some((b) => isReading(b.id)) ? 'reading' : 'mine';
   const sort = get('libSort', 'recent'), [, , holds, none] = SHELVES.find((s) => s[0] === shelf);
-  const every = books.filter((b) => holds(b)), kinds = ledger() ? byCount(tally(every, 'shelf')).map(([name]) => name) : [];
+  const every = books.filter((b) => holds(b)), kinds = ledger() ? kindsOf(every).map(([name]) => name) : [];
   if (!kinds.includes(kind)) kind = null;
   const list = kind ? every.filter((b) => b.shelf === kind) : every;
   const latest = (b) => Math.max(readAt(b.id), shelf === 'mine' ? mineAt(b.id) : 0);
@@ -216,8 +214,8 @@ function shelfRow(to, name, n) {
   const here = !$('shelves').hidden && (pick?.key ?? null) === (to?.key ?? null) && (pick?.value ?? null) === (to?.value ?? null);
   return el('li', { className: here ? 'here' : '' }, go);
 }
-const names = (key) => byCount(tally(books, key)).map(([value, n]) => shelfRow({ key, value }, value, n));
-const everyName = () => [el('li', { className: 'cap', textContent: 'نویسندگان' }), ...names('author'), el('li', { className: 'cap', textContent: 'موضوع‌ها' }), ...names('shelf')];
+const names = (key) => (key === 'shelf' ? kindsOf(books) : byCount(tally(books, key))).map(([value, n]) => shelfRow({ key, value }, value, n));
+const everyName = () => [el('li', { className: 'cap', textContent: 'نویسندگان' }), ...names('author'), el('li', { className: 'cap', textContent: 'دسته‌ها' }), ...names('shelf')];
 function openShelves() {
   openEl($('shelves'), $('shelfBtn'));
   $('shelfList').replaceChildren(shelfRow(null, 'همهٔ کتاب‌ها', books.length), ...everyName());
@@ -291,7 +289,7 @@ export function open(list) {
   const p = new URLSearchParams(query ?? ''), key = ['author', 'shelf'].find((k) => p.get(k));
   const to = key ? 'books' : named ?? tab;  // before 0.10 an author's books were at #library?author=
   const at = scrolls[to];
-  show(to, key && p.get(key) !== pick?.value ? { key, value: p.get(key) } : undefined);
+  show(to, key && formOf(p.get(key)) !== pick?.value ? { key, value: key === 'shelf' ? formOf(p.get(key)) : p.get(key) } : undefined);
   scrollTo(0, at);
   scan();
 }
