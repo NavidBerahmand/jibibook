@@ -117,7 +117,6 @@ function line(name, note, value) {
 // The calendar shows the month that `shown`, any day of it, falls in; `picked` is the day whose time is read out under it.
 let shown = null, picked = null;
 const firstOf = (d) => plus(d, 1 - partsOf(d).d);
-const clock = (s) => { const m = Math.max(1, Math.round(s / 60)); return fa(`${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`); };
 function calendar(secs, now) {
   const first = firstOf(shown ?? now), { y, m } = partsOf(first), today = dayOf(now), aim = goal() * 60, list = [];
   for (let d = first; partsOf(d).m === m; d = plus(d, 1)) list.push({ d, key: dayOf(d), s: secs[dayOf(d)] ?? 0 });
@@ -129,8 +128,8 @@ function calendar(secs, now) {
   $('stNext').disabled = today <= list.at(-1).key;
   $('stDays').replaceChildren(...list.map(({ d, key, s }) => {
     const b = Object.assign(el('button', key === today ? 'today' : ''), { type: 'button', disabled: key > today });
-    b.append(el('b', '', fa(partsOf(d).d)), el('span', '', s ? clock(s) : ''));
-    b.style.setProperty('--h', Math.min(1, s / aim));
+    b.append(el('b', '', fa(partsOf(d).d)));
+    b.style.setProperty('--h', s >= aim ? 1.01 : s / aim);  // a little over, so that a closed ring shows no seam
     b.setAttribute('aria-label', `${dateOf.format(d)}${key === today ? '، امروز' : ''}: ${s ? time(s) : 'نخوانده‌اید'}${s >= aim ? '، به هدف رسیدید' : ''}`);
     b.setAttribute('aria-pressed', String(key === picked));
     b.addEventListener('click', () => {
