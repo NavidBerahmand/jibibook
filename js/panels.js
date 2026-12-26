@@ -20,7 +20,6 @@ $('mToc').addEventListener('click', () => openToc());
 $('mSearch').addEventListener('click', () => openSearch());
 $('mThemes').addEventListener('click', () => { renderThemes(); openEl($('themes'), $('moreBtn')); reader.classList.remove('chrome'); });
 $('mShare').addEventListener('click', () => { closeAll(); share({ title: book.title, text: `«${book.title}»، ${book.author}`, url: location.href }); });
-$('mLayout').addEventListener('click', () => openLayout($('moreBtn')));
 
 // ---- where the reader is
 document.addEventListener('reader:page', (e) => { page = e.detail; markState(); });
@@ -220,12 +219,12 @@ function choice(btn, items, key) {
 $('turnBtn').addEventListener('click', (e) => choice(e.currentTarget, TURNS, 'turn'));
 
 // ---- customise
-function openLayout(from) {
+function openLayout() {
   $('preview').textContent = textOf(book.entries, page.a, page.a + 45);
   renderCustom();
-  openEl($('custom'), from);
+  openEl($('custom'), $('moreBtn'));
 }
-$('customBtn').addEventListener('click', () => openLayout($('moreBtn')));
+$('customBtn').addEventListener('click', openLayout);
 // A row with a button either side of its value: [id, setting, least, most, step, how the value reads]
 const STEPS = [['cMargin', 'margin', .25, 3, .25, (x) => `٪${fa(Math.round(x * 100))}`], ['cLeading', 'leading', 1.45, 2.85, .1, (x) => fa(x.toFixed(2)).replace('.', '٫')]].map(([id, key, min, max, by, say]) => {
   const out = document.createElement('output');
