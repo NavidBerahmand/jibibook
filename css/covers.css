@@ -16,14 +16,13 @@
 .pb-seal { position: absolute; left: 0; bottom: 0; width: 13cqw; height: 13cqw; --lg-bg: #231f20; --lg-fg: #fff; }
 
 /* Wear: one pattern of creases and rubbed edges over every front, then a fine grain. Never flipped: the crease runs by
-   the right edge, where a Persian book's spine is. The pattern is laid three times, a hair apart, so its thin lines
-   still show on a phone's small fronts; under it the edges are darkened, as by handling. */
+   the right edge, where a Persian book's spine is. The pattern is laid twice, a hair apart, so its thin lines still
+   show on a phone's small fronts; under it the edges are a little darkened, as by handling. */
 .pb::before, .pb::after, .pb-text::before { content: ''; position: absolute; inset: 0; pointer-events: none; }
-.pb::before { z-index: 1;
-  background: url(../img/wear-cover.webp) 0 0 / 100% 100% no-repeat, url(../img/wear-cover.webp) .4px .3px / 100% 100% no-repeat,
-    url(../img/wear-cover.webp) -.4px -.3px / 100% 100% no-repeat, radial-gradient(115% 85% at 50% 48%, transparent 55%, rgb(35 30 22 / .34)); }
-.pb::after { z-index: 2; opacity: .5; mix-blend-mode: overlay; background: url(../img/grain.webp) center / cover; }
-/* Pale wear cannot be seen on the pale panel, so there the same pattern is printed dark, as dirt in the creases. */
-.pb-text::before { z-index: 1; inset: -100cqw -8cqw -8cqw; clip-path: inset(100cqw 0 0); background: #4a463c; opacity: .6;
-  -webkit-mask: url(../img/wear-cover.webp) 0 0 / 100% 100% no-repeat, url(../img/wear-cover.webp) .4px .3px / 100% 100% no-repeat;
-  mask: url(../img/wear-cover.webp) 0 0 / 100% 100% no-repeat, url(../img/wear-cover.webp) .4px .3px / 100% 100% no-repeat; }
+.pb::before { z-index: 1; opacity: .75;
+  background: url(../img/wear-cover.webp) 0 0 / 100% 100% no-repeat, url(../img/wear-cover.webp) .3px .2px / 100% 100% no-repeat,
+    radial-gradient(115% 85% at 50% 48%, transparent 60%, rgb(35 30 22 / .2)); }
+.pb::after { z-index: 2; opacity: .35; mix-blend-mode: overlay; background: url(../img/grain.webp) center / cover; }
+/* Pale wear cannot be seen on the pale panel, so there the same pattern is printed dark, faintly. */
+.pb-text::before { z-index: 1; inset: -100cqw -8cqw -8cqw; clip-path: inset(100cqw 0 0); background: #4a463c; opacity: .32;
+  -webkit-mask: url(../img/wear-cover.webp) 0 0 / 100% 100% no-repeat; mask: url(../img/wear-cover.webp) 0 0 / 100% 100% no-repeat; }
