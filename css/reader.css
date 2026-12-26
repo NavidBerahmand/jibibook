@@ -19,7 +19,7 @@ body:has(.reader:not([hidden])) { overflow: hidden; }
 :root[data-rt="dark"] #markBtn[aria-pressed="true"] { color: #e0b54a; }
 
 .ctitle { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.4; cursor: default; }
-#cTitle { max-width: 100%; font-size: .84rem; font-weight: var(--fw-strong); line-height: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .25s; }
+#cTitle { max-width: 100%; padding: 6px 12px; font-size: .84rem; font-weight: var(--fw-strong); line-height: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .25s; }
 
 .bar { grid-area: bar; position: relative; height: 4px; align-self: center; border-radius: 99px; cursor: pointer;
   background: color-mix(in srgb, var(--text) 13%, transparent); transition: opacity .25s; }
