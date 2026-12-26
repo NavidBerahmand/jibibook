@@ -12,10 +12,22 @@ export const fold = (s) => String(s ?? '').toLowerCase()
   .replace(/[۰-۹٠-٩]/g, (d) => d.charCodeAt(0) & 15);
 const words = (q) => fold(q).split(/\s+/).filter(Boolean);
 
+// The kinds of book, in the order they are shown. They go by the form of the writing alone, never its tone or subject,
+// so the catalogue's satire, legends and collections stand together under the last.
+const FORMS = ['رمان', 'داستان بلند', 'داستان کوتاه', 'نمایشنامه', 'فیلم‌نامه', 'نوشته‌های دیگر'];
+const OTHER = FORMS.at(-1);
+export const formOf = (shelf) => (['طنز', 'افسانه', 'مجموعه'].includes(shelf) ? OTHER : shelf);
+// Books whose length says more than the catalogue's subject does.
+const BY_ID = {
+  masakh: 'داستان بلند', 'alaviyeh-khanom': 'داستان بلند', 'masum-e-panjom': 'داستان بلند',
+  'sargozasht-e-kanduha': 'داستان بلند', 'khaneha-ye-shahr-e-rey': 'داستان بلند', 'kalate-nan': 'داستان کوتاه',
+};
+
 export const prepare = (books) => books.map((b) => ({
   ...b,
+  shelf: BY_ID[b.id] ?? formOf(b.shelf),
   authors: String(b.author ?? '').split(/[،,]| و /).map((a) => a.trim().replace(/^ترجمهٔ /, '')).filter(Boolean),  // a translator counts too
-  hay: fold([b.title, b.author, b.shelf].filter(Boolean).join(' ')),
+  hay: fold([b.title, b.author, b.shelf, BY_ID[b.id]].filter(Boolean).join(' ')),
 }));
 
 const FIELDS = {
@@ -52,6 +64,11 @@ export function tally(books, key) {
   for (const b of books) for (const v of FIELDS[key](b)) m.set(v, (m.get(v) ?? 0) + 1);
   return m;
 }
+// The kinds among these books with how many each holds, in the order of FORMS; any other comes after them.
+export const kinds = (books) => {
+  const at = ([name]) => (FORMS.indexOf(name) + 1 || FORMS.length + 1);
+  return byCount(tally(books, 'shelf')).sort((a, b) => at(a) - at(b));
+};
 export const byName = (m) => [...m].sort((a, b) => collator.compare(a[0], b[0]));
 // The heading a name is filed under in a long index: its first letter, with آ and ا together as a book's index
 // has them, and one heading for every name in Latin script.
