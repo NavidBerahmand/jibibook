@@ -60,6 +60,7 @@
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.6"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/></symbol>
   <symbol id="i-turn" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M15 12H9M11.5 9.5L9 12l2.5 2.5"/></symbol>
+  <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
@@ -199,14 +200,14 @@
           <button type="button" class="g-row act" id="sDriveOff">جدا کردن این دستگاه</button>
           <button type="button" class="g-row act red" id="sDriveWipe">پاک کردن نسخهٔ درایو</button>
         </div>
-        <p class="hint">جای شما در هر کتاب، نشانک‌ها، هایلایت‌ها، آمار خواندن و کتابخانه‌تان فقط در درایو خودتان می‌ماند. کتاب جیبی حساب کاربری ندارد، فایل‌های دیگر درایو را نمی‌بیند و چیزی از شما نگه نمی‌دارد. <a href="privacy.html">حریم خصوصی</a></p>
+        <p class="hint">جای شما در هر کتاب، نشانک‌ها، هایلایت‌ها، آمار خواندن، هدف روزانه و کتابخانه‌تان فقط در درایو خودتان می‌ماند. کتاب جیبی حساب کاربری ندارد، فایل‌های دیگر درایو را نمی‌بیند و چیزی از شما نگه نمی‌دارد. <a href="privacy.html">حریم خصوصی</a></p>
       </section>
       <h3>پشتیبان</h3>
       <div class="group">
         <button type="button" class="g-row act" id="sOut">گرفتن فایل پشتیبان</button>
         <button type="button" class="g-row act" id="sIn">بارگذاری فایل پشتیبان</button>
       </div>
-      <p class="hint">جای شما در هر کتاب، نشانک‌ها، هایلایت‌ها، آمار خواندن و کتابخانه‌تان در یک فایل، برای بردن به دستگاهی دیگر.</p>
+      <p class="hint">جای شما در هر کتاب، نشانک‌ها، هایلایت‌ها، آمار خواندن، هدف روزانه و کتابخانه‌تان در یک فایل، برای بردن به دستگاهی دیگر.</p>
       <input type="file" id="sFile" accept=".json,application/json" hidden>
       <div class="group last">
         <button type="button" class="g-row go-row" id="sAbout"><span>دربارهٔ کتاب جیبی</span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -225,6 +226,9 @@
     <div class="sh-scroll ab">
       <div class="ab-top"><svg aria-hidden="true"><use href="#i-logo"/></svg><b>کتاب جیبی</b></div>
       <p>کتاب جیبی یک کتابخوان ساده برای رمان، داستان کوتاه، نمایش‌نامه و فیلم‌نامهٔ فارسی است. کتاب را باز کنید و بخوانید، بی‌هیچ چیز اضافی. هر کتاب را می‌توانید دانلود کنید تا بدون اینترنت هم باز شود، یا فایل EPUB آن را برای Books و کتابخوان‌های دیگر بگیرید.</p>
+
+      <h3>زمان باقی‌مانده با سرعت خود شما</h3>
+      <p>پایین صفحهٔ کتاب می‌بینید که تا پایان فصل یا کتاب چقدر مانده است. این زمان اول با سرعت ۲۰۰ کلمه در دقیقه حساب می‌شود. بعد از حدود ده دقیقه خواندن، کتاب جیبی سرعت خود شما را از روی ورق زدنتان یاد می‌گیرد و زمان را با آن حساب می‌کند. مکث‌های بیشتر از پنج دقیقه و صفحه‌هایی که از رویشان می‌پرید، خواندن به حساب نمی‌آیند.</p>
 
       <h3>متن‌ها چطور آماده شده‌اند</h3>
       <ol>
@@ -336,6 +340,22 @@
   </div>
 </div>
 
+<div class="sheet" id="goal" role="dialog" aria-modal="true" aria-labelledby="goalH" hidden>
+  <div class="sh-card low">
+    <header class="sh-head">
+      <button type="button" class="cbtn" data-close aria-label="بستن"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      <div><h2 id="goalH">هدف روزانه</h2></div>
+    </header>
+    <div class="groups">
+      <div class="group">
+        <div class="g-row step"><span>هر روز</span><button type="button" id="glLess" aria-label="کمتر">−</button><output id="glOut" aria-live="polite"></output><button type="button" id="glMore" aria-label="بیشتر">+</button></div>
+        <div class="g-row"><div class="fonts" id="glSet" role="radiogroup" aria-label="هدف‌های آماده، به دقیقه"></div></div>
+      </div>
+      <p class="hint">زمان خواندن خودش حساب می‌شود، وقتی کتابی باز است و ورق می‌زنید.</p>
+    </div>
+  </div>
+</div>
+
 <div class="sheet" id="stats" role="dialog" aria-modal="true" aria-labelledby="statsH" hidden>
   <div class="sh-card">
     <header class="sh-head">
@@ -353,7 +373,7 @@
         <p class="st-axis" aria-hidden="true"><span id="stFrom"></span><span>امروز</span></p>
       </div>
       <ul class="rows" id="stBooks"></ul>
-      <p class="hint">این آمار روی همین دستگاه است، و اگر گوگل درایو خودتان را وصل کرده باشید، در آن. جای دیگری فرستاده نمی‌شود. مکث‌های بیشتر از پنج دقیقه حساب نمی‌شوند.</p>
+      <p class="hint">این آمار روی همین دستگاه است، و اگر گوگل درایو خودتان را وصل کرده باشید، در آن. جای دیگری فرستاده نمی‌شود. مکث‌های بیشتر از پنج دقیقه حساب نمی‌شوند. بعد از حدود ده دقیقه خواندن، زمان باقی‌ماندهٔ کتاب‌ها با سرعت خود شما حساب می‌شود.</p>
       <button type="button" class="wide reset" id="stClear">پاک کردن آمار</button>
     </div>
   </div>
