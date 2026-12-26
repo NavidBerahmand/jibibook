@@ -6,6 +6,8 @@
 !/manifest.webmanifest
 !/sw.js
 !/CNAME
+!/privacy.html
+!/worker/
 !/css/
 !/js/
 !/fonts/

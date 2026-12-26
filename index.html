@@ -21,6 +21,7 @@
 <link rel="modulepreload" href="js/theme.js">
 <link rel="modulepreload" href="js/edges.js">
 <link rel="modulepreload" href="js/store.js">
+<link rel="modulepreload" href="js/sync.js">
 <link rel="modulepreload" href="js/update.js">
 <link rel="modulepreload" href="js/util.js">
 <link rel="modulepreload" href="js/library.js">
@@ -91,6 +92,14 @@
       <p id="installHow" aria-live="polite">کتاب جیبی را مثل یک برنامه نصب کنید.</p>
       <button type="button" class="go-btn" id="installGo">نصب</button>
       <button type="button" class="ib" id="installNo" aria-label="بستن"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </aside>
+    <aside class="install drive" id="drive" aria-labelledby="driveH" hidden>
+      <div>
+        <b id="driveH">ادامهٔ کتاب روی دستگاه‌های دیگرتان</b>
+        <p>اختیاری است. جای خواندن و هایلایت‌هایتان فقط در گوگل درایو خودتان می‌ماند.</p>
+        <button type="button" class="go-btn" id="driveGo">ذخیره در گوگل درایو من</button>
+      </div>
+      <button type="button" class="ib" id="driveNo" aria-label="بستن"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     </aside>
     <div id="homeBody"></div>
     <p class="site-ver" id="siteVer"></p>
@@ -182,6 +191,16 @@
         <button type="button" class="g-row act" id="sKeepAll">دانلود همهٔ کتاب‌ها</button>
         <button type="button" class="g-row act red" id="sDropAll">حذف دانلودها</button>
       </div>
+      <section id="sDrive" hidden>
+        <h3>همهٔ دستگاه‌ها (اختیاری)</h3>
+        <div class="group">
+          <p class="g-row" id="sDriveNow" aria-live="polite"></p>
+          <button type="button" class="g-row act" id="sDriveGo"></button>
+          <button type="button" class="g-row act" id="sDriveOff">جدا کردن این دستگاه</button>
+          <button type="button" class="g-row act red" id="sDriveWipe">پاک کردن نسخهٔ درایو</button>
+        </div>
+        <p class="hint">جای شما در هر کتاب، نشانک‌ها، هایلایت‌ها، آمار خواندن و کتابخانه‌تان فقط در درایو خودتان می‌ماند. کتاب جیبی حساب کاربری ندارد، فایل‌های دیگر درایو را نمی‌بیند و چیزی از شما نگه نمی‌دارد. <a href="privacy.html">حریم خصوصی</a></p>
+      </section>
       <h3>پشتیبان</h3>
       <div class="group">
         <button type="button" class="g-row act" id="sOut">گرفتن فایل پشتیبان</button>
@@ -227,7 +246,7 @@
       <p>این مقایسه هم کار هوش مصنوعی بود و فقط چند صفحه از هر کتاب را دید، پس عدد واقعی می‌تواند بیشتر باشد. در کتاب‌هایی که اسکن کم‌رنگ یا حروف خیلی ریز دارند، مثل «وغ‌وغ ساهاب» و «نوشته‌های پراکنده»، احتمال غلط بیشتر است.</p>
 
       <h3>حریم خصوصی</h3>
-      <p>کتاب جیبی ثبت‌نام، تبلیغ، کوکی و آمارگیر ندارد. جای شما در کتاب‌ها، نشانک‌ها، هایلایت‌ها، آمار خواندن و کتاب‌های دانلودشده فقط روی دستگاه خودتان می‌ماند. با پاک کردن داده‌های مرورگر، این‌ها هم پاک می‌شوند. برای نگه داشتنشان از «تنظیمات» فایل پشتیبان بگیرید.</p>
+      <p>کتاب جیبی ثبت‌نام، تبلیغ، کوکی و آمارگیر ندارد. جای شما در کتاب‌ها، نشانک‌ها، هایلایت‌ها، آمار خواندن و کتاب‌های دانلودشده فقط روی دستگاه خودتان می‌ماند. با پاک کردن داده‌های مرورگر، این‌ها هم پاک می‌شوند. برای نگه داشتنشان از «تنظیمات» فایل پشتیبان بگیرید، یا اگر خواستید آن‌ها را در گوگل درایو خودتان ذخیره کنید تا روی همهٔ دستگاه‌هایتان یکی باشند. در این صورت هم فقط در درایو شما می‌مانند و ما چیزی نگه نمی‌داریم. <a href="privacy.html">توضیح کامل</a></p>
 
       <h3>گزارش غلط و پیشنهاد</h3>
       <p>اگر غلطی دیدید یا پیشنهادی داشتید، <a href="https://github.com/NavidBerahmand/jibibook/issues" target="_blank" rel="noopener">این‌جا بنویسید</a>.</p>
@@ -334,7 +353,7 @@
         <p class="st-axis" aria-hidden="true"><span id="stFrom"></span><span>امروز</span></p>
       </div>
       <ul class="rows" id="stBooks"></ul>
-      <p class="hint">این آمار فقط روی همین دستگاه است و جایی فرستاده نمی‌شود. مکث‌های بیشتر از پنج دقیقه حساب نمی‌شوند.</p>
+      <p class="hint">این آمار روی همین دستگاه است، و اگر گوگل درایو خودتان را وصل کرده باشید، در آن. جای دیگری فرستاده نمی‌شود. مکث‌های بیشتر از پنج دقیقه حساب نمی‌شوند.</p>
       <button type="button" class="wide reset" id="stClear">پاک کردن آمار</button>
     </div>
   </div>

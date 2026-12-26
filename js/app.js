@@ -8,11 +8,12 @@ import { begin, end } from './stats.js';
 import { install } from './install.js';
 import { isKept, keep, keepCovers } from './offline.js';
 import { closeAll } from './sheets.js';
+import { onMoved, start } from './sync.js';
 import { look, update } from './update.js';
 import { $, fa, toast } from './util.js';
 
 // Shown small in the settings, as in سُرایش. Bump it with every release.
-const VERSION = '0.17.3';
+const VERSION = '0.19.0';
 $('ver').textContent = $('abVer').textContent = `نسخهٔ ${fa(VERSION)}`;
 $('siteVer').textContent = fa(VERSION);
 history.scrollRestoration = 'manual';
@@ -102,6 +103,14 @@ function route() {
   if (m) showBook(m[1], m[2] && +m[2]); else showLibrary();
 }
 addEventListener('hashchange', route);
+// The book in view was read further on another device: goes there, with the arrow leading back.
+onMoved(async (id, k) => {
+  if (!R || $('reader').hidden || $('cTitle').dataset.id !== id) return;
+  const { jump } = await R;
+  jump.jump(k);
+  toast('رفتیم به جایی که در دستگاه دیگر بودید');
+});
+start();
 $('close').addEventListener('click', () => { if (inside) history.back(); else location.replace('#home'); });
 route();
 install(VERSION);

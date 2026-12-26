@@ -43,6 +43,13 @@
 .install .tap svg { width: 1.35em; height: 1.35em; margin-right: .2em; vertical-align: -.3em; color: var(--accent); }
 .install small { display: block; margin-top: 4px; font-size: .78rem; color: var(--muted); }
 
+/* The offer to keep one's place in one's own Google Drive: words, then the button under them */
+.drive { align-items: flex-start; padding: 14px 16px; }
+.drive > div { flex: 1; }
+.drive b { font-weight: 700; }
+.drive p { margin: 2px 0 10px; color: var(--ink-soft); }
+.drive .ib { margin: -6px 0 0 -8px; }
+
 /* The books being read, a card each, moved aside with a finger; the edge of the next one shows there is more */
 .nows { display: flex; gap: 12px; margin: 0; padding: 4px var(--pad) 8px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--pad); scrollbar-width: none; }
 .nows::-webkit-scrollbar { display: none; }
