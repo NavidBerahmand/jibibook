@@ -5,7 +5,7 @@
 .pb, .cv { border-radius: 3% 1.625% 1.25% 2.25% / 1.875% 1% .775% 1.425%; }  /* worn, no two corners alike */
 .cv { display: block; aspect-ratio: 4.25 / 6.87; }  /* a mass-market paperback */
 
-.pb { position: relative; width: 100%; height: 100%; container-type: size; overflow: hidden; background: #dde1da; color: #231f20; text-align: start; }
+.pb { position: relative; width: 100%; height: 100%; container-type: size; isolation: isolate; overflow: hidden; background: #b4bab0; color: #231f20; text-align: start; }
 .pb-art { display: block; width: 100%; height: auto; aspect-ratio: 1; background: #242622; }
 .pb-text { position: absolute; inset: 100cqw 8cqw 8cqw; padding-top: 7cqw; }
 .pb-title { margin: 0; font: 800 11.9cqw/1.25 var(--ui); word-spacing: .07em; text-wrap: balance; }
@@ -23,6 +23,6 @@
   background: url(../img/wear-cover.webp) 0 0 / 100% 100% no-repeat, url(../img/wear-cover.webp) .3px .2px / 100% 100% no-repeat,
     radial-gradient(115% 85% at 50% 48%, transparent 60%, rgb(35 30 22 / .2)); }
 .pb::after { z-index: 2; opacity: .35; mix-blend-mode: overlay; background: url(../img/grain.webp) center / cover; }
-/* Pale wear cannot be seen on the pale panel, so there the same pattern is printed dark, faintly. */
-.pb-text::before { z-index: 1; inset: -100cqw -8cqw -8cqw; clip-path: inset(100cqw 0 0); background: #4a463c; opacity: .32;
-  -webkit-mask: url(../img/wear-cover.webp) 0 0 / 100% 100% no-repeat; mask: url(../img/wear-cover.webp) 0 0 / 100% 100% no-repeat; }
+/* The panel is inked a shade darker than its paper, so the paper shows pale where the ink has come off: its own
+   pattern of cracks, scratches and rubbed edges, laid under the words to keep them whole. */
+.pb-text::before { z-index: -1; inset: 0 -8cqw -8cqw; background: url(../img/wear-panel.webp) center / 100% 100% no-repeat; }
