@@ -12,7 +12,7 @@ import { look, update } from './update.js';
 import { $, fa, toast } from './util.js';
 
 // Shown small in the settings, as in سُرایش. Bump it with every release.
-const VERSION = '0.16.1';
+const VERSION = '0.17.0';
 $('ver').textContent = $('abVer').textContent = `نسخهٔ ${fa(VERSION)}`;
 $('siteVer').textContent = fa(VERSION);
 history.scrollRestoration = 'manual';

@@ -1,5 +1,5 @@
-// The app outside a book: four screens under one bar. Home goes on with what is being read and shows each writer's
-// best-known books, the books screen holds every book there is, the library only those the reader put there, and search
+// The app outside a book: four screens under one bar. Home goes on with what is being read and shows the
+// best-known books of each kind, the books screen holds every book there is, the library only those the reader put there, and search
 // finds one. Tapping a book being read opens it where it was left; any other shows its sheet first.
 
 import { find, order, prepare, tally, byCount } from './catalog.js';
@@ -17,6 +17,7 @@ import { $, fa, toast } from './util.js';
 const TITLES = { home: 'خانه', books: 'همهٔ کتاب‌ها', library: 'کتابخانهٔ من', search: 'جست‌وجو' };
 const NOW = 5;   // books being read that get a card of their own at the top of the home screen
 const ROW = 10;  // books in a row on the home screen, before the tile that leads to the rest
+const KINDS = ['رمان', 'داستان بلند', 'داستان کوتاه', 'نمایشنامه', 'فیلم‌نامه', 'طنز', 'افسانه', 'مجموعه'];  // the order of the rows on the home screen; any other kind comes after
 const SORTS = { books: [['known', 'معروف‌ترین'], ['title', 'عنوان'], ['author', 'نویسنده']], library: [['recent', 'تازه‌ترین'], ['title', 'عنوان'], ['author', 'نویسنده']] };
 const VIEWS = [['grid', 'جلدها'], ['list', 'فهرست']];
 const SHELVES = [
@@ -124,13 +125,10 @@ function home() {
     out.push(row);
   }
   if (mine.length) out.push(strip('کتابخانهٔ من', mine, () => show('library', 'mine')));
-  // Then every writer's row, the best-known book first and all their works behind the last tile. A joint or translated
-  // book stands in the row of the name with the most books.
-  const seen = new Set();
-  for (const [author, n] of byCount(tally(books, 'author'))) {
-    const own = order(books.filter((b) => !seen.has(b.id) && b.authors.includes(author)), 'known');
-    own.forEach((b) => seen.add(b.id));
-    if (own.length) out.push(strip(author, own, () => show('books', { key: 'author', value: author }), n));
+  // Then a row for each kind of book, the best-known first.
+  const at = (name) => (KINDS.indexOf(name) + 1 || KINDS.length + 1);
+  for (const [value, n] of byCount(tally(books, 'shelf')).sort((a, b) => at(a[0]) - at(b[0]))) {
+    out.push(strip(value, order(books.filter((b) => b.shelf === value), 'known'), () => show('books', { key: 'shelf', value }), n));
   }
   $('homeBody').replaceChildren(...out);
 }
@@ -138,8 +136,8 @@ function strip(title, list, go, works = 0) {
   const head = el('button', { type: 'button', className: 'sec' }, el('h2', { textContent: title }), icon('i-chev'));
   head.addEventListener('click', go);
   const tiles = list.slice(0, ROW).map((b) => el('li', {}, front(b)));
-  if (works) {
-    const all = el('button', { type: 'button', className: 'all' }, el('b', { textContent: 'همهٔ آثار' }), el('span', { textContent: title }), el('small', { textContent: `${fa(works)} کتاب` }), icon('i-chev'));
+  if (works > ROW) {
+    const all = el('button', { type: 'button', className: 'all' }, el('b', { textContent: 'همه' }), el('span', { textContent: title }), el('small', { textContent: `${fa(works)} کتاب` }), icon('i-chev'));
     all.addEventListener('click', go);
     tiles.push(el('li', {}, all));
   }
