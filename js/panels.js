@@ -2,7 +2,7 @@
 // themes and settings, the sheet for the layout of the text and the bookmark button.
 
 import { get, onChange, set } from './store.js';
-import { FILLS, FONTS, PAGES, pageOf, settings, TURNS } from './theme.js';
+import { FILLS, FONTS, PAGES, pageOf, settings, SPREADS, TURNS } from './theme.js';
 import * as pager from './pager.js';
 import { jump } from './jump.js';
 import * as select from './select.js';
@@ -186,6 +186,14 @@ function renderThemes() {
     b.addEventListener('click', () => { settings.set({ fill }); renderThemes(); });
     return b;
   }));
+  $('spread').hidden = s.turn === 'scroll' || !pager.wide();
+  $('spread').replaceChildren(...SPREADS.map(([pages, name]) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: name });
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', String(s.pages === pages));
+    b.addEventListener('click', () => { settings.set({ pages }); renderThemes(); $('spread').querySelector('[aria-checked="true"]').focus({ preventScroll: true }); });
+    return b;
+  }));
   $('light').value = s.light;
   const i = SIZES.indexOf(s.size);
   $('szDown').disabled = i === 0;
@@ -210,7 +218,7 @@ function choice(btn, items, key) {
     b.setAttribute('aria-checked', String(s[key] === id));
     b.innerHTML = '<span></span><svg aria-hidden="true"><use href="#i-check"/></svg>';
     b.firstChild.textContent = name;
-    b.addEventListener('click', () => { settings.set({ [key]: id }); menu.hidden = true; });
+    b.addEventListener('click', () => { settings.set({ [key]: id }); menu.hidden = true; renderThemes(); });
     menu.append(b);
   }
   menu.style.setProperty('--x', `${btn.getBoundingClientRect().left - $('themes').getBoundingClientRect().left}px`);
