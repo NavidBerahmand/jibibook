@@ -11,4 +11,4 @@
 .c-green, .hl-green { --hl-solid: #8cc677; --hl: rgb(140 198 119 / .4); }
 .c-blue, .hl-blue { --hl-solid: #79ade3; --hl: rgb(121 173 227 / .4); }
 .c-pink, .hl-pink { --hl-solid: #ec8db2; --hl: rgb(236 141 178 / .4); }
-:root[data-rt="dark"] .hl { --hl: color-mix(in srgb, var(--hl-solid) 34%, transparent); }
+:root[data-rt="dark"] .inks i { --hl: color-mix(in srgb, var(--hl-solid) 34%, transparent); }

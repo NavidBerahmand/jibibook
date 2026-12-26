@@ -28,6 +28,7 @@ export function paint() {
       if (h.note && k === h.b) el.classList.add('noted');
     }
   }
+  reink();
 }
 onChange(paint);
 
@@ -43,6 +44,67 @@ function span(range) {
   while (lo < hi) { const m = (lo + hi + 1) >> 1; if (side(m, false) <= 0) lo = m; else hi = m - 1; }
   return side(a, true) === 0 || side(a, false) === 0 || a < lo ? [a, lo] : null;
 }
+
+// ---- the colour behind highlighted and selected words. Each word is an element of its own, and colouring those leaves
+// hairlines between them; Safari also leaves out the stretched spaces of a selected justified line. So one box is drawn
+// for each line, behind the text, in a layer that lies in the text and moves with it. The browser's own colour for a
+// selection is off where there is a mouse (reader.css); on a phone the system draws the selection itself.
+const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+const [inks, wash] = ['inks', 'wash'].map((className) => {
+  const d = Object.assign(document.createElement('div'), { className });
+  d.setAttribute('aria-hidden', 'true');
+  return d;
+});
+// Words a..b as one box a line: { left, right, top, bottom }. `range`, if given, may cut the first and the last word.
+// `full` boxes are as tall as the line and touch the next; others are as tall as the letters.
+function lineBoxes(a, b, full, range) {
+  const lines = [];
+  let p = null, tall = 0, line = null;
+  for (let k = a; k <= b; k++) {
+    const el = book.entries[k]?.el, t = el?.firstChild;
+    if (!t) { line = null; continue; }
+    if (el.parentNode !== p) { p = el.parentNode; tall = parseFloat(getComputedStyle(p).lineHeight); line = null; }
+    const part = document.createRange();
+    part.selectNodeContents(t);
+    if (range?.startContainer === t) part.setStart(t, range.startOffset);
+    if (range?.endContainer === t) part.setEnd(t, range.endOffset);
+    for (const r of part.getClientRects()) {
+      if (!r.width) continue;
+      const mid = (r.top + r.bottom) / 2, half = full ? tall / 2 : r.height / 2;
+      // The same line goes on to the left; anything else is the next line, or the next page.
+      if (line && Math.abs(line.mid - mid) < tall / 2 && r.left < line.right && r.right > line.left - tall * 4) {
+        line.left = Math.min(line.left, r.left); line.right = Math.max(line.right, r.right);
+      } else lines.push(line = { mid, left: r.left, right: r.right, top: mid - half, bottom: mid + half });
+    }
+  }
+  // Lines that touch share an edge, on a whole pixel, so nothing shows between them.
+  lines.forEach((l, i) => {
+    const up = lines[i - 1];
+    l.top = full && up && Math.abs(up.bottom - l.top) < 2 ? up.bottom : Math.round(l.top);
+    l.bottom = Math.round(l.bottom); l.left = Math.floor(l.left); l.right = Math.ceil(l.right);
+  });
+  return lines;
+}
+function fill(layer, sets) {  // sets: [[className, boxes], ...]
+  if (!sets.length) { layer.remove(); return; }
+  if (layer.parentNode !== prose) prose.prepend(layer);
+  const from = layer.getBoundingClientRect();
+  layer.replaceChildren(...sets.flatMap(([className, boxes]) => boxes.map((l) => {
+    const i = Object.assign(document.createElement('i'), { className });
+    i.style.cssText = `left:${l.left - from.left}px;top:${l.top - from.top}px;width:${l.right - l.left}px;height:${l.bottom - l.top}px`;
+    return i;
+  })));
+}
+function drawInks() { if (book) fill(inks, list().map((h) => [`hl-${h.color}`, lineBoxes(h.a, h.b)]).filter(([, boxes]) => boxes.length)); }
+function drawWash() {
+  const sel = getSelection(), r = mouse.matches && book && !sel.isCollapsed && sel.rangeCount ? sel.getRangeAt(0) : null;
+  const words = r && r.intersectsNode(prose) && span(r);
+  fill(wash, words ? [['', lineBoxes(...words, true, r)]] : []);
+}
+const soonDrawn = (draw) => { let due = 0; return () => { due ||= requestAnimationFrame(() => { due = 0; draw(); }); }; };
+const reink = soonDrawn(drawInks), rewash = soonDrawn(drawWash);
+document.addEventListener('selectionchange', rewash);
+document.addEventListener('reader:page', () => { reink(); rewash(); });  // comes after every new layout too
 
 const touch = matchMedia('(pointer: coarse)');
 let dragging = false, timer = null;
@@ -82,12 +144,15 @@ const dots = COLORS.map(([color, name]) => {
 });
 $('dots').append(...dots);
 
+// The highlights the bar would remove: the one tapped, or every one the selected words touch.
+const touched = () => list().filter((h) => (cur.id ? h.id === cur.id : h.b >= cur.a && h.a <= cur.b));
+
 function show(at) {
-  const h = cur.id && byId(cur.id);
+  const had = touched(), h = had.length === 1 ? had[0] : null;
   dots.forEach((d, i) => d.setAttribute('aria-pressed', String(h?.color === COLORS[i][0])));
   $('selNote').textContent = h?.note ?? '';
   $('selNote').hidden = !h?.note;
-  $('selDel').hidden = !h;
+  $('selDel').hidden = !had.length;
   bar.hidden = false;
   bar.classList.toggle('foot', touch.matches);
   if (touch.matches) { bar.style.top = bar.style.left = ''; return; }
@@ -113,7 +178,7 @@ function mark(color) {
   return h.id;
 }
 $('selCopy').addEventListener('click', () => { if (cur) { copy(textOf(book.entries, cur.a, cur.b)); done(); } });
-$('selDel').addEventListener('click', () => { if (cur?.id) { const { id } = cur; save(list().filter((h) => h.id !== id)); done(); } });
+$('selDel').addEventListener('click', () => { if (cur) { const gone = touched(); save(list().filter((h) => !gone.includes(h))); done(); } });
 
 // ---- the note, kept as it is typed so that no way of closing the sheet loses it
 let noting = null;

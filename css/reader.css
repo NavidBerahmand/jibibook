@@ -68,9 +68,18 @@ body:has(.reader:not([hidden])) { overflow: hidden; }
    vanished on a phone, so nothing in these rules depends on how a browser resolves them inside ::selection. */
 .prose ::selection { background: rgb(95 101 73 / .38); color: inherit; }
 :root[data-rt="dark"] .prose ::selection { background: rgb(179 185 150 / .42); }
+/* With a mouse, the words' own colour gives way to a box a line (select.js) */
+@media (hover: hover) and (pointer: fine) {
+  :root .prose :is(p, .w, .sp):not(.mk, .end, .tp *)::selection { background: transparent; }
+}
+.wash, .inks { position: absolute; z-index: -1; top: 0; left: 0; width: 0; height: 0; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.inks { z-index: -2; }
+.wash i, .inks i { position: absolute; background: var(--hl); }
+.wash i { background: rgb(95 101 73 / .38); }
+:root[data-rt="dark"] .wash i { background: rgb(179 185 150 / .42); }
 
-/* Highlights: words and the spaces between them */
-.hl { background: var(--hl); border-radius: 0; cursor: pointer; }
+/* Highlights: words and the spaces between them; their colour is drawn behind them, a box a line (select.js) */
+.hl { cursor: pointer; }
 .hl.noted { position: relative; }
 .hl.noted::after { content: ''; position: absolute; left: -3px; top: .32em; width: 7px; height: 7px; border-radius: 50%; background: var(--hl-solid); box-shadow: 0 0 0 1.5px var(--page); }
 .w.flash { animation: flash 1.7s ease-out; }

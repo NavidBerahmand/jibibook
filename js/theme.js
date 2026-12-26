@@ -30,7 +30,10 @@ let reading = false;
 export function setPage(on) { reading = on; root.classList.toggle('reading', on); apply(); }
 const shade = (hex, by) => `rgb(${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * by)).join(' ')})`;
 function tint() {
-  const css = getComputedStyle(root), { light } = settings.get(), of = (k, by) => shade(css.getPropertyValue(k).trim(), by);
+  const css = getComputedStyle(root);
+  // Safari may run this before the styles are in; there is nothing to shade yet.
+  if (!css.getPropertyValue('--page')) { addEventListener('load', tint, { once: true }); return; }
+  const { light } = settings.get(), of = (k, by) => shade(css.getPropertyValue(k).trim(), by);
   root.style.setProperty('--page-lit', of('--page', light));
   root.style.setProperty('--text-lit', of('--text', light));
   setEdges(reading ? of('--page', light) : of('--bg', 1));
