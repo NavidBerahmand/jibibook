@@ -62,7 +62,7 @@ vp.addEventListener('click', (e) => {
   reader.classList.toggle('chrome');
 });
 for (const el of reader.querySelectorAll('.chrome-top, .chrome-bot')) {
-  el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('.ctitle, .pnum')) reader.classList.toggle('chrome'); });
+  el.addEventListener('click', (e) => { if (e.target === el || e.target.matches('.ctitle') || e.target.closest('.pnum')) reader.classList.toggle('chrome'); });
 }
 $('turnNext').addEventListener('click', () => turn(1));
 $('turnPrev').addEventListener('click', () => turn(-1));
