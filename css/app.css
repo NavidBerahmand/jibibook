@@ -26,8 +26,8 @@
 }
 :root[data-rt="dark"] {
   --bg: #312f2d; --surface: #3f3c39; --surface-2: #262422;
-  --ink: #cbdac5; --ink-soft: #b9c9b3; --muted: #9bab95; --line: #4c4844;
-  --accent: #cbdac5;
+  --ink: #c4c9c2; --ink-soft: #b4bab2; --muted: #a3a9a1; --line: #4c4844;
+  --accent: #c4c9c2;
   --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 8px 22px rgb(0 0 0 / .45);
   color-scheme: dark;
 }
