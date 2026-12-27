@@ -3,6 +3,7 @@
 !/.gitignore
 !/.nojekyll
 !/index.html
+!/favicon.ico
 !/manifest.webmanifest
 !/sw.js
 !/CNAME
