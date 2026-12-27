@@ -195,7 +195,8 @@ function renderThemes() {
     b.addEventListener('click', () => { settings.set({ pages }); renderThemes(); $('spread').querySelector('[aria-checked="true"]').focus({ preventScroll: true }); });
     return b;
   }));
-  $('turnNow').textContent = TURNS.find(([id]) => id === s.turn)?.[1] ?? '';
+  $('turnNow').textContent = TURNS.find(([id]) => id === s.turn)?.[1] ?? 'ورق زدن';
+  $('turnBtn').setAttribute('aria-label', `شیوهٔ ورق زدن: ${$('turnNow').textContent}`);
   $('light').value = s.light;
   const i = SIZES.indexOf(s.size);
   $('szDown').disabled = i === 0;
