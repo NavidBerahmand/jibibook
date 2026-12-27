@@ -219,7 +219,7 @@ function soundRow() {
     const sound = !settings.get().sound;
     settings.set({ sound });
     b.setAttribute('aria-checked', String(sound));
-    if (sound) play();
+    if (sound) play(true);
   });
   return b;
 }
