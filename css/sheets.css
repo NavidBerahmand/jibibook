@@ -222,6 +222,9 @@
 .ab-n div { padding: 14px 6px 12px; border-radius: 14px; background: var(--surface); text-align: center; }
 .ab-n b { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1.5; }
 .ab-n span { display: block; font-size: .82rem; line-height: 1.7; color: var(--muted); }
+/* What the reader should not miss: the page's two colours, swapped */
+.ab-box { margin-block: 16px 12px; padding: 14px 18px; border-radius: 14px; background: var(--ink); color: var(--bg); }
+.ab-box p:last-child { margin-bottom: 0; }
 .ab-end { margin-top: 30px !important; text-align: center; font-size: .86rem; color: var(--muted); }
 .reset { margin-top: 16px; color: #8f2f1e; }
 :root[data-rt="dark"] .reset { color: #e2826d; }
