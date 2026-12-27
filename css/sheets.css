@@ -225,6 +225,9 @@
 /* What the reader should not miss: the page's two colours, swapped */
 .ab-box { margin-block: 16px 12px; padding: 14px 18px; border-radius: 14px; background: var(--ink); color: var(--bg); }
 .ab-box p:last-child { margin-bottom: 0; }
+.ab-en { margin-top: 28px; font-family: system-ui, sans-serif; line-height: 1.7; }
+.ab-en li { padding: 6px 0 6px 38px; }
+.ab-en li::before { content: counter(s); right: auto; left: 0; top: 7px; }
 .ab-end { margin-top: 30px !important; text-align: center; font-size: .76rem; color: var(--muted); }
 .reset { margin-top: 16px; color: #8f2f1e; }
 :root[data-rt="dark"] .reset { color: #e2826d; }
