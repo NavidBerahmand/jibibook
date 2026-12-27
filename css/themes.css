@@ -1,7 +1,7 @@
 /* The three pages: paper, dusk and ink. A tile in the settings panel carries its own, so it shows the colours it gives. */
 :root, .tile { --page: #c4c9c2; --text: #242622; }
 :root[data-tn="dusk"], .tile[data-tn="dusk"] { --page: #686968; --text: #f1f1f1; }
-:root[data-tn="ink"], .tile[data-tn="ink"] { --page: #312f2d; --text: #bfbbb9; }
+:root[data-tn="ink"], .tile[data-tn="ink"] { --page: #312f2d; --text: #b9c9b3; }
 
 /* The sheets and menus over an open book share its colour: paper and ink are the site's own two sets, dusk is this */
 :root.reading[data-tn="dusk"] { --bg: #4c4d4c; --surface: #5a5b5a; --surface-2: #414241; --ink: #f1f1f1; --ink-soft: #dededd; --muted: #c4c5c3; --line: #6b6c6b; --accent: #f1f1f1; }
