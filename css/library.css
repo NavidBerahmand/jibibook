@@ -77,10 +77,12 @@
 .sec { display: flex; align-items: center; gap: 4px; margin: 22px var(--pad) 10px; }
 .sec h2 { font-size: 1.16rem; font-weight: 700; line-height: 1.6; }
 .sec svg { width: 17px; height: 17px; color: var(--muted); stroke-width: 2.2; }
-.strip { display: flex; gap: 16px; margin: -12px 0 -14px; padding: 12px var(--pad) 32px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: var(--pad); scrollbar-width: none; }
+/* No snapping: in Safari a short swipe sprang back to where it began */
+.strip { display: flex; gap: 16px; margin: -12px 0 -14px; padding: 12px var(--pad) 32px; list-style: none; overflow-x: auto; scrollbar-width: none; }
 .strip::-webkit-scrollbar { display: none; }
-.strip li { flex: none; width: 126px; scroll-snap-align: start; }
+.strip li { flex: none; width: 126px; }
 .front { display: block; }
+.dragged { scroll-snap-type: none; cursor: grabbing; user-select: none; }
 /* The last tile of a writer's row: as large as a front, but plainly not one */
 .all { display: grid; align-content: center; justify-items: center; gap: 4px; width: 100%; aspect-ratio: 4.25 / 6.87; padding: 10px; border-radius: 1.2% / .75%; background: var(--surface-2); text-align: center; line-height: 1.7; }
 .all b { font-size: 1rem; font-weight: 700; }

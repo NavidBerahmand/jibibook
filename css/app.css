@@ -10,7 +10,7 @@
 
 :root {
   /* One set of colours for the whole site, that of the book's paper page (themes.css): grey-green, and near-black for
-     text and for whatever is chosen or pressed. In the dark, that of the ink page. */
+     text and for whatever is chosen or pressed. In the dark, that of the ink page, with its words in a light green. */
   --bg: #c4c9c2; --surface: #d4d9d2; --surface-2: #b4bab2;
   --ink: #242622; --ink-soft: #3b3e38; --muted: #4c514a; --line: #abb1a9;
   --accent: #242622;
@@ -26,8 +26,8 @@
 }
 :root[data-rt="dark"] {
   --bg: #312f2d; --surface: #3f3c39; --surface-2: #262422;
-  --ink: #d3cec9; --ink-soft: #bfbbb9; --muted: #a39d97; --line: #4c4844;
-  --accent: #d3cec9;
+  --ink: #cbdac5; --ink-soft: #b9c9b3; --muted: #9bab95; --line: #4c4844;
+  --accent: #cbdac5;
   --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 8px 22px rgb(0 0 0 / .45);
   color-scheme: dark;
 }

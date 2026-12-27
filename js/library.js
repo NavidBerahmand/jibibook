@@ -143,6 +143,29 @@ function strip(title, list, go, works = 0) {
   }
   return el('section', {}, head, el('ul', { className: 'strip' }, ...tiles));
 }
+// A mouse has no sideways swipe, so it takes a row and pulls it along; letting go does not open the book under it.
+function drag(e) {
+  const row = e.target.closest('.strip, .nows');
+  if (!row || e.button || row.scrollWidth <= row.clientWidth || matchMedia('(pointer: coarse)').matches) return;
+  const x = e.clientX, from = row.scrollLeft;
+  const move = (m) => {
+    if (!m.buttons) { end(); return; }
+    if (!row.classList.contains('dragged') && Math.abs(m.clientX - x) < 6) return;
+    row.classList.add('dragged');
+    row.scrollLeft = from - (m.clientX - x);
+  };
+  const end = () => {
+    removeEventListener('mousemove', move);
+    removeEventListener('mouseup', end);
+    if (!row.classList.contains('dragged')) return;
+    row.classList.remove('dragged');
+    const stop = (c) => { c.preventDefault(); c.stopPropagation(); };
+    addEventListener('click', stop, { capture: true, once: true });
+    setTimeout(() => removeEventListener('click', stop, { capture: true }));
+  };
+  addEventListener('mousemove', move);
+  addEventListener('mouseup', end);
+}
 
 // ---- every book, and the reader's own library
 const viewOf = () => (get('libView') === 'list' ? 'list' : 'grid');
@@ -265,6 +288,8 @@ function build() {
     show(to, to === 'books' ? (pick || again ? null : undefined) : again && to === 'library' ? null : undefined);
     if (again && to === 'search') $('q').focus();
   });
+  $('homeBody').addEventListener('mousedown', drag);
+  $('homeBody').addEventListener('dragstart', (e) => e.preventDefault());
   $('sortBtn').addEventListener('click', () => ($('sortMenu').hidden ? openSort() : closeEl($('sortMenu'))));
   $('shelfBtn').addEventListener('click', openShelves);
   $('emptyGo').addEventListener('click', () => show('books', null));
