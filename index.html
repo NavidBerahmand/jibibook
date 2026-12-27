@@ -422,6 +422,24 @@
   </div>
 </div>
 
+<div class="sheet" id="paper" role="dialog" aria-modal="true" aria-labelledby="paperH" hidden>
+  <div class="sh-card low">
+    <header class="sh-head">
+      <button type="button" class="cbtn" data-close aria-label="بستن"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      <div><h2 id="paperH">خواندن کتاب کاغذی</h2></div>
+    </header>
+    <div class="groups">
+      <div class="group">
+        <div class="g-row"><div class="fonts" id="ppDay" role="radiogroup" aria-label="روز"></div></div>
+        <div class="g-row step"><span>زمان</span><button type="button" id="ppLess" aria-label="کمتر">−</button><output id="ppOut" aria-live="polite"></output><button type="button" id="ppMore" aria-label="بیشتر">+</button></div>
+        <div class="g-row"><div class="fonts" id="ppSet" role="radiogroup" aria-label="زمان‌های آماده، به دقیقه"></div></div>
+      </div>
+      <button type="button" class="go-btn pp-add" id="ppAdd">ثبت</button>
+      <div id="ppHad" hidden><h3>ثبت‌شده برای این روز</h3><ul class="rows" id="ppList"></ul></div>
+    </div>
+  </div>
+</div>
+
 <div class="sheet" id="stats" role="dialog" aria-modal="true" aria-labelledby="statsH" hidden>
   <div class="sh-card">
     <header class="sh-head">
@@ -441,6 +459,7 @@
         <p id="stSay" aria-live="polite"></p>
         <p id="stAim"></p>
       </section>
+      <button type="button" class="wide" id="stPaper"><svg aria-hidden="true"><use href="#i-plus"/></svg>ثبت کتاب کاغذی</button>
       <dl class="ledger" id="stNums"></dl>
       <ul class="rows" id="stBooks"></ul>
       <p class="hint">این آمار روی همین دستگاه است، و اگر گوگل درایو خودتان را وصل کرده باشید، در آن. جای دیگری فرستاده نمی‌شود. مکث‌های بیشتر از پنج دقیقه حساب نمی‌شوند. بعد از حدود ده دقیقه خواندن، زمان باقی‌ماندهٔ کتاب‌ها با سرعت خود شما حساب می‌شود.</p>

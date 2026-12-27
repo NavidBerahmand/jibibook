@@ -8,7 +8,7 @@ import { $, fa, minutes, toast } from './util.js';
 
 const PAUSE = 300, FASTEST = 15;  // seconds; words a second, past which pages are being leafed through, not read
 const WPM = 200;  // a guess at Persian prose, until the reader's own pace is known
-const dayOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const dayOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 // ---- counting. `then` is when the page in view was last looked at; what is counted waits in memory for a moment, so
 // that a turn of the page does not write to the disk each time.
@@ -41,10 +41,13 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('pagehide', () => { tick(null); flush(); then = 0; });
 
 // ---- the reader's pace, in words a minute, once ten minutes have been read
-const rows = () => Object.entries(get('read', {})).flatMap(([day, books]) => Object.entries(books).map(([book, [s, w]]) => ({ day, book, s, w })));
+const counted = () => Object.entries(get('read', {})).flatMap(([day, books]) => Object.entries(books).map(([book, [s, w]]) => ({ day, book, s, w })));
+// With what the reader put down by hand for printed books (paper.js), which says nothing of the pace.
+const PAPER = 'paper';
+const rows = () => [...counted(), ...Object.entries(get('paper', {})).map(([day, list]) => ({ day, book: PAPER, s: sum(list, 'min') * 60, w: 0 }))];
 const sum = (list, k) => list.reduce((n, r) => n + r[k], 0);
 function pace() {
-  const all = rows(), s = sum(all, 's'), w = sum(all, 'w');
+  const all = counted(), s = sum(all, 's'), w = sum(all, 'w');
   return s >= 600 && w >= 600 ? Math.max(80, Math.min(450, Math.round((w / s) * 60))) : null;
 }
 export const toRead = (count) => minutes(count / (pace() ?? WPM));
@@ -62,7 +65,7 @@ function time(s) {
   if (m < 1) return s ? 'کمتر از یک دقیقه' : 'صفر';
   return [h && `${fa(h)} ساعت`, m % 60 && `${fa(m % 60)} دقیقه`].filter(Boolean).join(' و ');
 }
-const dateOf = new Intl.DateTimeFormat('fa-IR', { weekday: 'long', day: 'numeric', month: 'long' });
+export const dateOf = new Intl.DateTimeFormat('fa-IR', { weekday: 'long', day: 'numeric', month: 'long' });
 
 // ---- the week, the month, the year and all of it, and a calendar of the days. Weeks begin on Saturday; months and years
 // are those of the Persian calendar, reckoned day by day, so no length of a month has to be known here.
@@ -73,14 +76,14 @@ function partsOf(date) {
   const p = Object.fromEntries(persian.formatToParts(date).map(({ type, value }) => [type, parseInt(value, 10)]));
   return { y: p.year ?? p.relatedYear, m: p.month, d: p.day };
 }
-const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
+export const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
 const saturday = (d) => plus(d, -((d.getDay() + 1) % 7));
 function perDay(all) {
   const secs = {};
   for (const r of all) secs[r.day] = (secs[r.day] ?? 0) + r.s;
   return secs;
 }
-const dateFrom = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+export const dateFrom = (key) => { const [y, m, d] = key.split('-').map(Number); return new Date(y, m - 1, d, 12); };
 function sumsOf(secs, now) {
   const today = partsOf(now), first = dayOf(saturday(now)), last = dayOf(plus(saturday(now), 6));
   const s = { week: 0, month: 0, year: 0, all: 0 };
@@ -114,8 +117,9 @@ function line(name, note, value) {
   return d;
 }
 
-// The calendar shows the month that `shown`, any day of it, falls in; `picked` is the day whose time is read out under it.
-let shown = null, picked = null;
+// The calendar shows the month that `shown`, any day of it, falls in; `chosen` is the day whose time is read out under it.
+let shown = null, chosen = null;
+export const picked = () => chosen;
 const firstOf = (d) => plus(d, 1 - partsOf(d).d);
 // The line around a day, out of 100. Its round ends reach past its length, so one not yet closed stops short enough to show it.
 function ring(part) {
@@ -140,23 +144,23 @@ function calendar(secs, now) {
     b.append(el('b', '', fa(partsOf(d).d)));
     b.firstChild.append(ring(s / aim));
     b.setAttribute('aria-label', `${dateOf.format(d)}${key === today ? '، امروز' : ''}: ${s ? time(s) : 'نخوانده‌اید'}${s >= aim ? '، به هدف رسیدید' : ''}`);
-    b.setAttribute('aria-pressed', String(key === picked));
+    b.setAttribute('aria-pressed', String(key === chosen));
     b.addEventListener('click', () => {
-      picked = key === picked ? null : key;
+      chosen = key === chosen ? null : key;
       paint();
       $('stDays').children[partsOf(d).d - 1].focus({ preventScroll: true });
     });
     return b;
   }));
   $('stDays').firstChild.style.gridColumnStart = ((first.getDay() + 1) % 7) + 1;
-  const p = list.find((x) => x.key === picked);
+  const p = list.find((x) => x.key === chosen);
   $('stSay').textContent = p ? `${dateOf.format(p.d)}: ${p.s ? time(p.s) : 'نخوانده‌اید'}` : `${name}: ${total ? time(total) : 'نخوانده‌اید'}`;
   $('stAim').textContent = `حلقهٔ هر روز با ${fa(goal())} دقیقه خواندن کامل می‌شود`;
 }
 function turn(by) {
   const first = firstOf(shown ?? new Date());
   shown = by < 0 ? plus(first, -1) : plus(first, 31);  // no month is longer, and none so short that this passes over it
-  picked = null;
+  chosen = null;
   paint();
 }
 $('stPrev').addEventListener('click', () => turn(-1));
@@ -170,7 +174,7 @@ function paint() {
   calendar(secs, now);
   $('stNums').replaceChildren(line('کتاب تمام‌شده', '', fa(done)), ...(speed ? [line('سرعت خواندن شما', '', `${fa(speed)} کلمه در دقیقه`)] : []));
 
-  const per = books.map((b) => { const own = all.filter((r) => r.book === b.id); return { b, s: sum(own, 's'), n: own.length }; }).filter((x) => x.s).sort((x, y) => y.s - x.s);
+  const per = [...books, { id: PAPER, title: 'کتاب کاغذی' }].map((b) => { const own = all.filter((r) => r.book === b.id); return { b, s: sum(own, 's'), n: own.length }; }).filter((x) => x.s).sort((x, y) => y.s - x.s);
   $('stBooks').replaceChildren(...per.map(({ b, s, n }) => {
     const li = el('li', ''), go = el('div', 'go'), t = el('span', '');
     t.append(el('span', 't', b.title), el('span', 's', `در ${fa(n)} روز`));
@@ -179,7 +183,7 @@ function paint() {
     return li;
   }));
 }
-export function openStats(from) { shown = picked = null; paint(); openEl($('stats'), from, '/stats'); $('stats').querySelector('.sh-scroll').scrollTop = 0; }
+export function openStats(from) { shown = chosen = null; paint(); openEl($('stats'), from, '/stats'); $('stats').querySelector('.sh-scroll').scrollTop = 0; }
 onChange(() => { if (!$('stats').hidden) paint(); });
 
 // Asks once more on the button itself before the counts are gone.
@@ -190,6 +194,7 @@ clear.addEventListener('click', () => {
   if (!sure) { clear.textContent = 'برای پاک شدن دوباره بزنید'; sure = setTimeout(calm, 4000); return; }
   calm();
   set('read', {});
+  set('paper', {});
   closeAll();
   changed();
   toast('آمار خواندن پاک شد');

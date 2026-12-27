@@ -13,7 +13,7 @@ export const TURNS = [['slide', 'ورق کشویی'], ['fade', 'محو سریع'
 export const FONTS = [['kahroba', 'کهربا', '"Kahroba"'], ['vazirmatn', 'وزیرمتن', '"Vazirmatn"'], ['parastoo', 'پرستو', '"Parastoo"']];
 export const LOOKS = [['light', 'روشن'], ['dark', 'تیره'], ['auto', 'همراه دستگاه']];
 const LAYOUT = { font: 'kahroba', weight: 390, leading: 2.05, margin: 1, justify: true, fill: 1 };
-const DEFAULTS = { size: 1, page: null, appearance: 'light', turn: 'slide', pages: 2, light: 1, ...LAYOUT };
+const DEFAULTS = { size: 1, page: null, appearance: 'light', turn: 'slide', sound: false, pages: 2, light: 1, ...LAYOUT };
 
 export const settings = {
   get: () => ({ ...DEFAULTS, ...get('settings', {}) }),

@@ -1,6 +1,7 @@
 // The day's reading against a goal the reader sets: the section at the foot of the home screen, and the sheet that
 // changes the goal. A day is drawn as a page whose lines are inked in as the time is read.
 
+import { openPaper } from './paper.js';
 import { openEl } from './sheets.js';
 import { days, goal } from './stats.js';
 import { set } from './store.js';
@@ -37,6 +38,10 @@ tune.setAttribute('aria-haspopup', 'dialog');
 export function openGoal() { paint(); openEl($('goal'), tune, '/goal'); }
 tune.addEventListener('click', openGoal);
 
+const byHand = el('button', { type: 'button', className: 'gl-paper' }, icon('i-plus'), 'ثبت کتاب کاغذی');
+byHand.setAttribute('aria-haspopup', 'dialog');
+byHand.addEventListener('click', () => openPaper(byHand));
+
 // `book` is the one to go on with, if there is one; `pick` leads to all of them.
 export function section(book, pick) {
   const { today, week, run, best } = days(READ), aim = goal() * 60, done = today >= aim;
@@ -52,7 +57,7 @@ export function section(book, pick) {
   }));
   const s = el('section', { className: 'goal' },
     el('header', {}, el('h2', { textContent: 'خواندن امروز' }), tune),
-    el('div', { className: 'gl-day' }, sheet(today / aim, 9), el('div', {}, time, el('p', { className: 'gl-of', textContent: done ? `به هدف ${fa(goal())} دقیقه‌ای امروز رسیدید` : `از هدف ${fa(goal())} دقیقه‌ای` }), go)),
+    el('div', { className: 'gl-day' }, sheet(today / aim, 9), el('div', {}, time, el('p', { className: 'gl-of', textContent: done ? `به هدف ${fa(goal())} دقیقه‌ای امروز رسیدید` : `از هدف ${fa(goal())} دقیقه‌ای` }), go, byHand)),
     el('div', { className: 'gl-run' }, row, el('p', {}, el('b', { textContent: say(run) }), ...(best > run ? [' ', el('small', { textContent: `بیشترین: ${fa(best)} روز` })] : []))));
   s.setAttribute('aria-label', 'هدف روزانه');
   return s;

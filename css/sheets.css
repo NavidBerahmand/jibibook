@@ -29,6 +29,8 @@
 .popmenu.sub button svg { width: 17px; height: 17px; stroke-width: 2.2; color: var(--accent); }
 .popmenu.sub button[aria-checked="false"] svg { visibility: hidden; }
 
+.popmenu.sub .g-sound { margin-top: 6px; padding-block: 12px; border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; }
+
 /* Sheets: a card rising from the bottom on a phone, centred on a wide screen */
 .sheet { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center;
   background: rgb(15 18 10 / .32); animation: fadeIn .3s; }
@@ -178,6 +180,11 @@
 #stAim { margin-top: 2px; text-align: center; font-size: .8rem; color: var(--muted); }
 .st-body .rows { padding: 10px 4px 0; overflow: visible; }
 
+/* Time with a printed book */
+.pp-add { width: 100%; height: 50px; margin-top: 14px; font-size: 1.02rem; }
+#ppHad .rows { padding: 0 4px; overflow: visible; }
+#stPaper { margin-bottom: 20px; }
+
 /* Customise */
 .preview { margin: 4px 16px 12px; padding: 18px calc(var(--margin, 1) * 24px); max-height: 32%; overflow: hidden; border-radius: 16px; background: var(--page); color: var(--text);
   text-align: var(--align, justify); mask-image: linear-gradient(#000 70%, transparent); -webkit-mask-image: linear-gradient(#000 70%, transparent); }
@@ -187,10 +194,10 @@
 .g-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 13px 14px; text-align: start; }
 .g-row + .g-row { border-top: 1px solid var(--line); }
 .g-row > span:first-child { flex: none; min-width: 7.5em; }
-.step > span { flex: 1 !important; }
+.step > span { flex: 1 !important; min-width: min-content !important; }
 .step button { flex: none; width: 42px; height: 34px; border-radius: 10px; background: var(--surface-2); font-size: 1.25rem; line-height: 1; }
 .step button:disabled { opacity: .35; cursor: default; }
-.step output { min-width: 3.4em; text-align: center; font-variant-numeric: tabular-nums; }
+.step output { min-width: 3.4em; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .sw-row { justify-content: space-between; }
 .fonts { flex: 1; display: flex; gap: 6px; padding: 3px; border-radius: 12px; background: var(--surface-2); }
 .fonts button { flex: 1; padding: 6px 4px; border-radius: 9px; font-size: 1rem; line-height: 1.6; }

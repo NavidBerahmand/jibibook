@@ -42,6 +42,7 @@ const CHECK = {
   read: (o) => Object.fromEntries(Object.entries(plain(o) ? o : {}).filter(([day]) => /^\d{4}-\d\d-\d\d$/.test(day))
     .map(([day, books]) => [day, each(books, (x) => Array.isArray(x) && x.length === 2 && x.every((n) => num(n) && n >= 0))])),
   goal: (o) => (plain(o) && num(o.min) && o.min >= 5 && o.min <= 240 ? { min: Math.round(o.min) } : {}),
+  paper: (o) => each(o, (x) => Array.isArray(x) && x.every((p) => plain(p) && num(p.at) && num(p.min) && p.min > 0 && p.min <= 600)),
   want: (o) => each(o, num),
   done: (o) => each(o, (x) => typeof x === 'boolean'),
 };
@@ -50,7 +51,7 @@ export function restore(file) {
   for (const [k, check] of Object.entries(CHECK)) {
     const theirs = check(file.state[k]?.v), mine = get(k, {}), out = { ...theirs, ...mine };
     if (k === 'progress') for (const id in theirs) if (theirs[id].at > (mine[id]?.at ?? 0)) out[id] = theirs[id];
-    if (k === 'marks' || k === 'highlights') for (const id in theirs) {
+    if (['marks', 'highlights', 'paper'].includes(k)) for (const id in theirs) {
       const seen = new Set((mine[id] ?? []).map((m) => m.at));
       out[id] = [...(mine[id] ?? []), ...theirs[id].filter((m) => !seen.has(m.at))];
     }
@@ -64,7 +65,7 @@ const tell = () => listeners.forEach((f) => f());
 // ---- one entry at a time, for sync. An entry is named by its list, its book and, where a book has many, its own id.
 const LISTS = {
   progress: null, want: null, done: null, goal: null,
-  marks: (m) => m.at, highlights: (h) => h.id,
+  marks: (m) => m.at, paper: (p) => p.at, highlights: (h) => h.id,
 };
 const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
 // The entries of a list, as name -> value.
