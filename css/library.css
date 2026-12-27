@@ -34,7 +34,7 @@
 .home-foot { max-width: 34rem; margin: 40px auto 0; padding: 0 var(--pad) 12px; font-size: .74rem; line-height: 1.9; text-align: center; color: var(--muted); }
 .home-foot p + p { margin-top: 6px; }
 .home-foot [lang="en"] { font-family: system-ui, sans-serif; }
-.home-foot a, .home-foot button { display: inline-block; padding: 8px; text-decoration: underline; text-underline-offset: 4px; }
+.home-foot a { display: inline-block; padding: 8px; text-decoration: underline; text-underline-offset: 4px; }
 
 .install { display: flex; align-items: center; gap: 12px; margin: 4px var(--pad) 18px; padding: 12px; border-radius: 18px; background: var(--surface); }
 .install[hidden] { display: none; }

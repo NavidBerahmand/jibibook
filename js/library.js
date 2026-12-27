@@ -9,6 +9,7 @@ import { onMarked, openMarked, setBooks, total } from './marked.js';
 import * as goal from './goal.js';
 import { isBusy, isKept, keep, onKept, scan } from './offline.js';
 import { setIds } from './settings.js';
+import { nameOf, slugOf, where } from './paths.js';
 import { closeAll, closeEl, closed, openEl } from './sheets.js';
 import { frac, isDone, isMine, isReading, mineAt, pct, readAt, setMine, stop } from './shelf.js';
 import * as stats from './stats.js';
@@ -40,7 +41,7 @@ const recent = (a, b) => readAt(b.id) - readAt(a.id);
 
 // ---- a book, as a front on its own or as a row
 function link(b, className, ...kids) {
-  const a = el('a', { className, href: `#book-${b.id}` }, ...kids);
+  const a = el('a', { className, href: b.at }, ...kids);
   a.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || isReading(b.id)) return;
     e.preventDefault();
@@ -241,8 +242,8 @@ function shelfRow(to, name, n) {
 }
 const names = (key) => (key === 'shelf' ? kindsOf(books) : byCount(tally(books, key))).map(([value, n]) => shelfRow({ key, value }, value, n));
 const everyName = () => [el('li', { className: 'cap', textContent: 'نویسندگان' }), ...names('author'), el('li', { className: 'cap', textContent: 'دسته‌ها' }), ...names('shelf')];
-function openShelves() {
-  openEl($('shelves'), $('shelfBtn'));
+export function openShelves() {
+  openEl($('shelves'), $('shelfBtn'), '/shelves');
   $('shelfList').replaceChildren(shelfRow(null, 'همهٔ کتاب‌ها', books.length), ...everyName());
 }
 
@@ -256,6 +257,8 @@ function search() {
 }
 
 // ---- moving between the screens
+const AT = { home: '/', books: '/books', library: '/my-library', search: '/search' };
+export let address = '';  // of the screen in view, without the sheet that may be over it
 const DRAW = { home, books: all, library, search };
 // `at` is what the screen is to show: for the books an author or a subject (null for all), for the library its part.
 export function show(to, at) {
@@ -275,8 +278,9 @@ export function show(to, at) {
   document.title = to === 'home' ? 'کتاب جیبی' : `${TITLES[to]} · کتاب جیبی`;
   DRAW[to]();
   // Tabs are not steps to go back through: each takes the place of the one before in the address.
-  const q = to === 'books' && pick ? `?${new URLSearchParams({ [pick.key]: pick.value })}` : '';
-  if (`#${to}${q}` !== location.hash) history.replaceState(history.state, '', `#${to}${q}`);
+  const by = to === 'books' && pick, slug = by && by.key === 'author' && slugOf(by.value);
+  address = slug ? `/${slug}` : AT[to] + (by ? `?${new URLSearchParams({ [by.key]: by.value })}` : '');
+  if (address !== where()) history.replaceState(history.state, '', address);
   scrollTo(0, again && !chosen ? 0 : scrolls[to]);
 }
 
@@ -313,9 +317,10 @@ export function open(list) {
   setIds(books.map((b) => b.id));
   setBooks(books);
   stats.setBooks(books);
-  const [, named, query] = location.hash.match(/^#(home|books|library|search)(?:\?(.*))?$/) ?? [];
-  const p = new URLSearchParams(query ?? ''), key = ['author', 'shelf'].find((k) => p.get(k));
-  const to = key ? 'books' : named ?? tab;  // before 0.10 an author's books were at #library?author=
+  const url = new URL(where(), location.origin), p = url.searchParams, author = nameOf(url.pathname.slice(1));
+  if (author) p.set('author', author);
+  const key = ['author', 'shelf'].find((k) => p.get(k));
+  const to = key ? 'books' : Object.keys(AT).find((k) => AT[k] === url.pathname) ?? 'home';
   const at = scrolls[to];
   show(to, key && formOf(p.get(key)) !== pick?.value ? { key, value: key === 'shelf' ? formOf(p.get(key)) : p.get(key) } : undefined);
   scrollTo(0, at);

@@ -34,14 +34,15 @@ const say = (n) => (n > 1 ? `${fa(n)} روز پشت سر هم خوانده‌ا�
 const tune = el('button', { type: 'button', className: 'cbtn' }, icon('i-tune'));
 tune.setAttribute('aria-label', 'تنظیم هدف روزانه');
 tune.setAttribute('aria-haspopup', 'dialog');
-tune.addEventListener('click', () => { paint(); openEl($('goal'), tune); });
+export function openGoal() { paint(); openEl($('goal'), tune, '/goal'); }
+tune.addEventListener('click', openGoal);
 
 // `book` is the one to go on with, if there is one; `pick` leads to all of them.
 export function section(book, pick) {
   const { today, week, run, best } = days(READ), aim = goal() * 60, done = today >= aim;
   const time = el('p', { className: 'gl-time', textContent: clock(today) });
   time.dir = 'ltr';
-  const go = book ? el('a', { className: 'go-btn', href: `#book-${book.id}` }, el('b', { textContent: 'ادامهٔ خواندن' }), el('small', { textContent: book.title }))
+  const go = book ? el('a', { className: 'go-btn', href: book.at }, el('b', { textContent: 'ادامهٔ خواندن' }), el('small', { textContent: book.title }))
     : el('button', { type: 'button', className: 'go-btn' }, el('b', { textContent: 'انتخاب کتاب' }));
   if (!book) go.addEventListener('click', pick);
   const row = el('ol', { className: 'gl-week' }, ...week.map(({ s, name, now, ahead }, i) => {

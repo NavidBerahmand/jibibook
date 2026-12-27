@@ -6,7 +6,7 @@ import { show as showNote } from './notes.js';
 import { openHighlight } from './select.js';
 import { $ } from './util.js';
 
-const reader = $('reader'), vp = $('viewport'), flow = $('prose');
+const reader = $('reader'), vp = $('viewport');
 const turn = (d) => go(view().cur + d);
 
 const overlay = () => !!String(getSelection()).trim() || !!document.querySelector('.popmenu:not([hidden]), .panel:not([hidden]), .selbar:not([hidden])');
@@ -32,7 +32,6 @@ vp.addEventListener('pointermove', (e) => {
     if (e.timeStamp - down.t > 450 || String(getSelection()).trim()) { down = null; return; }  // a long press is selecting text
     down.moved = true;
     vp.setPointerCapture(e.pointerId);
-    flow.style.transition = 'none';
   }
   down.dx = dx;
   if (mode === 'slide') drag(dx);

@@ -16,11 +16,11 @@ export function openBook(b, from) {
   $('bAuthor').textContent = b.author;
   $('bMeta').textContent = b.shelf ?? '';
   $('bBlurb').textContent = b.blurb ?? '';
-  $('bEpub').href = `epub/${b.id}.epub`;
+  $('bEpub').href = `/epub/${b.id}.epub`;
   $('bEpub').download = `${b.title}.epub`;
   $('bookSheet').querySelector('.sh-scroll').scrollTop = 0;
   paint();
-  openEl($('bookSheet'), from);
+  openEl($('bookSheet'), from, $('reader').hidden ? `${b.at}?info` : '');  // over the book itself the address stays the book's
   $('bRead').focus({ preventScroll: true });
 }
 
@@ -42,8 +42,7 @@ function paint() {
 onKept(paint);
 
 $('bRead').addEventListener('click', () => {
-  const to = `#book-${book.id}`;
-  if (location.hash === to) closeEl($('bookSheet')); else leave(to);  // opened over the book itself, it only steps aside
+  if (!$('reader').hidden) closeEl($('bookSheet')); else leave(book.at);  // opened over the book itself, it only steps aside
 });
 $('bMine').addEventListener('click', () => {
   const on = !isMine(book.id);
@@ -78,7 +77,7 @@ $('bEpub').addEventListener('click', async (e) => {
   } finally { a.classList.remove('busy'); }
 });
 $('bShare').addEventListener('click', () => {
-  const { id, title, author } = book;
+  const { at, title, author } = book;
   closeEl($('bookSheet'));
-  share({ title, text: `«${title}»، ${author}`, url: `${location.origin}${location.pathname}#book-${id}` });
+  share({ title, text: `«${title}»، ${author}`, url: location.origin + at });
 });

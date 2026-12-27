@@ -110,7 +110,8 @@ function reshape(a, b) {
     cur = Math.max(0, Math.min(total - 1, Math.floor((vp.scrollTop + H * .3) / H)));
     return;
   }
-  const number = before(lo) + cur, rest = away(), edge = a !== lo ? nodes[Math.max(a, lo)][0] : null, y = edge && depth(edge), back = a < lo;
+  // Words may begin only on a later screen than this one: the title page has none.
+  const ahead = screenOf(el0) - cur, number = before(lo) + cur, rest = away(), edge = a !== lo ? nodes[Math.max(a, lo)][0] : null, y = edge && depth(edge), back = a < lo;
   if (back) unpin(edge);
   span(a, b);
   // Coming before a section already in view, the text may not end where that one starts: then it starts a column of its own.
@@ -118,7 +119,7 @@ function reshape(a, b) {
   const el = book.entries[k].el;
   off = (((off - (columnOf(el) - c0)) % n) + n) % n;
   measure();
-  cur = screenOf(el);
+  cur = screenOf(el) - ahead;
   if (back && fixed !== null) keepNumber(number);
   light();
   flow.style.transition = 'none';
@@ -126,12 +127,13 @@ function reshape(a, b) {
   if (rest) { void flow.offsetWidth; if (!held) place(true, false); }
 }
 
+const starts = (s) => screenOf(nodes[s][0]);
+
 // After a pause: bring in the next (or previous) section before the reader reaches it, or let a far one go. Never while
 // the page is under a finger or on its way.
 function tidy() {
   if (!book) return;
   if (held || performance.now() < rests) { later(); return; }
-  const starts = (s) => screenOf(nodes[s][0]);
   if (cur >= total - NEAR && hi < last()) reshape(lo, hi + 1);
   else if (cur < NEAR && lo > 0) reshape(lo - 1, hi);
   else if (hi > lo && starts(hi) > cur + FAR) reshape(lo, hi - 1);
@@ -303,8 +305,10 @@ export function drag(dx) {
 export function go(i, anim = true) {
   if (!book) return;
   const by = i - cur;
-  while (cur + by >= total && hi < last()) reshape(lo, hi + 1);
-  while (cur + by < 0 && lo > 0) reshape(lo - 1, hi);
+  // The first and the last screen of what is in the page may be half empty until more text comes, so neither is shown.
+  const edge = mode === 'scroll' ? 0 : 1;
+  while (cur + by >= total - edge && hi < last()) reshape(lo, hi + 1);
+  while (cur + by < edge && lo > 0) reshape(lo - 1, hi);
   i = Math.max(0, Math.min(total - 1, cur + by));
   const changed = i !== cur;
   cur = i;
@@ -385,7 +389,7 @@ vp.addEventListener('scroll', () => {
     if (i !== cur) { cur = i; settle(); }
     // A long throw reaches the end of what is in the page, or its start, before any pause.
     if (cur >= total - 2 && hi < last()) reshape(lo, hi + 1);
-    else if (vp.scrollTop < H && lo > 0) reshape(lo - 1, hi);
+    else if (vp.scrollTop < H && lo > 0) reshape(lo - 1, starts(hi) > cur + 3 * FAR ? hi - 1 : hi);
   });
 }, { passive: true });
 

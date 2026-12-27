@@ -26,9 +26,17 @@ function paintLook() {
 $('look').addEventListener('click', () => settings.set({ appearance: isDark() ? 'light' : 'dark' }));
 onApply(paintLook);
 paintLook();
-$('gear').addEventListener('click', () => openEl($('settings'), $('gear')));
-$('sAbout').addEventListener('click', () => { openEl($('about'), $('gear')); $('about').querySelector('.sh-scroll').scrollTop = 0; });
-$('copyBtn').addEventListener('click', () => { openEl($('about'), $('copyBtn')); $('copyEn').scrollIntoView(); });
+export const openSettings = () => openEl($('settings'), $('gear'), '/settings');
+export function openAbout() { openEl($('about'), $('gear'), '/about'); $('about').querySelector('.sh-scroll').scrollTop = 0; }
+export function openCopyright(from) { openEl($('copy'), from, '/copyright'); $('copy').querySelector('.sh-scroll').scrollTop = 0; }
+$('gear').addEventListener('click', openSettings);
+$('sAbout').addEventListener('click', openAbout);
+for (const a of document.querySelectorAll('a[href="/copyright"]')) a.addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  openCopyright(a);
+});
+$('copyToEn').addEventListener('click', () => $('copyEn').scrollIntoView());
 
 // ---- offline
 function paintKept() {

@@ -1,18 +1,19 @@
 // Everything that opens over a screen: sheets, the settings panel and pop-up menus. A sheet can be drawn down with a
 // finger, and while one is open it holds one history entry, so the phone's back gesture closes it instead of leaving
-// the screen behind it (as in سُرایش).
+// the screen behind it (as in سُرایش). A sheet with an address of its own (/about) shows it for as long as it is open.
 
 import { refreshEdges } from './edges.js';
+import { go, where } from './paths.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-let opener = null, entry = false, skip = 0, after = null;
+let opener = null, entry = false, skip = 0, after = null, under = '';
 
 const OPEN = ['.sheet', '.panel', '.popmenu'].map((s) => `${s}:not([hidden]):not(.closing)`).join();
 const HOLDS = ['.sheet', '.panel'].map((s) => `${s}:not([hidden]):not(.closing)`).join();
 const top = () => [...document.querySelectorAll(OPEN)].pop();
 const card = (el) => (el.matches('.sheet') ? el.firstElementChild : el);
 
-export function openEl(el, from) {
+export function openEl(el, from, address = '') {
   closeAll();
   opener = from ?? document.activeElement;
   clearTimeout(el.closing);
@@ -20,7 +21,10 @@ export function openEl(el, from) {
   card(el).style.transform = '';
   el.hidden = false;
   if (from?.hasAttribute('aria-haspopup')) from.setAttribute('aria-expanded', 'true');
-  if (el.matches('.sheet, .panel') && !entry) { entry = true; history.pushState({ sheet: true }, ''); }
+  if (!el.matches('.sheet, .panel')) return;
+  if (entry) history.replaceState({ sheet: true }, '', address || under);  // from one sheet to the next
+  else if (!address || where() !== address) { under = where(); history.pushState({ sheet: true }, '', address || under); }
+  entry = true;  // where the address was there already, the reader came forward to a sheet closed before
 }
 
 export function closeEl(el) {
@@ -47,11 +51,11 @@ function settle() {
 // Runs f once the sheet just closed has given its history entry back, so f may set the address of what is under it.
 export function closed(f) { if (entry) after = f; else f(); }
 // Goes to another address from inside a sheet: it takes over the sheet's history entry, so back is not a dead step.
-export function leave(hash) {
+export function leave(to) {
   const held = entry;
   entry = false;
   closeAll();
-  if (held) location.replace(hash); else location.hash = hash;
+  go(to, held);
 }
 addEventListener('popstate', () => {
   if (skip) { skip--; const f = after; after = null; f?.(); return; }
