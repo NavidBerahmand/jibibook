@@ -1,4 +1,4 @@
-// A book goes into the page a few thousand words at a time, so a long novel opens as quickly as a short story and
+// A book goes into the page some thousand words at a time, so a long novel opens as quickly as a short story and
 // its pages stay light to turn. plan() reads the whole book once: where each paragraph opens, following the print,
 // and where the book can be cut into sections (at a chapter, or at a paragraph once a section has grown long).
 // render() turns one section into paragraphs of word spans.
@@ -8,7 +8,7 @@ import { PUNCT } from './util.js';
 // Spaces are spans of their own so a highlight can colour the stretched space between two justified words.
 const SPACE = Object.assign(document.createElement('span'), { className: 'sp', textContent: ' ' });
 // Words: a chapter may open a new section once the current one holds SHORT, any paragraph once it holds LONG.
-const SHORT = 3000, LONG = 9000;
+const SHORT = 700, LONG = 1500;
 // A book with no chapters marked gets a place in the contents about every so many words, named by how it begins.
 const STEP = 1800;
 
@@ -36,7 +36,7 @@ export function plan(book) {
         opening = false;
         para = true;
       }
-      // A heading stays with the paragraph under it.
+      // A heading, or a speaker's name, stays with the paragraph under it.
       if (!sections.length || (rec.open !== null && !afterHead && ((line.ch && count >= SHORT) || count >= LONG))) {
         sections.push({ l0: lines.length, k0: entries.length, words: 0 });
         count = 0;
@@ -46,7 +46,7 @@ export function plan(book) {
       count += line.words.length;
       sections.at(-1).words += line.words.length;
       if (head || f.includes('e') || f === 'c') para = false;
-      afterHead = head || rec.mk !== null;
+      afterHead = head || f.includes('n') || rec.mk !== null;
     }
   }
   sections.forEach((s, i) => {

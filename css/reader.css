@@ -48,7 +48,7 @@ body:has(.reader:not([hidden])) { overflow: hidden; }
 .viewport { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 60px); bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
   clip-path: inset(-8px 0); touch-action: none; }  /* clipped a little outside itself: marks over a page's first line reach above it */
 .flow { position: absolute; top: var(--top, 0px); height: var(--col-h, 100%); margin: 0; column-fill: auto; will-change: transform; }
-.reader[data-turn="scroll"] .viewport { overflow: hidden auto; clip-path: none; touch-action: pan-y; overscroll-behavior: contain; }
+.reader[data-turn="scroll"] .viewport { overflow: hidden auto; clip-path: none; touch-action: pan-y; overscroll-behavior: contain; overflow-anchor: none; }
 .reader[data-turn="scroll"] .flow { position: static; height: auto; margin: 0 auto; padding: calc(var(--top, 0px) + 6px) var(--side-in, 22px) calc(var(--top, 0px) + 45%); will-change: auto; }
 /* Less of the page: the text shows in a band across the middle. A mask, so that a finger still works above and below it. */
 .reader[data-turn="scroll"] .viewport.part { --cut: linear-gradient(transparent var(--top), #000 0 calc(100% - var(--top)), transparent 0); mask-image: var(--cut); -webkit-mask-image: var(--cut); }
@@ -89,6 +89,8 @@ body:has(.reader:not([hidden])) { overflow: hidden; }
 .selbar { position: fixed; z-index: 76; padding: 6px; border-radius: 18px; background: var(--surface); color: var(--ink);
   box-shadow: 0 12px 36px rgb(15 18 10 / .3), 0 0 0 .5px rgb(0 0 0 / .12); user-select: none; -webkit-user-select: none; animation: pop .18s cubic-bezier(.2,.9,.3,1.1); }
 .selbar.foot { left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); max-width: 460px; margin-inline: auto; animation-name: up; }
+.selbar.high { bottom: calc(env(safe-area-inset-bottom, 0px) + 112px); }
+.selbar.head { top: calc(env(safe-area-inset-top, 0px) + 6px); bottom: auto; animation-name: pop; }
 .selbar p { max-width: 340px; max-height: 26vh; overflow-y: auto; margin: 4px 8px 8px; font-size: .92rem; line-height: 1.8; white-space: pre-line; }
 .selbar.foot p { max-width: none; }
 .sb-row { display: flex; align-items: center; gap: 2px; }

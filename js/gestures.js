@@ -6,7 +6,7 @@ import { show as showNote } from './notes.js';
 import { openHighlight } from './select.js';
 import { $ } from './util.js';
 
-const reader = $('reader'), vp = $('viewport'), flow = $('prose');
+const reader = $('reader'), vp = $('viewport');
 const turn = (d) => go(view().cur + d);
 
 const overlay = () => !!String(getSelection()).trim() || !!document.querySelector('.popmenu:not([hidden]), .panel:not([hidden]), .selbar:not([hidden])');
@@ -15,6 +15,7 @@ const busy = () => overlay() || !!document.querySelector('.pop.open');
 let down = null, wasBusy = false, swallow = false, lastType = 'mouse';
 
 vp.addEventListener('pointerdown', (e) => {
+  if (!e.isPrimary) return;  // a second finger, or the palm, leaves the first one's swipe alone
   // A swipe that turned the page meant to swallow its own click, but a touch drag never sends one; left set,
   // it would eat the next tap instead.
   swallow = false;
@@ -31,16 +32,17 @@ vp.addEventListener('pointermove', (e) => {
     if (e.timeStamp - down.t > 450 || String(getSelection()).trim()) { down = null; return; }  // a long press is selecting text
     down.moved = true;
     vp.setPointerCapture(e.pointerId);
-    flow.style.transition = 'none';
   }
   down.dx = dx;
   if (mode === 'slide') drag(dx);
 });
 function release(e) {
+  if (e.pointerId !== down?.id) return;
   if (!down?.moved) { down = null; return; }
   const { dx, t } = down, v = dx / Math.max(1, e.timeStamp - t), { W } = view();
   down = null; swallow = true;
-  if (dx > W * .18 || (dx > 30 && v > .4)) turn(1);
+  if (e.type === 'pointercancel') place(true, false);  // the phone took the touch for something of its own
+  else if (dx > W * .18 || (dx > 30 && v > .4)) turn(1);
   else if (dx < -W * .18 || (dx < -30 && v < -.4)) turn(-1);
   else place(true, false);
 }
