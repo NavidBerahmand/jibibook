@@ -1,21 +1,25 @@
-// The app: its screens (library.js) and a book (#book-<id>). A book is laid out as running paragraphs of word spans;
+// The app: its screens (library.js) and a book (/<author>/<book>, js/paths.js). A book is laid out as running paragraphs of word spans;
 // sections.js puts it into the page a few thousand words at a time and pager.js cuts that into screen pages.
 
 import { setPage } from './theme.js';
-import { prepare } from './catalog.js';
+import { authorsOf, prepare } from './catalog.js';
 import { openBook as openInfo } from './book.js';
 import * as library from './library.js';
 import { rest } from './awake.js';
-import { begin, end } from './stats.js';
+import { openGoal } from './goal.js';
+import { openMarked } from './marked.js';
+import { begin, end, openStats } from './stats.js';
 import { install } from './install.js';
 import { isKept, keep, keepCovers } from './offline.js';
+import { openAbout, openCopyright, openSettings } from './settings.js';
+import { bookAt, go, onGo, setNames, settle, where } from './paths.js';
 import { closeAll } from './sheets.js';
 import { onMoved, start } from './sync.js';
 import { look, update } from './update.js';
 import { $, fa, toast } from './util.js';
 
 // Shown at the foot of the home screen and nowhere else. Bump it with every release.
-const VERSION = '0.43.2';
+const VERSION = '0.44.0';
 $('siteVer').textContent = `نسخهٔ ${fa(VERSION)}`;
 history.scrollRestoration = 'manual';
 
@@ -23,8 +27,9 @@ const cache = {};
 const json = (url) => (cache[url] ??= fetch(url).then((r) => { if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); })
   .catch((e) => { delete cache[url]; throw e; }));
 const everyBook = async () => {
-  const [index, catalog] = await Promise.all([json('library/index.json'), json('library/catalog.json').catch(() => ({}))]);
-  return index.map((b) => ({ ...b, ...catalog[b.id] }));
+  const [index, catalog, names] = await Promise.all([json('/library/index.json'), ...['catalog', 'authors'].map((f) => json(`/library/${f}.json`).catch(() => ({})))]);
+  setNames(names);
+  return index.map((b) => ({ ...b, ...catalog[b.id], at: bookAt(b.id, authorsOf(b)[0]) }));
 };
 // The reader's code is fetched with the first book, not with the library.
 let R = null;
@@ -35,6 +40,7 @@ const reader = () => (R ??= Promise.all(['pager', 'panels', 'select', 'notes', '
 let inside = false;
 // Each address opened takes a number, so a book that arrives after the reader has gone elsewhere stays closed.
 let turn = 0;
+let address = '';  // of the book in the reader
 
 async function showLibrary() {
   const from = !$('reader').hidden, mine = turn;
@@ -71,16 +77,18 @@ async function showBook(id, at) {
     if (mine !== turn) return;
     console.error(e);
     toast(isKept(id) ? 'این کتاب باز نشد' : 'این کتاب دانلود نشده است. اینترنت را بررسی کنید');
-    location.replace('#home');
+    go('/', true);
   } finally { await frame(); if (mine === turn) $('loading').hidden = true; }
 }
 
 async function openBook(id, mine, at) {
-  const [book, { pager, panels, select, notes, sections, jump }] = await Promise.all([json(`library/${id}/text.json`), reader()]);
+  const [book, { pager, panels, select, notes, sections, jump }, list] = await Promise.all([json(`/library/${id}/text.json`), reader(), everyBook().catch(() => [])]);
   await frame();  // let the loading screen paint before the long synchronous layout
   if (mine !== turn) return;
   book.id = id;
   document.title = book.title;
+  address = list.find((b) => b.id === id)?.at ?? bookAt(id);
+  history.replaceState(history.state, '', address);
   if (!$('lib').hidden) library.hide();
   $('lib').hidden = true; $('reader').hidden = false;
   notes.setBook(book);
@@ -97,17 +105,46 @@ async function openBook(id, mine, at) {
   // From the list of highlights: to the words, with the arrow leading back to where the reader was.
   await opened;
   if (mine !== turn) return;
-  history.replaceState(history.state, '', `#book-${id}`);
   jump.jump(at);
 }
+
+// The sheets that have an address of their own, each with the screen it lies over when a link leads straight to it.
+const PAGES = {
+  about: [openAbout], copyright: [openCopyright], settings: [openSettings], goal: [openGoal],
+  shelves: [library.openShelves, '/books'], highlights: [openMarked, '/my-library'], stats: [openStats, '/my-library'],
+};
+async function showPage([open, under = '/']) {
+  const mine = turn, over = !$('lib').hidden && library.address;
+  // Coming forward to a sheet finds its entry in the history; a link gets the screen put under it, for back and close.
+  if (!over || !history.state?.sheet) history.replaceState(null, '', over || under);
+  if (!over) await showLibrary();
+  if (mine === turn) open();
+}
+const infoOf = async (id) => { const b = prepare(await everyBook()).find((x) => x.id === id); if (b) openInfo(b); };
 
 function route() {
   turn++;
   closeAll();
-  const m = location.hash.match(/^#book-([\w-]+)(?:\?k=(\d+))?/);
-  if (m) showBook(m[1], m[2] && +m[2]); else showLibrary();
+  const to = new URL(where(), location.origin), [name, id] = to.pathname.slice(1).split('/');
+  if (id && to.searchParams.has('info')) showPage([() => infoOf(id)]);
+  else if (id) showBook(id, to.searchParams.has('k') ? +to.searchParams.get('k') : undefined);
+  else if (Object.hasOwn(PAGES, name)) showPage(PAGES[name]);
+  else showLibrary();
 }
-addEventListener('hashchange', route);
+onGo(route);
+addEventListener('popstate', () => {
+  settle();
+  // A sheet closed: what is under it is there already, as it was left.
+  if ($('loading').hidden && where() === ($('reader').hidden ? library.address : address)) return;
+  route();
+});
+// Links between the parts of the app do not load it again; those to a file do go there.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="/"]');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.pathname.includes('.')) return;
+  e.preventDefault();
+  go(a.getAttribute('href'));
+});
 // The book in view was read further on another device: goes there, with the arrow leading back.
 onMoved(async (id, k) => {
   if (!R || $('reader').hidden || $('cTitle').dataset.id !== id) return;
@@ -123,8 +160,9 @@ $('cTitle').addEventListener('click', async () => {
   if (mine !== turn) return;
   if (b) openInfo(b, $('cTitle')); else toast('اطلاعات کتاب باز نشد. اینترنت را بررسی کنید');
 });
-$('close').addEventListener('click', () => { if (inside) history.back(); else location.replace('#home'); });
+$('close').addEventListener('click', () => { if (inside) history.back(); else go('/', true); });
+settle();
 route();
 install(VERSION);
 update(VERSION);
-setTimeout(() => json('library/index.json').then((l) => keepCovers(l.map((b) => b.id))).catch(() => {}), 5000);
+setTimeout(() => json('/library/index.json').then((l) => keepCovers(l.map((b) => b.id))).catch(() => {}), 5000);

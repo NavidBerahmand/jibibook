@@ -4,6 +4,7 @@
 // entry, and writes it back if there is something to add. The files go straight between the browser and Google;
 // worker/sync.js only renews the permission.
 
+import { where } from './paths.js';
 import { closeAll } from './sheets.js';
 import { get, merge, onWrite, pack, places, setKind } from './store.js';
 import { $, fa, isApple, toast } from './util.js';
@@ -37,7 +38,7 @@ const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g
 const random = () => b64(crypto.getRandomValues(new Uint8Array(32)));
 async function connect() {
   const state = random(), verifier = random();
-  if (!keep({ going: { state, verifier, hash: location.hash, at: Date.now() } })) { toast('مرورگر اجازهٔ ذخیره کردن نمی‌دهد'); return; }
+  if (!keep({ going: { state, verifier, from: where(), at: Date.now() } })) { toast('مرورگر اجازهٔ ذخیره کردن نمی‌دهد'); return; }
   const challenge = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
   location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
     client_id: CLIENT, redirect_uri: HOME, response_type: 'code', scope: SCOPE, access_type: 'offline', prompt: 'consent',
@@ -48,7 +49,7 @@ async function connect() {
 async function arrive() {
   const q = new URLSearchParams(location.search), { going } = load();
   if (!q.has('state')) return;
-  history.replaceState(history.state, '', `${location.pathname}${location.hash || going?.hash || ''}`);
+  history.replaceState(history.state, '', going?.from ?? '/');
   keep({ going: undefined });
   if (!going || q.get('state') !== going.state || Date.now() - going.at > 900000) return;
   if (!q.has('code')) { toast('وصل نشد. هر وقت خواستید دوباره امتحان کنید'); return; }

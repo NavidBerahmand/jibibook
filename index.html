@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>کتاب جیبی</title>
 <meta name="description" content="کتابخوان فارسی: رمان و داستان، با متن کامل، برای خواندن روی گوشی، حتی بدون اینترنت.">
-<link rel="icon" href="favicon.ico" sizes="48x48">
-<link rel="icon" href="icons/favicon.svg" sizes="any" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icons/favicon.svg" sizes="any" type="image/svg+xml">
 <!-- What a link to the site shows where it is shared; those that read it want whole addresses -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="کتاب جیبی">
@@ -21,41 +21,42 @@
 <meta property="og:image:alt" content="کتاب جیبی، jibibook.com، کنار جلد چند کتاب">
 <meta name="twitter:card" content="summary_large_image">
 <!-- Added to a phone's home screen, the library opens on its own, without the browser's bars -->
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="کتاب جیبی">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#c4c9c2">
 <!-- Before the first paint, so a reader who chose dark never sees a flash of light; theme.js does the rest -->
-<script>try { const { appearance: a, page: p } = JSON.parse(localStorage['br.state']).settings.v; if (p && location.hash.startsWith('#book-') ? p !== 'paper' : a === 'dark' || (a === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.rt = 'dark'; } catch {}</script>
-<link rel="preload" href="fonts/kahroba-vf.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="js/app.js">
-<link rel="modulepreload" href="js/theme.js">
-<link rel="modulepreload" href="js/edges.js">
-<link rel="modulepreload" href="js/store.js">
-<link rel="modulepreload" href="js/sync.js">
-<link rel="modulepreload" href="js/update.js">
-<link rel="modulepreload" href="js/util.js">
-<link rel="modulepreload" href="js/library.js">
-<link rel="modulepreload" href="js/covers.js">
-<link rel="modulepreload" href="js/catalog.js">
-<link rel="modulepreload" href="js/shelf.js">
-<link rel="modulepreload" href="js/book.js">
-<link rel="modulepreload" href="js/marked.js">
-<link rel="modulepreload" href="js/stats.js">
-<link rel="modulepreload" href="js/sheets.js">
-<link rel="modulepreload" href="js/offline.js">
-<link rel="modulepreload" href="js/settings.js">
-<link rel="modulepreload" href="js/install.js">
-<link rel="modulepreload" href="js/awake.js">
-<link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/themes.css">
-<link rel="stylesheet" href="css/reader.css">
-<link rel="stylesheet" href="css/sheets.css">
-<link rel="stylesheet" href="css/covers.css">
-<link rel="stylesheet" href="css/library.css">
+<script>try { const { appearance: a, page: p } = JSON.parse(localStorage['br.state']).settings.v; if (p && (/^#(book-|\/[^/]+\/)/.test(location.hash) || (/^\/[^/]+\/[^/]+$/.test(location.pathname) && location.search !== '?info')) ? p !== 'paper' : a === 'dark' || (a === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.dataset.rt = 'dark'; } catch {}</script>
+<link rel="preload" href="/fonts/kahroba-vf.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/js/app.js">
+<link rel="modulepreload" href="/js/theme.js">
+<link rel="modulepreload" href="/js/edges.js">
+<link rel="modulepreload" href="/js/paths.js">
+<link rel="modulepreload" href="/js/store.js">
+<link rel="modulepreload" href="/js/sync.js">
+<link rel="modulepreload" href="/js/update.js">
+<link rel="modulepreload" href="/js/util.js">
+<link rel="modulepreload" href="/js/library.js">
+<link rel="modulepreload" href="/js/covers.js">
+<link rel="modulepreload" href="/js/catalog.js">
+<link rel="modulepreload" href="/js/shelf.js">
+<link rel="modulepreload" href="/js/book.js">
+<link rel="modulepreload" href="/js/marked.js">
+<link rel="modulepreload" href="/js/stats.js">
+<link rel="modulepreload" href="/js/sheets.js">
+<link rel="modulepreload" href="/js/offline.js">
+<link rel="modulepreload" href="/js/settings.js">
+<link rel="modulepreload" href="/js/install.js">
+<link rel="modulepreload" href="/js/awake.js">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/themes.css">
+<link rel="stylesheet" href="/css/reader.css">
+<link rel="stylesheet" href="/css/sheets.css">
+<link rel="stylesheet" href="/css/covers.css">
+<link rel="stylesheet" href="/css/library.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -122,7 +123,7 @@
     <footer class="home-foot">
       <p>کتاب جیبی (<bdi lang="en">Jibibook</bdi>) کتابخوان رایگان کتاب‌های فارسی است. اگر بخواهید، جای خواندن، هایلایت‌ها و تنظیماتتان را در گوگل درایو خودتان ذخیره می‌کند تا روی همهٔ دستگاه‌هایتان یکی باشند.</p>
       <p lang="en" dir="ltr">Jibibook is a free reader for Persian books. If you choose, it saves your place, highlights and settings in your own Google Drive, to keep your devices in step.</p>
-      <p><a href="privacy.html">حریم خصوصی · <span lang="en">Privacy policy</span></a> <button type="button" id="copyBtn" lang="en">Copyright</button></p>
+      <p><a href="/privacy.html">حریم خصوصی · <span lang="en">Privacy policy</span></a> <a href="/copyright">حق نشر · <span lang="en">Copyright</span></a></p>
       <p id="siteVer"></p>
     </footer>
   </section>
@@ -221,7 +222,7 @@
           <button type="button" class="g-row act" id="sDriveOff">جدا کردن این دستگاه</button>
           <button type="button" class="g-row act red" id="sDriveWipe">پاک کردن نسخهٔ درایو</button>
         </div>
-        <p class="hint">جای شما در هر کتاب، نشانک‌ها، هایلایت‌ها، آمار خواندن، هدف روزانه و کتابخانه‌تان فقط در درایو خودتان می‌ماند. فونت، رنگ، اندازه و فاصله‌ها هم برای هر نوع دستگاه جدا ذخیره می‌شوند، مثلاً آیفون، آیپد یا کامپیوتر. کتاب جیبی حساب کاربری ندارد، فایل‌های دیگر درایو را نمی‌بیند و چیزی از شما نگه نمی‌دارد. <a href="privacy.html">حریم خصوصی</a></p>
+        <p class="hint">جای شما در هر کتاب، نشانک‌ها، هایلایت‌ها، آمار خواندن، هدف روزانه و کتابخانه‌تان فقط در درایو خودتان می‌ماند. فونت، رنگ، اندازه و فاصله‌ها هم برای هر نوع دستگاه جدا ذخیره می‌شوند، مثلاً آیفون، آیپد یا کامپیوتر. کتاب جیبی حساب کاربری ندارد، فایل‌های دیگر درایو را نمی‌بیند و چیزی از شما نگه نمی‌دارد. <a href="/privacy.html">حریم خصوصی</a></p>
       </section>
       <h3>پشتیبان</h3>
       <div class="group">
@@ -272,6 +273,29 @@
       <p>این مقایسه هم کار هوش مصنوعی بود و فقط چند صفحه از هر کتاب را دید، پس عدد واقعی می‌تواند بیشتر باشد. در کتاب‌هایی که اسکن کم‌رنگ یا حروف خیلی ریز دارند، مثل «وغ‌وغ ساهاب» و «نوشته‌های پراکنده»، احتمال غلط بیشتر است.</p>
 
       <h3>حق نشر (کپی‌رایت)</h3>
+      <p>کتاب‌ها را با توجه به چه قانون‌هایی انتخاب می‌کنیم و اگر به کتابی اعتراض دارید کجا بنویسید: <a href="/copyright">صفحهٔ کپی‌رایت</a></p>
+
+      <h3>حریم خصوصی</h3>
+      <p>کتاب جیبی ثبت‌نام، تبلیغ، کوکی و آمارگیر ندارد. جای شما در کتاب‌ها، نشانک‌ها، هایلایت‌ها، آمار خواندن و کتاب‌های دانلودشده فقط روی دستگاه خودتان می‌ماند. با پاک کردن داده‌های مرورگر، این‌ها هم پاک می‌شوند. برای نگه داشتنشان از «تنظیمات» فایل پشتیبان بگیرید، یا اگر خواستید آن‌ها را در گوگل درایو خودتان ذخیره کنید تا روی همهٔ دستگاه‌هایتان یکی باشند. در این صورت هم فقط در درایو شما می‌مانند و ما چیزی نگه نمی‌داریم. <a href="/privacy.html">توضیح کامل</a></p>
+
+      <h3>گزارش غلط و پیشنهاد</h3>
+      <p>اگر غلطی دیدید یا پیشنهادی داشتید، <a href="https://github.com/NavidBerahmand/jibibook/issues" target="_blank" rel="noopener">این‌جا بنویسید</a>.</p>
+
+      <!-- This font is considered a proprietary software. To gain information about the laws regarding the use of these fonts, please visit www.fontiran.com
+           This set of fonts are used in this project under the license: (ENA8J6L9) -->
+      <p class="ab-end">این وب‌سایت به صورت قانونی از فونت کهربا استفاده می‌کند.<br><a href="https://fontiran.com/license/ENA8J6L9" target="_blank" rel="noopener">مجوز فونت ایران: <span dir="ltr">ENA8J6L9</span></a></p>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="copy" role="dialog" aria-modal="true" aria-labelledby="copyH" hidden>
+  <div class="sh-card">
+    <header class="sh-head">
+      <button type="button" class="cbtn" data-close aria-label="بستن"><svg><use href="#i-x"/></svg></button>
+      <div><h2 id="copyH">حق نشر (کپی‌رایت)</h2></div>
+    </header>
+    <div class="sh-scroll ab">
+      <p class="ab-lang"><button type="button" id="copyToEn" lang="en">Read in English</button></p>
       <p>برای انتخاب کتاب‌ها به قانون آمریکا و پیمان‌های بین‌المللی نگاه می‌کنیم:</p>
       <ol>
         <li><b>قانون آمریکا:</b> طبق <a href="https://www.copyright.gov/title17/92chap1.html#104" target="_blank" rel="noopener">بند ۱۰۴ قانون کپی‌رایت آمریکا</a>، دو چیز مهم است: نویسنده هنگام اولین چاپ اهل یا ساکن کجا بوده و کتاب اول بار در کدام کشور چاپ شده است. اگر هیچ‌کدام از این کشورها آمریکا یا طرف پیمان کپی‌رایت با آن نباشد، کتاب معمولاً در آمریکا کپی‌رایت ندارد. ایران چنین پیمانی با آمریکا ندارد و ادارهٔ کپی‌رایت آمریکا در <a href="https://www.copyright.gov/circs/circ38a.pdf" target="_blank" rel="noopener">فهرست کشورها</a> جلو نامش نوشته است: «هیچ».</li>
@@ -298,16 +322,6 @@
           <p>If you object to a book on this site, please write to <a href="mailto:copyright@jibibook.com" dir="ltr">copyright@jibibook.com</a> with your reason. If it is sound, we will take the book down.</p>
         </div>
       </section>
-
-      <h3>حریم خصوصی</h3>
-      <p>کتاب جیبی ثبت‌نام، تبلیغ، کوکی و آمارگیر ندارد. جای شما در کتاب‌ها، نشانک‌ها، هایلایت‌ها، آمار خواندن و کتاب‌های دانلودشده فقط روی دستگاه خودتان می‌ماند. با پاک کردن داده‌های مرورگر، این‌ها هم پاک می‌شوند. برای نگه داشتنشان از «تنظیمات» فایل پشتیبان بگیرید، یا اگر خواستید آن‌ها را در گوگل درایو خودتان ذخیره کنید تا روی همهٔ دستگاه‌هایتان یکی باشند. در این صورت هم فقط در درایو شما می‌مانند و ما چیزی نگه نمی‌داریم. <a href="privacy.html">توضیح کامل</a></p>
-
-      <h3>گزارش غلط و پیشنهاد</h3>
-      <p>اگر غلطی دیدید یا پیشنهادی داشتید، <a href="https://github.com/NavidBerahmand/jibibook/issues" target="_blank" rel="noopener">این‌جا بنویسید</a>.</p>
-
-      <!-- This font is considered a proprietary software. To gain information about the laws regarding the use of these fonts, please visit www.fontiran.com
-           This set of fonts are used in this project under the license: (ENA8J6L9) -->
-      <p class="ab-end">این وب‌سایت به صورت قانونی از فونت کهربا استفاده می‌کند.<br><a href="https://fontiran.com/license/ENA8J6L9" target="_blank" rel="noopener">مجوز فونت ایران: <span dir="ltr">ENA8J6L9</span></a></p>
     </div>
   </div>
 </div>
@@ -506,6 +520,6 @@
 
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
-<script type="module" src="js/app.js"></script>
+<script type="module" src="/js/app.js"></script>
 </body>
 </html>

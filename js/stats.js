@@ -179,7 +179,7 @@ function paint() {
     return li;
   }));
 }
-export function openStats(from) { shown = picked = null; paint(); openEl($('stats'), from); $('stats').querySelector('.sh-scroll').scrollTop = 0; }
+export function openStats(from) { shown = picked = null; paint(); openEl($('stats'), from, '/stats'); $('stats').querySelector('.sh-scroll').scrollTop = 0; }
 onChange(() => { if (!$('stats').hidden) paint(); });
 
 // Asks once more on the button itself before the counts are gone.

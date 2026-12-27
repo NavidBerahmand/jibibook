@@ -3,9 +3,9 @@
 // of their own that a release leaves alone; the app decides which books are kept there (js/offline.js).
 
 const SHELL = `shell-${new URL(location).searchParams.get('v')}`, BOOKS = 'books', WAIT = 3000, SLOW = 15000;
-const FILES = ['./', 'manifest.webmanifest', 'library/index.json', 'library/catalog.json',
+const FILES = ['./', 'manifest.webmanifest', 'library/index.json', 'library/catalog.json', 'library/authors.json',
   ...['app', 'themes', 'reader', 'sheets', 'covers', 'library'].map((f) => `css/${f}.css`),
-  ...['app', 'awake', 'book', 'catalog', 'covers', 'edges', 'gestures', 'goal', 'install', 'jump', 'library', 'marked', 'notes', 'offline', 'pager', 'panels',
+  ...['app', 'awake', 'book', 'catalog', 'covers', 'edges', 'gestures', 'goal', 'install', 'jump', 'library', 'marked', 'notes', 'offline', 'pager', 'panels', 'paths',
     'sections', 'select', 'settings', 'sheets', 'shelf', 'stats', 'store', 'sync', 'theme', 'update', 'util'].map((f) => `js/${f}.js`)];
 const MEDIA = ['fonts/kahroba-vf.woff2', 'icons/logo.svg'];
 
@@ -24,8 +24,9 @@ self.addEventListener('fetch', (e) => {
   const { request } = e, url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== location.origin || url.searchParams.has('now')) return;  // now: js/update.js asking for the newest version
   if (url.pathname.includes('/epub/') || url.pathname.endsWith('/privacy.html')) return;  // not part of the app
+  // Every address of the app (js/paths.js) is the one page.
   const media = /\/(img|fonts|icons)\/|\/text\.json$/.test(url.pathname);
-  e.respondWith(media ? deviceFirst(e) : networkFirst(e, request.mode === 'navigate' ? './' : request));
+  e.respondWith(media ? deviceFirst(e) : networkFirst(e, request.mode === 'navigate' ? new Request('./') : request));
 });
 
 async function deviceFirst(e) {
@@ -40,11 +41,11 @@ async function deviceFirst(e) {
 // After one slow or failed answer the rest of the page comes from the saved copy for a while, so its files stay of
 // one release and a weak connection is waited for once, not once a file.
 let slowUntil = 0;
-async function networkFirst(e, key) {
+async function networkFirst(e, request) {
   const cache = await caches.open(SHELL);
   // no-cache asks the server whether the file changed, so scripts of two releases never mix.
-  const fresh = fetch(e.request, { cache: 'no-cache' }).then(async (r) => { if (r.status === 200) await cache.put(key, r.clone()); return r; });
-  const kept = await cache.match(key, { ignoreSearch: true });
+  const fresh = fetch(request, { cache: 'no-cache' }).then(async (r) => { if (r.status === 200) await cache.put(request, r.clone()); return r; });
+  const kept = await cache.match(request, { ignoreSearch: true });
   if (!kept) return fresh;
   e.waitUntil(fresh.catch(() => {}));
   if (Date.now() < slowUntil) return kept;

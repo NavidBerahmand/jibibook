@@ -3,7 +3,7 @@
 // is kept too.
 
 const CACHE = 'books', has = 'caches' in self;
-const text = (id) => `library/${id}/text.json`, cover = (id) => `img/covers/${id}.webp`;
+const text = (id) => `/library/${id}/text.json`, cover = (id) => `/img/covers/${id}.webp`;
 const kept = new Set(), busy = new Set(), listeners = new Set();
 export const onKept = (f) => listeners.add(f);
 const tell = () => listeners.forEach((f) => f());
