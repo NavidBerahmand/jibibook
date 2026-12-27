@@ -16,7 +16,7 @@ export async function look() {
     asked = Date.now();
     try {
       // The number in the address passes every cache on the way; sw.js lets it through untouched.
-      const r = await fetch(`js/app.js?now=${asked}`, { cache: 'no-store' });
+      const r = await fetch(`/js/app.js?now=${asked}`, { cache: 'no-store' });
       const v = r.ok && (await r.text()).match(/VERSION = '([\d.]+)'/)?.[1];
       if (v && newer(v, mine)) next = v;
     } catch { asked = 0; }

@@ -21,3 +21,17 @@
 !/library/*/text.json
 library/report.tsv
 .DS_Store
+# Pages of the addresses, kept by the workshop's pages.py.
+!/404.html
+!/books.html
+!/about.html
+!/copyright.html
+!/al-e-ahmad/
+!/beizaee/
+!/farzad/
+!/golshiri/
+!/hedayat/
+!/kafka/
+!/mahmoud/
+!/pezeshkzad/
+!/saedi/

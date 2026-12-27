@@ -23,10 +23,13 @@ const BY_ID = {
   'sargozasht-e-kanduha': 'داستان بلند', 'khaneha-ye-shahr-e-rey': 'داستان بلند', 'kalate-nan': 'داستان کوتاه',
 };
 
+// A translator counts too.
+export const authorsOf = (b) => String(b.author ?? '').split(/[،,]| و /).map((a) => a.trim().replace(/^ترجمهٔ /, '')).filter(Boolean);
+
 export const prepare = (books) => books.map((b) => ({
   ...b,
   shelf: BY_ID[b.id] ?? formOf(b.shelf),
-  authors: String(b.author ?? '').split(/[،,]| و /).map((a) => a.trim().replace(/^ترجمهٔ /, '')).filter(Boolean),  // a translator counts too
+  authors: authorsOf(b),
   hay: fold([b.title, b.author, b.shelf, BY_ID[b.id]].filter(Boolean).join(' ')),
 }));
 

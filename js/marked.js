@@ -18,7 +18,7 @@ function row(b, h) {
   if (h.note) text.append(el('span', 'nt', h.note));
   text.append(el('span', 's', date.format(h.at)));
   go.append(text);
-  go.addEventListener('click', () => leave(`#book-${b.id}?k=${h.a}`));
+  go.addEventListener('click', () => leave(`${b.at}?k=${h.a}`));
   const del = el('button', 'del');
   del.type = 'button';
   del.innerHTML = '<svg aria-hidden="true"><use href="#i-trash"/></svg>';
@@ -36,5 +36,5 @@ function paint() {
 }
 let changed = () => {};
 export const onMarked = (f) => { changed = f; };
-export function openMarked(from) { paint(); openEl($('marked'), from); $('markedList').scrollTop = 0; }
+export function openMarked(from) { paint(); openEl($('marked'), from, '/highlights'); $('markedList').scrollTop = 0; }
 onChange(() => { if (!$('marked').hidden) paint(); });
