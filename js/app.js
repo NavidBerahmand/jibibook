@@ -14,10 +14,9 @@ import { onMoved, start } from './sync.js';
 import { look, update } from './update.js';
 import { $, fa, toast } from './util.js';
 
-// Shown small in the settings, as in سُرایش. Bump it with every release.
-const VERSION = '0.39.7';
-$('ver').textContent = $('abVer').textContent = `نسخهٔ ${fa(VERSION)}`;
-$('siteVer').textContent = fa(VERSION);
+// Shown at the foot of the home screen and nowhere else. Bump it with every release.
+const VERSION = '0.39.8';
+$('siteVer').textContent = `نسخهٔ ${fa(VERSION)}`;
 history.scrollRestoration = 'manual';
 
 const cache = {};
