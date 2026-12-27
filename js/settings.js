@@ -28,6 +28,7 @@ onApply(paintLook);
 paintLook();
 $('gear').addEventListener('click', () => openEl($('settings'), $('gear')));
 $('sAbout').addEventListener('click', () => { openEl($('about'), $('gear')); $('about').querySelector('.sh-scroll').scrollTop = 0; });
+$('copyBtn').addEventListener('click', () => { openEl($('about'), $('copyBtn')); $('copyEn').scrollIntoView(); });
 
 // ---- offline
 function paintKept() {
