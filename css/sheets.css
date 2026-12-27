@@ -199,7 +199,6 @@
 .g-row.kept i { height: 4px; border-radius: 9px; background: linear-gradient(var(--accent), var(--accent)) right / calc(var(--f, 0) * 100%) 100% no-repeat, var(--surface-2); }
 .hint { margin: 8px 10px 0; font-size: .8rem; line-height: 1.8; color: var(--muted); }
 .hint a { text-decoration: underline; text-underline-offset: 3px; }
-.center { margin-top: 18px; text-align: center; }
 .group.last { margin-top: 22px; }
 .go-row { justify-content: space-between; }
 .go-row svg { width: 16px; height: 16px; opacity: .45; }

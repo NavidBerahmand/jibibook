@@ -31,9 +31,6 @@
 .pin[aria-pressed="true"] svg { stroke-width: 2.2; }
 
 /* ---- home */
-/* The release, always in sight in the corner of the home screen, as on Sorayesh */
-.site-ver { position: fixed; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); z-index: 21; font-size: .66rem; line-height: 1; color: var(--muted); pointer-events: none; }
-
 .home-foot { max-width: 34rem; margin: 40px auto 0; padding: 0 var(--pad) 12px; font-size: .74rem; line-height: 1.9; text-align: center; color: var(--muted); }
 .home-foot p + p { margin-top: 6px; }
 .home-foot [lang="en"] { font-family: system-ui, sans-serif; }
