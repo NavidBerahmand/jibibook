@@ -1,6 +1,7 @@
 // Highlights: selecting words opens a bar of four colours, a note and copy; tapping a highlight opens the same bar
 // for it, with its note and a way to remove it. With a mouse the bar stands by the words. On a touch screen the
-// browser puts a menu of its own there, so the bar keeps to the foot of the screen, out of its way.
+// browser puts a menu of its own there, so the bar keeps to the foot of the screen, out of its way; on Android, where
+// Chrome raises its search panel over the foot, it goes to the head, over the buttons of the page.
 
 import { closeEl, openEl } from './sheets.js';
 import { get, onChange, set } from './store.js';
@@ -104,9 +105,10 @@ function drawWash() {
 const soonDrawn = (draw) => { let due = 0; return () => { due ||= requestAnimationFrame(() => { due = 0; draw(); }); }; };
 const reink = soonDrawn(drawInks), rewash = soonDrawn(drawWash);
 document.addEventListener('selectionchange', rewash);
-document.addEventListener('reader:page', () => { reink(); rewash(); });  // comes after every new layout too
+document.addEventListener('reader:layout', reink);
+document.addEventListener('reader:page', rewash);
 
-const touch = matchMedia('(pointer: coarse)');
+const touch = matchMedia('(pointer: coarse)'), android = /Android/.test(navigator.userAgent);
 let dragging = false, timer = null;
 document.addEventListener('pointerdown', (e) => {
   if (bar.contains(e.target)) return;
@@ -155,6 +157,9 @@ function show(at) {
   $('selDel').hidden = !had.length;
   bar.hidden = false;
   bar.classList.toggle('foot', touch.matches);
+  // Near the head the browser's menu would lie on the bar: there it stays at the foot, higher than the panel is tall.
+  bar.classList.toggle('head', touch.matches && android && at.top > 150);
+  bar.classList.toggle('high', touch.matches && android);
   if (touch.matches) { bar.style.top = bar.style.left = ''; return; }
   const w = bar.offsetWidth, tall = bar.offsetHeight, m = 10;
   const top = at.top - tall - m > 60 ? at.top - tall - m : Math.min(innerHeight - tall - m, at.bottom + m);
