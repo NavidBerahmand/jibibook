@@ -12,6 +12,7 @@ import { begin, end, openStats } from './stats.js';
 import { install } from './install.js';
 import { isKept, keep, keepCovers } from './offline.js';
 import { openAbout, openCopyright, openSettings } from './settings.js';
+import { isOwn, Missing, onOwn, ownBooks, ownText } from './own.js';
 import { bookAt, go, onGo, setNames, settle, where } from './paths.js';
 import { closeAll } from './sheets.js';
 import { onMoved, start } from './sync.js';
@@ -19,7 +20,7 @@ import { look, update } from './update.js';
 import { $, fa, toast } from './util.js';
 
 // Shown at the foot of the home screen and nowhere else. Bump it with every release.
-const VERSION = '0.45.0';
+const VERSION = '0.46.0';
 $('siteVer').textContent = `نسخهٔ ${fa(VERSION)}`;
 history.scrollRestoration = 'manual';
 
@@ -27,9 +28,9 @@ const cache = {};
 const json = (url) => (cache[url] ??= fetch(url).then((r) => { if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); })
   .catch((e) => { delete cache[url]; throw e; }));
 const everyBook = async () => {
-  const [index, catalog, names] = await Promise.all([json('/library/index.json'), ...['catalog', 'authors'].map((f) => json(`/library/${f}.json`).catch(() => ({})))]);
+  const [index, own, catalog, names] = await Promise.all([json('/library/index.json'), ownBooks(), ...['catalog', 'authors'].map((f) => json(`/library/${f}.json`).catch(() => ({})))]);
   setNames(names);
-  return index.map((b) => ({ ...b, ...catalog[b.id], at: bookAt(b.id, authorsOf(b)[0]) }));
+  return [...index.map((b) => ({ ...b, ...catalog[b.id], at: bookAt(b.id, authorsOf(b)[0]) })), ...own];
 };
 // The reader's code is fetched with the first book, not with the library.
 let R = null;
@@ -76,18 +77,18 @@ async function showBook(id, at) {
   try { await openBook(id, mine, at); } catch (e) {
     if (mine !== turn) return;
     console.error(e);
-    toast(isKept(id) ? 'این کتاب باز نشد' : 'این کتاب دانلود نشده است. اینترنت را بررسی کنید');
+    toast(e instanceof Missing ? 'این کتاب روی این دستگاه نیست. فایلش را دوباره اضافه کنید' : isKept(id) ? 'این کتاب باز نشد' : 'این کتاب دانلود نشده است. اینترنت را بررسی کنید');
     go('/', true);
   } finally { await frame(); if (mine === turn) $('loading').hidden = true; }
 }
 
 async function openBook(id, mine, at) {
-  const [book, { pager, panels, select, notes, sections, jump }, list] = await Promise.all([json(`/library/${id}/text.json`), reader(), everyBook().catch(() => [])]);
+  const [book, { pager, panels, select, notes, sections, jump }, list] = await Promise.all([isOwn(id) ? ownText(id) : json(`/library/${id}/text.json`), reader(), everyBook().catch(() => [])]);
   await frame();  // let the loading screen paint before the long synchronous layout
   if (mine !== turn) return;
   book.id = id;
   document.title = book.title;
-  address = list.find((b) => b.id === id)?.at ?? bookAt(id);
+  address = list.find((b) => b.id === id)?.at ?? (isOwn(id) ? `/my/${id}` : bookAt(id));
   history.replaceState(history.state, '', address);
   if (!$('lib').hidden) library.hide();
   $('lib').hidden = true; $('reader').hidden = false;
@@ -145,6 +146,8 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   go(a.getAttribute('href'));
 });
+// A book of the reader's own came or went.
+onOwn(async () => { if (!$('lib').hidden) library.renew(await everyBook()); });
 // The book in view was read further on another device: goes there, with the arrow leading back.
 onMoved(async (id, k) => {
   if (!R || $('reader').hidden || $('cTitle').dataset.id !== id) return;

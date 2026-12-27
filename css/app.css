@@ -66,6 +66,14 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .prose p.h { text-align: center; font-weight: var(--fw-strong); margin: 0 0 .35em; break-after: avoid; break-inside: avoid; }
 .prose p.h.ch { font-size: 1.3em; line-height: 1.6; }
 .prose p.h + p:not(.h) { margin-top: 1.6em; }
+/* What only the reader's own books have (epub.js): a new page without a heading, verse, pictures, bold and italic words */
+.prose .fresh { break-before: column; -webkit-column-break-before: always; }
+.prose p.v { text-align: start; margin-bottom: 0; }
+.prose p.v + p:not(.v) { margin-top: .55em; }
+.prose p.fig { margin: 0; text-align: center; line-height: 0; break-inside: avoid; }
+.prose .fig img { height: auto; vertical-align: top; }
+.prose .w.b { font-weight: 650; }
+.prose .w.i { font-style: italic; }
 /* The title page: a page of its own before the text */
 .prose .tp { height: calc(var(--col-h, 80vh) - 2px); display: flex; flex-direction: column; justify-content: center; align-items: center;
   text-align: center; break-after: column; -webkit-column-break-after: always; break-inside: avoid; }

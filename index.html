@@ -48,6 +48,7 @@
 <link rel="modulepreload" href="/js/stats.js">
 <link rel="modulepreload" href="/js/sheets.js">
 <link rel="modulepreload" href="/js/offline.js">
+<link rel="modulepreload" href="/js/own.js">
 <link rel="modulepreload" href="/js/settings.js">
 <link rel="modulepreload" href="/js/install.js">
 <link rel="modulepreload" href="/js/awake.js">
@@ -136,6 +137,9 @@
   <section id="v-library" class="view" aria-label="کتابخانهٔ من" hidden>
     <button type="button" class="shelf" id="markedBtn" hidden><b>هایلایت‌ها و یادداشت‌ها</b><span id="markedBtnN"></span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
     <button type="button" class="shelf" id="statsBtn" hidden><b>زمان خواندن</b><span id="statsBtnN"></span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+    <button type="button" class="shelf" id="ownBtn"><b>افزودن کتاب من</b><span id="ownBtnN" aria-live="polite">فایل EPUB</span><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+    <!-- Android's file picker often does not know an EPUB by its type, and would not let it be chosen -->
+    <input type="file" id="ownFile" accept=".epub,application/epub+zip,application/octet-stream" hidden>
     <div class="tabrow" id="libSeg" role="tablist" aria-label="بخش‌های کتابخانه"></div>
     <div class="tabrow kinds" id="libKind" role="group" aria-label="دسته" hidden></div>
     <ul class="books" id="mine"></ul>
@@ -192,6 +196,7 @@
         <button type="button" id="bKeep" aria-pressed="false"><svg aria-hidden="true"><use href="#i-cloud"/></svg><span></span></button>
         <button type="button" id="bDone" aria-pressed="false"><svg aria-hidden="true"><use href="#i-done"/></svg><span></span></button>
         <a id="bEpub" type="application/epub+zip"><svg aria-hidden="true"><use href="#i-file"/></svg><span>فایل EPUB</span></a>
+        <button type="button" id="bDel" class="red" hidden><svg aria-hidden="true"><use href="#i-trash"/></svg><span></span></button>
       </div>
       <p class="bk-blurb" id="bBlurb"></p>
       <p class="bk-meta" id="bMeta"></p>
@@ -229,7 +234,7 @@
         <button type="button" class="g-row act" id="sOut">گرفتن فایل پشتیبان</button>
         <button type="button" class="g-row act" id="sIn">بارگذاری فایل پشتیبان</button>
       </div>
-      <p class="hint">جای شما در هر کتاب، نشانک‌ها، هایلایت‌ها، آمار خواندن، هدف روزانه و کتابخانه‌تان در یک فایل، برای بردن به دستگاهی دیگر.</p>
+      <p class="hint">جای شما در هر کتاب، نشانک‌ها، هایلایت‌ها، آمار خواندن، هدف روزانه و کتابخانه‌تان در یک فایل، برای بردن به دستگاهی دیگر. کتاب‌هایی که خودتان اضافه کرده‌اید در این فایل نیستند.</p>
       <input type="file" id="sFile" accept=".json,application/json" hidden>
       <div class="group last">
         <button type="button" class="g-row go-row" id="sAbout"><span>دربارهٔ کتاب جیبی</span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -276,7 +281,7 @@
       <p>کتاب‌ها را با توجه به چه قانون‌هایی انتخاب می‌کنیم و اگر به کتابی اعتراض دارید کجا بنویسید: <a href="/copyright">صفحهٔ کپی‌رایت</a></p>
 
       <h3>حریم خصوصی</h3>
-      <p>کتاب جیبی ثبت‌نام، تبلیغ، کوکی و آمارگیر ندارد. جای شما در کتاب‌ها، نشانک‌ها، هایلایت‌ها، آمار خواندن و کتاب‌های دانلودشده فقط روی دستگاه خودتان می‌ماند. با پاک کردن داده‌های مرورگر، این‌ها هم پاک می‌شوند. برای نگه داشتنشان از «تنظیمات» فایل پشتیبان بگیرید، یا اگر خواستید آن‌ها را در گوگل درایو خودتان ذخیره کنید تا روی همهٔ دستگاه‌هایتان یکی باشند. در این صورت هم فقط در درایو شما می‌مانند و ما چیزی نگه نمی‌داریم. <a href="/privacy.html">توضیح کامل</a></p>
+      <p>کتاب جیبی ثبت‌نام، تبلیغ، کوکی و آمارگیر ندارد. جای شما در کتاب‌ها، نشانک‌ها، هایلایت‌ها، آمار خواندن، کتاب‌های دانلودشده و کتاب‌هایی که خودتان اضافه می‌کنید فقط روی دستگاه خودتان می‌ماند. با پاک کردن داده‌های مرورگر، این‌ها هم پاک می‌شوند. برای نگه داشتنشان از «تنظیمات» فایل پشتیبان بگیرید، یا اگر خواستید آن‌ها را در گوگل درایو خودتان ذخیره کنید تا روی همهٔ دستگاه‌هایتان یکی باشند. فایل کتاب‌های خودتان در هیچ‌کدام از این دو نیست. در این صورت هم فقط در درایو شما می‌مانند و ما چیزی نگه نمی‌داریم. <a href="/privacy.html">توضیح کامل</a></p>
 
       <h3>گزارش غلط و پیشنهاد</h3>
       <p>اگر غلطی دیدید یا پیشنهادی داشتید، <a href="https://github.com/NavidBerahmand/jibibook/issues" target="_blank" rel="noopener">این‌جا بنویسید</a>.</p>

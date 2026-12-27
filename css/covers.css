@@ -7,6 +7,7 @@
 
 .pb { position: relative; width: 100%; height: 100%; container-type: size; overflow: hidden; background: #dde1da; color: #231f20; text-align: start; }
 .pb-art { display: block; width: 100%; height: auto; aspect-ratio: 1; background: #242622; }
+.pb-whole { display: block; width: 100%; height: 100%; object-fit: cover; }
 .pb-text { position: absolute; inset: 100cqw 8cqw 8cqw; padding-top: 7cqw; }
 .pb-title { margin: 0; font: 800 11.9cqw/1.25 var(--ui); word-spacing: .07em; text-wrap: balance; }
 .pb-title.pb-long { font-size: 9.6cqw; line-height: 1.32; }

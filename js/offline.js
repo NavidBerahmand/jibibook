@@ -2,13 +2,15 @@
 // answers from (sw.js), so a book is never promised that the browser has cleared away. A book that has been opened
 // is kept too.
 
+import { isOwn } from './own.js';
+
 const CACHE = 'books', has = 'caches' in self;
 const text = (id) => `/library/${id}/text.json`, cover = (id) => `/img/covers/${id}.webp`;
 const kept = new Set(), busy = new Set(), listeners = new Set();
 export const onKept = (f) => listeners.add(f);
 const tell = () => listeners.forEach((f) => f());
 
-export const isKept = (id) => kept.has(id);
+export const isKept = (id) => kept.has(id) || isOwn(id);  // the reader's own are nowhere else
 export const isBusy = (id) => busy.has(id);
 export const count = () => kept.size;
 
@@ -22,6 +24,7 @@ export async function scan() {
 }
 
 export async function keep(id) {
+  if (isOwn(id)) return true;
   if (!has || busy.has(id)) return kept.has(id);
   const quiet = kept.has(id);
   if (!quiet) { busy.add(id); tell(); }
