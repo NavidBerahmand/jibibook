@@ -136,9 +136,14 @@ function tidy() {
   if (held || performance.now() < rests) { later(); return; }
   if (cur >= total - NEAR && hi < last()) reshape(lo, hi + 1);
   else if (cur < NEAR && lo > 0) reshape(lo - 1, hi);
-  else if (hi > lo && starts(hi) > cur + FAR) reshape(lo, hi - 1);
-  else if (hi > lo && starts(lo + 1) < cur - FAR) reshape(lo + 1, hi);
-  else return;
+  else {
+    // All the far ones at once: after a long scroll there may be many.
+    let a = lo, b = hi;
+    while (b > a && starts(b) > cur + FAR) b--;
+    while (a < b && starts(a + 1) < cur - FAR) a++;
+    if (a === lo && b === hi) return;
+    reshape(a, b);
+  }
   status(anchor, cur + 1 < total ? firstK(cur + 1) - 1 : book.sections[hi].k1);
   later(150);
 }
@@ -317,6 +322,7 @@ export function go(i, anim = true) {
   else place(anim, changed);
   if (changed && anim) reader.classList.remove('chrome');
   if (changed) document.dispatchEvent(new Event('reader:turn'));
+  if (changed && anim && mode !== 'scroll') document.dispatchEvent(new Event('reader:leaf'));  // turned by hand, as a leaf
   settle();
 }
 

@@ -5,9 +5,9 @@
 const SHELL = `shell-${new URL(location).searchParams.get('v')}`, BOOKS = 'books', WAIT = 3000, SLOW = 15000;
 const FILES = ['./', 'manifest.webmanifest', 'library/index.json', 'library/catalog.json', 'library/authors.json',
   ...['app', 'themes', 'reader', 'sheets', 'covers', 'library'].map((f) => `css/${f}.css`),
-  ...['app', 'awake', 'book', 'catalog', 'covers', 'edges', 'gestures', 'goal', 'install', 'jump', 'library', 'marked', 'notes', 'offline', 'pager', 'panels', 'paths',
-    'sections', 'select', 'settings', 'sheets', 'shelf', 'stats', 'store', 'sync', 'theme', 'update', 'util'].map((f) => `js/${f}.js`)];
-const MEDIA = ['fonts/kahroba-vf.woff2', 'icons/logo.svg'];
+  ...['app', 'awake', 'book', 'catalog', 'covers', 'edges', 'gestures', 'goal', 'install', 'jump', 'library', 'marked', 'notes', 'offline', 'pager', 'panels', 'paper', 'paths',
+    'sections', 'select', 'settings', 'sheets', 'shelf', 'sound', 'stats', 'store', 'sync', 'theme', 'update', 'util'].map((f) => `js/${f}.js`)];
+const MEDIA = ['fonts/kahroba-vf.woff2', 'icons/logo.svg', 'sounds/leaf.mp3'];
 
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   await (await caches.open(SHELL)).addAll(FILES.map((f) => new Request(f, { cache: 'reload' })));
@@ -25,7 +25,7 @@ self.addEventListener('fetch', (e) => {
   if (request.method !== 'GET' || url.origin !== location.origin || url.searchParams.has('now')) return;  // now: js/update.js asking for the newest version
   if (url.pathname.includes('/epub/') || url.pathname.endsWith('/privacy.html')) return;  // not part of the app
   // Every address of the app (js/paths.js) is the one page.
-  const media = /\/(img|fonts|icons)\/|\/text\.json$/.test(url.pathname);
+  const media = /\/(img|fonts|icons|sounds)\/|\/text\.json$/.test(url.pathname);
   e.respondWith(media ? deviceFirst(e) : networkFirst(e, request.mode === 'navigate' ? new Request('./') : request));
 });
 

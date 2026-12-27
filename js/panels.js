@@ -7,6 +7,7 @@ import * as pager from './pager.js';
 import { jump } from './jump.js';
 import * as select from './select.js';
 import { closeAll, closeEl, openEl } from './sheets.js';
+import { play } from './sound.js';
 import { $, fa, share, textOf } from './util.js';
 
 const reader = $('reader');
@@ -209,6 +210,19 @@ $('szDown').addEventListener('click', () => bump(-1));
 $('szUp').addEventListener('click', () => bump(1));
 $('light').addEventListener('input', (e) => settings.set({ light: +e.target.value }));
 
+// Under the ways of turning: whether a turn is heard. The menu stays open, and switching it on lets it be heard once.
+function soundRow() {
+  const b = Object.assign(document.createElement('button'), { type: 'button', className: 'g-sound', innerHTML: '<span>صدای ورق زدن</span><span class="sw" aria-hidden="true"><i></i></span>' });
+  b.setAttribute('role', 'menuitemcheckbox');
+  b.setAttribute('aria-checked', String(settings.get().sound));
+  b.addEventListener('click', () => {
+    const sound = !settings.get().sound;
+    settings.set({ sound });
+    b.setAttribute('aria-checked', String(sound));
+    if (sound) play(true);
+  });
+  return b;
+}
 function choice(btn, items, key) {
   const menu = $('choice'), s = settings.get();
   if (!menu.hidden && menu.dataset.for === key) { menu.hidden = true; return; }
@@ -222,6 +236,7 @@ function choice(btn, items, key) {
     b.addEventListener('click', () => { settings.set({ [key]: id }); menu.hidden = true; renderThemes(); });
     menu.append(b);
   }
+  if (key === 'turn' && s.turn !== 'scroll') menu.append(soundRow());
   menu.style.setProperty('--x', `${btn.getBoundingClientRect().left - $('themes').getBoundingClientRect().left}px`);
   menu.hidden = false;
 }

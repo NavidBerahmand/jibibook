@@ -7,6 +7,7 @@ import { coverHTML } from './covers.js';
 import { onMark, openBook } from './book.js';
 import { onMarked, openMarked, setBooks, total } from './marked.js';
 import * as goal from './goal.js';
+import { onPaper } from './paper.js';
 import { isBusy, isKept, keep, onKept, scan } from './offline.js';
 import { setIds } from './settings.js';
 import { nameOf, slugOf, where } from './paths.js';
@@ -305,6 +306,7 @@ function build() {
   $('statsBtn').addEventListener('click', () => stats.openStats($('statsBtn')));
   stats.onStats(redraw);
   goal.onGoal(redraw);
+  onPaper(redraw);
   onMark(marked);
   onKept(() => { if (tab === 'library') { if (shelf === 'kept') redraw(); else if (!ledger()) refoot(); } });
   onChange(redraw);
