@@ -1,6 +1,6 @@
 // The app's settings: light or dark, the books kept offline, the backup file, and what the app is made of.
 
-import { count, dropAll, keepAll, onKept } from './offline.js';
+import { count, dropAll, isKept, keepAll, onKept } from './offline.js';
 import { openEl } from './sheets.js';
 import { backup, restore } from './store.js';
 import { isDark, LOOKS, onApply, settings } from './theme.js';
@@ -40,13 +40,13 @@ $('copyToEn').addEventListener('click', () => $('copyEn').scrollIntoView());
 
 // ---- offline
 function paintKept() {
-  const n = count(), all = ids.length > 0 && n >= ids.length;
+  const n = ids.filter(isKept).length, all = ids.length > 0 && n >= ids.length;
   $('sKept').textContent = all ? 'همهٔ کتاب‌ها روی دستگاه است' : `${fa(n)} از ${fa(ids.length)} کتاب روی دستگاه است`;
   $('sKeepBar').style.setProperty('--f', ids.length ? n / ids.length : 0);
   $('sKeepAll').textContent = busy ? 'در حال دانلود…' : 'دانلود همهٔ کتاب‌ها';
   $('sKeepAll').hidden = all;
   $('sKeepAll').disabled = busy;
-  $('sDropAll').hidden = !n || busy;
+  $('sDropAll').hidden = !count() || busy;
 }
 onKept(paintKept);
 $('sKeepAll').addEventListener('click', async () => {
