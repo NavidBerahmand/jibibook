@@ -31,6 +31,7 @@ const SHELVES = [
   ['kept', 'دانلودشده', (b) => !b.own && isKept(b.id), 'هنوز کتابی روی این دستگاه دانلود نشده است.'],
 ];
 
+// Every book, and those of the site that everyone is shown.
 let books = [], site = [], tab = 'home', built = false;
 let pick = null;  // what the books screen is narrowed to: { key: 'author' or 'shelf', value }, or everything
 let shelf = null;  // the part of the library that is open; until one is chosen, the books being read if there are any
@@ -40,6 +41,8 @@ const scrolls = { home: 0, books: 0, library: 0, search: 0 };
 
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const icon = (id) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = `<use href="#${id}"/>`; return s; };
+// A hidden book (catalog.js) is still there for the reader who has begun it, put it in their library or downloaded it.
+const has = (b) => isReading(b.id) || isDone(b.id) || isMine(b.id) || isKept(b.id);
 const recent = (a, b) => readAt(b.id) - readAt(a.id);
 
 // ---- a book, as a front on its own or as a row
@@ -178,7 +181,9 @@ function fill(ul, list) {
   ul.replaceChildren(...list.map((b) => item(b, viewOf())));
 }
 function all() {
-  const list = pick ? find(site, { by: pick }) : site;
+  // The link to a hidden author's books goes on leading to them.
+  const from = pick?.key === 'author' ? books.filter((b) => !b.own) : site;
+  const list = pick ? find(from, { by: pick }) : site;
   $('shelfNow').textContent = pick?.value ?? 'همهٔ نویسندگان و دسته‌ها';
   $('shelfN').textContent = `${fa(list.length)} کتاب`;
   fill($('books'), order(list, get('bookSort', 'known')));
@@ -253,7 +258,7 @@ export function openShelves() {
 
 // ---- search
 function search() {
-  const q = $('q').value.trim(), hits = q ? order(find(books, { q }), 'known', q) : [];
+  const q = $('q').value.trim(), hits = q ? order(find(books.filter((b) => !b.hidden || has(b)), { q }), 'known', q) : [];
   $('qClear').hidden = !q;
   $('found').replaceChildren(...(q ? hits.map((b) => item(b, 'list')) : everyName()));
   $('found').className = q ? 'books list' : 'rows';
@@ -356,7 +361,7 @@ export function open(list) {
 }
 function take(list) {
   books = prepare(list);
-  site = books.filter((b) => !b.own);
+  site = books.filter((b) => !b.own && !b.hidden);
   setIds(site.map((b) => b.id));
   setBooks(books);
   stats.setBooks(books);
