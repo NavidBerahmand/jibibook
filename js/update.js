@@ -9,7 +9,7 @@ let mine = '', next = '', asked = 0;
 
 const newer = (a, b) => a.localeCompare(b, 'en', { numeric: true }) > 0;
 const free = () => $('reader').hidden && $('loading').hidden && !document.hidden && document.activeElement?.tagName !== 'INPUT'
-  && !document.querySelector('.sheet:not([hidden]), .panel:not([hidden]), .popmenu:not([hidden])');
+  && !document.querySelector('.busy, .sheet:not([hidden]), .panel:not([hidden]), .popmenu:not([hidden])');
 
 export async function look() {
   if (!next && Date.now() - asked > EVERY) {

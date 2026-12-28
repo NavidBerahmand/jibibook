@@ -8,7 +8,8 @@ const date = new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long' })
 let books = [];
 export const setBooks = (list) => { books = list; };
 const of = (id) => get('highlights', {})[id] ?? [];
-export const total = () => Object.values(get('highlights', {})).reduce((n, hs) => n + hs.length, 0);
+// Those in a book that is not on this device, one the reader brought to another, are not counted.
+export const total = () => books.reduce((n, b) => n + of(b.id).length, 0);
 
 const el = (tag, className, textContent = '') => Object.assign(document.createElement(tag), { className, textContent });
 function row(b, h) {

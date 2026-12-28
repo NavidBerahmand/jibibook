@@ -11,8 +11,10 @@ const size = (s) => (s.length > 32 ? ' pb-xl' : s.length > 20 ? ' pb-long' : '')
 const author = (s) => esc(s).replace(/، (ترجمهٔ .*)$/, '<span>$1</span>');
 
 export function coverHTML(b) {
+  // A book the reader brought has the front its file came with, or a plain one.
+  if (b.front) return `<div class="pb"><img class="pb-whole" src="${esc(b.front)}" alt=""></div>`;
   return `<div class="pb">
-    <img class="pb-art" src="/img/covers/${esc(b.id)}.webp" width="600" height="600" alt="" loading="lazy">
+    ${b.own ? '<div class="pb-art"></div>' : `<img class="pb-art" src="/img/covers/${esc(b.id)}.webp" width="600" height="600" alt="" loading="lazy">`}
     <div class="pb-text"><h3 class="pb-title${size(b.title ?? '')}">${title(b.title)}</h3>
       <p class="pb-author">${author(b.author)}</p>
       <svg class="pb-seal" aria-hidden="true"><use href="#i-logo"/></svg></div>

@@ -3,9 +3,7 @@
 // card says where to tap.
 
 import { get, set } from './store.js';
-import { $, isApple } from './util.js';
-
-const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+import { $, isApp, isApple } from './util.js';
 
 // Safari's own names and signs. Since iOS 27 its small bar has no Share button: Share is in the menu beside the address.
 const sign = (icon, name) => `<span class="tap" dir="ltr"><svg aria-hidden="true"><use href="#${icon}"/></svg>${name}</span>`;

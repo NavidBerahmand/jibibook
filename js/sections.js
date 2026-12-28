@@ -15,10 +15,12 @@ const STEP = 1800;
 // Paragraphs follow the print: a line indented at the start opens one, a line stopping short ends it, a centred
 // line stands alone. Each chapter (edits.py marks them) starts a new page, its heading a third of the way down.
 export function plan(book) {
-  // slim.py writes a line as its text, or [text, flags, { ch, mk, n }].
+  // slim.py writes a line as its text, or [text, flags, { ch, mk, n }]. A book the reader brought (epub.js) has more: a
+  // chapter that takes no new page (sub), a new page without one (br), bold and italic words (st), a picture (pic), a
+  // line in Latin letters (ltr), and verse, flagged v.
   const read = (l) => {
     const [text, f = '', more = {}] = Array.isArray(l) ? l : [l];
-    return { f, ch: more.ch, mk: more.mk, words: text.split(' ').map((t, i) => ({ t, n: more.n?.[i] })) };
+    return { f, ch: more.ch, mk: more.mk, sub: more.sub, br: more.br, ltr: more.ltr, words: text.split(' ').map((t, i) => ({ t, n: more.n?.[i], st: more.st?.[i], pic: more.pic })) };
   };
   const entries = [], chapters = [], lines = [], sections = [];
   let para = false, opening = false, count = 0, afterHead = false;
@@ -27,23 +29,25 @@ export function plan(book) {
       const line = read(raw), f = line.f, head = f.includes('h');
       const rec = { page, line, k: entries.length, mk: null, open: null };
       if (line.ch) {
-        opening = true;
+        opening = !line.sub;
         chapters.push({ title: line.ch, k: entries.length });
         if (line.mk) { rec.mk = 'h mk ch'; opening = false; para = false; }
       }
+      if (line.br) opening = true;
+      const pic = line.words[0].pic;
       if (!para || head || f.includes('s') || f === 'c' || opening) {
-        rec.open = [head ? 'h' : f === 'c' ? 'c' : f.includes('n') ? 'who' : '', opening && 'ch'].filter(Boolean).join(' ');
+        rec.open = [head ? 'h' : f === 'c' ? 'c' : f.includes('n') ? 'who' : f.includes('v') ? 'v' : pic ? 'fig' : '', opening && (line.br || pic ? 'fresh' : 'ch')].filter(Boolean).join(' ');
         opening = false;
         para = true;
       }
       // A heading, or a speaker's name, stays with the paragraph under it.
-      if (!sections.length || (rec.open !== null && !afterHead && ((line.ch && count >= SHORT) || count >= LONG))) {
+      if (!sections.length || (rec.open !== null && !afterHead && (((line.ch || line.br) && count >= SHORT) || count >= LONG))) {
         sections.push({ l0: lines.length, k0: entries.length, words: 0 });
         count = 0;
       }
       lines.push(rec);
       line.words.forEach((w) => entries.push({ page, t: w.t, el: null }));
-      count += line.words.length;
+      count += pic ? 150 : line.words.length;  // a picture fills about a page
       sections.at(-1).words += line.words.length;
       if (head || f.includes('e') || f === 'c') para = false;
       afterHead = head || f.includes('n') || rec.mk !== null;
@@ -74,9 +78,10 @@ export function render(book, s, marks) {
   for (let li = sec.l0; li < sec.l1; li++) {
     const { page, line, k, mk, open } = book.lines[li];
     if (mk !== null) frag.append(Object.assign(document.createElement('p'), { className: mk, textContent: line.mk }));
-    if (open !== null) { para = document.createElement('p'); para.className = open; frag.append(para); }
+    if (open !== null) { para = document.createElement('p'); para.className = open; if (line.ltr) para.dir = 'ltr'; frag.append(para); }
     line.words.forEach((w, i) => {
-      const el = Object.assign(document.createElement('span'), { className: 'w', textContent: w.t });
+      const el = Object.assign(document.createElement('span'), { className: w.st ? `w ${w.st}` : 'w', textContent: w.t });
+      if (w.pic) el.append(picture(book, w.pic));
       book.entries[k + i].el = el;
       if (para.lastChild && !PUNCT.test(w.t)) para.append(SPACE.cloneNode(true));
       para.append(el, ...marks(page, w));
@@ -84,6 +89,13 @@ export function render(book, s, marks) {
   }
   if (s === book.sections.length - 1) frag.append(Object.assign(document.createElement('p'), { className: 'end', textContent: 'پایان' }));
   return frag;
+}
+
+// Its size is set before it is there, so that the pages can be cut at once.
+function picture(book, { src, w, h, alt }) {
+  const img = Object.assign(document.createElement('img'), { src: book.pics?.[src] ?? '', alt, draggable: false });
+  img.style.cssText = `width:min(100%, ${w}px, calc((var(--col-h, 60vh) - 8px) * ${(w / h).toFixed(4)}));aspect-ratio:${w}/${h}`;
+  return img;
 }
 
 // Title, author and translator, then the subtitle if the book has one.

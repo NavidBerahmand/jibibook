@@ -7,6 +7,7 @@ import { coverHTML } from './covers.js';
 import { onMark, openBook } from './book.js';
 import { onMarked, openMarked, setBooks, total } from './marked.js';
 import * as goal from './goal.js';
+import { add } from './own.js';
 import { onPaper } from './paper.js';
 import { isBusy, isKept, keep, onKept, scan } from './offline.js';
 import { setIds } from './settings.js';
@@ -26,10 +27,11 @@ const SHELVES = [
   ['reading', 'در حال خواندن', (b) => isReading(b.id), 'هیچ کتابی نیمه‌کاره نیست.'],
   ['done', 'تمام‌شده', (b) => isDone(b.id), 'هنوز کتابی را تمام نکرده‌اید.'],
   ['mine', 'برگزیده‌ها', (b) => isMine(b.id), 'هنوز کتابی به کتابخانه‌تان اضافه نکرده‌اید. کنار هر کتاب، دکمهٔ + را بزنید.'],
-  ['kept', 'دانلودشده', (b) => isKept(b.id), 'هنوز کتابی روی این دستگاه دانلود نشده است.'],
+  ['own', 'فایل‌های من', (b) => b.own, ''],
+  ['kept', 'دانلودشده', (b) => !b.own && isKept(b.id), 'هنوز کتابی روی این دستگاه دانلود نشده است.'],
 ];
 
-let books = [], tab = 'home', built = false;
+let books = [], site = [], tab = 'home', built = false;
 let pick = null;  // what the books screen is narrowed to: { key: 'author' or 'shelf', value }, or everything
 let shelf = null;  // the part of the library that is open; until one is chosen, the books being read if there are any
 let kind = null;   // the subject those are narrowed to
@@ -128,8 +130,8 @@ function home() {
   }
   if (mine.length) out.push(strip('کتابخانهٔ من', mine, () => show('library', 'mine')));
   // Then a row for each kind of book, the best-known first.
-  for (const [value, n] of kindsOf(books)) {
-    out.push(strip(value, order(books.filter((b) => b.shelf === value), 'known'), () => show('books', { key: 'shelf', value }), n));
+  for (const [value, n] of kindsOf(site)) {
+    out.push(strip(value, order(site.filter((b) => b.shelf === value), 'known'), () => show('books', { key: 'shelf', value }), n));
   }
   out.push(goal.section(reading[0], () => show('books', null)));
   $('homeBody').replaceChildren(...out);
@@ -176,12 +178,13 @@ function fill(ul, list) {
   ul.replaceChildren(...list.map((b) => item(b, viewOf())));
 }
 function all() {
-  const list = pick ? find(books, { by: pick }) : books;
+  const list = pick ? find(site, { by: pick }) : site;
   $('shelfNow').textContent = pick?.value ?? 'همهٔ نویسندگان و دسته‌ها';
   $('shelfN').textContent = `${fa(list.length)} کتاب`;
   fill($('books'), order(list, get('bookSort', 'known')));
 }
 function library() {
+  if (shelf === 'own' && !books.some((b) => b.own)) shelf = null;
   shelf ??= books.some((b) => isReading(b.id)) ? 'reading' : 'mine';
   const sort = get('libSort', 'recent'), [, , holds, none] = SHELVES.find((s) => s[0] === shelf);
   const every = books.filter((b) => holds(b)), kinds = ledger() ? kindsOf(every).map(([name]) => name) : [];
@@ -197,7 +200,7 @@ function library() {
     b.addEventListener('click', () => { kind = name; library(); });
     return b;
   }));
-  $('libSeg').replaceChildren(...SHELVES.map(([key, name]) => {
+  $('libSeg').replaceChildren(...SHELVES.filter(([key]) => key !== 'own' || books.some((b) => b.own)).map(([key, name]) => {
     const b = el('button', { type: 'button', textContent: name });
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', String(key === shelf));
@@ -241,11 +244,11 @@ function shelfRow(to, name, n) {
   const here = !$('shelves').hidden && (pick?.key ?? null) === (to?.key ?? null) && (pick?.value ?? null) === (to?.value ?? null);
   return el('li', { className: here ? 'here' : '' }, go);
 }
-const names = (key) => (key === 'shelf' ? kindsOf(books) : byCount(tally(books, key))).map(([value, n]) => shelfRow({ key, value }, value, n));
+const names = (key) => (key === 'shelf' ? kindsOf(site) : byCount(tally(site, key))).map(([value, n]) => shelfRow({ key, value }, value, n));
 const everyName = () => [el('li', { className: 'cap', textContent: 'نویسندگان' }), ...names('author'), el('li', { className: 'cap', textContent: 'دسته‌ها' }), ...names('shelf')];
 export function openShelves() {
   openEl($('shelves'), $('shelfBtn'), '/shelves');
-  $('shelfList').replaceChildren(shelfRow(null, 'همهٔ کتاب‌ها', books.length), ...everyName());
+  $('shelfList').replaceChildren(shelfRow(null, 'همهٔ کتاب‌ها', site.length), ...everyName());
 }
 
 // ---- search
@@ -301,6 +304,8 @@ function build() {
   $('q').addEventListener('input', search);
   $('qForm').addEventListener('submit', (e) => { e.preventDefault(); $('q').blur(); });
   $('qClear').addEventListener('click', () => { $('q').value = ''; search(); $('q').focus(); });
+  $('ownBtn').addEventListener('click', () => { if (!$('ownBtn').classList.contains('busy')) $('ownFile').click(); });
+  $('ownFile').addEventListener('change', bring);
   $('markedBtn').addEventListener('click', () => openMarked($('markedBtn')));
   onMarked(redraw);
   $('statsBtn').addEventListener('click', () => stats.openStats($('statsBtn')));
@@ -312,13 +317,34 @@ function build() {
   onChange(redraw);
 }
 
+// ---- the reader's own books
+const WHY = {
+  locked: 'این کتاب قفل دارد (DRM) و باز نمی‌شود', large: 'این فایل خیلی بزرگ است', empty: 'در این فایل متنی پیدا نشد',
+  old: 'مرورگرتان قدیمی است. آن را به‌روز کنید', epub: 'این فایل EPUB سالم نیست',
+};
+async function bring() {
+  const file = $('ownFile').files[0], b = $('ownBtn');
+  $('ownFile').value = '';
+  if (!file || b.classList.contains('busy')) return;
+  b.classList.add('busy');
+  $('ownBtnN').textContent = 'در حال آماده کردن…';
+  try {
+    const { id, had } = await add(file);
+    if (had) toast('این کتاب را قبلاً اضافه کرده‌اید');
+    const it = books.find((x) => x.id === id);
+    if (tab !== 'library' || $('lib').hidden || !it) { if (!had) toast('کتاب اضافه شد'); return; }  // gone elsewhere in the meantime
+    show('library', 'own');
+    openBook(it, b);
+  } catch (e) {
+    console.error(e);
+    toast(WHY[e.why] ?? (e.name === 'QuotaExceededError' ? 'روی این دستگاه جا نیست' : 'کتاب اضافه نشد'));
+  } finally { b.classList.remove('busy'); $('ownBtnN').textContent = 'فایل EPUB'; }
+}
+
 // The app's address opened, or a book just closed: draws the screen the address names, or the one last left.
 export function open(list) {
   if (!built) build();
-  books = prepare(list);
-  setIds(books.map((b) => b.id));
-  setBooks(books);
-  stats.setBooks(books);
+  take(list);
   const url = new URL(where(), location.origin), p = url.searchParams, author = nameOf(url.pathname.slice(1));
   if (author) p.set('author', author);
   const key = ['author', 'shelf'].find((k) => p.get(k));
@@ -328,4 +354,13 @@ export function open(list) {
   scrollTo(0, at);
   scan();
 }
+function take(list) {
+  books = prepare(list);
+  site = books.filter((b) => !b.own);
+  setIds(site.map((b) => b.id));
+  setBooks(books);
+  stats.setBooks(books);
+}
+// The list changed under the screen in view.
+export function renew(list) { take(list); redraw(); }
 export const hide = () => { scrolls[tab] = scrollY; };

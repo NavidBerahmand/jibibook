@@ -1,11 +1,15 @@
 // A book's own sheet, over the library or the book itself: what it is, one button to read it, and what can be done with it.
 
 import { coverHTML } from './covers.js';
+import { remove } from './own.js';
 import { drop, isBusy, isKept, keep, onKept } from './offline.js';
 import { isDone, isReading, isMine, pct, setDone, setMine } from './shelf.js';
 import { closeEl, leave, openEl } from './sheets.js';
-import { $, isApple, share, toast } from './util.js';
+import { $, isApp, isApple, share, toast } from './util.js';
 
+// Safari clears what a site keeps after a week without a visit, but not what an app on the home screen does; and the two
+// do not share it, so the book has to be added in the app itself.
+const OWN = `این کتاب فقط روی همین دستگاه است و جایی فرستاده نمی‌شود.${isApple && !isApp() ? ' آیفون و آیپد ممکن است بعد از مدتی آن را از مرورگر پاک کنند. برای این‌که بماند، اول کتاب جیبی را روی صفحهٔ اصلی نصب کنید و کتاب را همان‌جا اضافه کنید.' : ''}`;
 let book = null, changed = () => {};
 export const onMark = (f) => { changed = f; };
 
@@ -14,7 +18,10 @@ export function openBook(b, from) {
   $('bCover').innerHTML = coverHTML(b);
   $('bTitle').textContent = b.title;
   $('bAuthor').textContent = b.author;
-  $('bMeta').textContent = b.shelf ?? '';
+  $('bMeta').textContent = b.own ? OWN : b.shelf ?? '';
+  for (const id of ['bKeep', 'bEpub', 'bShare']) $(id).hidden = !!b.own;
+  $('bDel').hidden = !b.own;
+  calm();
   $('bBlurb').textContent = b.blurb ?? '';
   $('bEpub').href = `/epub/${b.id}.epub`;
   $('bEpub').download = `${b.title}.epub`;
@@ -75,6 +82,17 @@ $('bEpub').addEventListener('click', async (e) => {
     if (err instanceof TypeError) { toast('فایل دانلود نشد. اینترنت را بررسی کنید'); return; }
     a.dataset.plain = '1'; a.click(); delete a.dataset.plain;
   } finally { a.classList.remove('busy'); }
+});
+// Asks once more on the button itself before the book is gone.
+let sure = null;
+function calm() { clearTimeout(sure); sure = null; $('bDel').lastElementChild.textContent = 'حذف کتاب'; }
+$('bDel').addEventListener('click', async () => {
+  if (!sure) { $('bDel').lastElementChild.textContent = 'دوباره بزنید'; sure = setTimeout(calm, 4000); return; }
+  calm();
+  const { id } = book;
+  try { await remove(id); } catch { toast('کتاب حذف نشد'); return; }
+  if ($('reader').hidden) closeEl($('bookSheet')); else leave('/my-library');  // the book itself was open under the sheet
+  toast('کتاب از این دستگاه حذف شد');
 });
 $('bShare').addEventListener('click', () => {
   const { at, title, author } = book;

@@ -72,8 +72,8 @@ function lineBoxes(a, b, full, range) {
     for (const r of part.getClientRects()) {
       if (!r.width) continue;
       const mid = (r.top + r.bottom) / 2, half = full ? tall / 2 : r.height / 2;
-      // The same line goes on to the left; anything else is the next line, or the next page.
-      if (line && Math.abs(line.mid - mid) < tall / 2 && r.left < line.right && r.right > line.left - tall * 4) {
+      // The same line goes on beside it, to the left or in Latin letters to the right; anything else is the next line, or the next page.
+      if (line && Math.abs(line.mid - mid) < tall / 2 && r.left < line.right + tall * 4 && r.right > line.left - tall * 4) {
         line.left = Math.min(line.left, r.left); line.right = Math.max(line.right, r.right);
       } else lines.push(line = { mid, left: r.left, right: r.right, top: mid - half, bottom: mid + half });
     }

@@ -6,6 +6,7 @@ import { FILLS, FONTS, PAGES, pageOf, settings, SPREADS, TURNS } from './theme.j
 import * as pager from './pager.js';
 import { jump } from './jump.js';
 import * as select from './select.js';
+import { isOwn } from './own.js';
 import { closeAll, closeEl, openEl } from './sheets.js';
 import { play } from './sound.js';
 import { $, fa, share, textOf } from './util.js';
@@ -13,7 +14,7 @@ import { $, fa, share, textOf } from './util.js';
 const reader = $('reader');
 let book = null, tab = 'chapters', page = { cur: 0, total: 1, a: 0, b: 0 };
 
-export function setBook(b) { book = b; closeAll(); index = null; $('bookQ').value = ''; $('hits').textContent = ''; $('bookFound').textContent = ''; }
+export function setBook(b) { book = b; closeAll(); $('mShare').hidden = isOwn(b.id); index = null; $('bookQ').value = ''; $('hits').textContent = ''; $('bookFound').textContent = ''; }
 
 // ---- the more menu
 $('moreBtn').addEventListener('click', () => ($('more').hidden ? openEl($('more'), $('moreBtn')) : closeEl($('more'))));

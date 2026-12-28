@@ -8,6 +8,7 @@ export function minutes(m) {
   return h === whole ? `حدود ${n} ساعت` : `حدود ${n} ساعت و نیم`;
 }
 export const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+export const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;  // opened from the home screen
 export const PUNCT = /^[.،:؛!؟)»\]]+$/;
 
 // Words a..b as running text, with no space before closing punctuation (the page markers are left out).
@@ -15,6 +16,7 @@ export function textOf(entries, a, b) {
   let s = '';
   for (let k = Math.max(0, a); k <= Math.min(b, entries.length - 1); k++) {
     const t = entries[k].t;
+    if (!t) continue;  // a picture
     s += (s && !PUNCT.test(t) ? ' ' : '') + t;
   }
   return s;
