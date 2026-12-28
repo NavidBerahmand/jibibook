@@ -28,15 +28,20 @@ onApply(paintLook);
 paintLook();
 export const openSettings = () => openEl($('settings'), $('gear'), '/settings');
 export function openAbout() { openEl($('about'), $('gear'), '/about'); $('about').querySelector('.sh-scroll').scrollTop = 0; }
-export function openCopyright(from) { openEl($('copy'), from, '/copyright'); $('copy').querySelector('.sh-scroll').scrollTop = 0; }
+// The pages in two languages, each opened by the links to its address too, and with a button down to its English half.
+function twoTongued(id, address) {
+  const open = (from) => { openEl($(id), from, address); $(id).querySelector('.sh-scroll').scrollTop = 0; };
+  for (const a of document.querySelectorAll(`a[href="${address}"]`)) a.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    open(a);
+  });
+  $(`${id}ToEn`).addEventListener('click', () => $(`${id}En`).scrollIntoView());
+  return open;
+}
+export const openCopyright = twoTongued('copy', '/copyright'), openOpenSource = twoTongued('open', '/open-source');
 $('gear').addEventListener('click', openSettings);
 $('sAbout').addEventListener('click', openAbout);
-for (const a of document.querySelectorAll('a[href="/copyright"]')) a.addEventListener('click', (e) => {
-  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-  e.preventDefault();
-  openCopyright(a);
-});
-$('copyToEn').addEventListener('click', () => $('copyEn').scrollIntoView());
 
 // ---- offline
 function paintKept() {
