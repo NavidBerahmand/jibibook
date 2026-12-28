@@ -1,5 +1,5 @@
 // The app outside a book: four screens under one bar. Home goes on with what is being read and shows the
-// best-known books of each kind, the books screen holds every book there is, the library only those the reader put there, and search
+// newest books and the best-known of each kind, the books screen holds every book there is, the library only those the reader put there, and search
 // finds one. Tapping a book being read opens it where it was left; any other shows its sheet first.
 
 import { byCount, find, formOf, kinds as kindsOf, order, prepare, tally } from './catalog.js';
@@ -21,7 +21,7 @@ import { $, fa, toast } from './util.js';
 const TITLES = { home: 'خانه', books: 'همهٔ کتاب‌ها', library: 'کتابخانهٔ من', search: 'جست‌وجو' };
 const NOW = 5;   // books being read that get a card of their own at the top of the home screen
 const ROW = 10;  // books in a row on the home screen, before the tile that leads to the rest
-const SORTS = { books: [['known', 'معروف‌ترین'], ['title', 'عنوان'], ['author', 'نویسنده']], library: [['recent', 'تازه‌ترین'], ['title', 'عنوان'], ['author', 'نویسنده']] };
+const SORTS = { books: [['known', 'معروف‌ترین'], ['new', 'تازه‌ترین'], ['title', 'عنوان'], ['author', 'نویسنده']], library: [['recent', 'تازه‌ترین'], ['title', 'عنوان'], ['author', 'نویسنده']] };
 const VIEWS = [['grid', 'جلدها'], ['list', 'فهرست']];
 const SHELVES = [
   ['reading', 'در حال خواندن', (b) => isReading(b.id), 'هیچ کتابی نیمه‌کاره نیست.'],
@@ -34,6 +34,7 @@ const SHELVES = [
 // Every book, and those of the site that everyone is shown.
 let books = [], site = [], tab = 'home', built = false;
 let pick = null;  // what the books screen is narrowed to: { key: 'author' or 'shelf', value }, or everything
+let asked = null;  // the order the books screen was opened in from the newest row, until the reader leaves it or chooses another
 let shelf = null;  // the part of the library that is open; until one is chosen, the books being read if there are any
 let kind = null;   // the subject those are narrowed to
 const ledger = () => shelf === 'reading' || shelf === 'done';
@@ -119,7 +120,7 @@ function card(b) {
 function home() {
   const reading = books.filter((b) => isReading(b.id)).sort(recent);
   const mine = books.filter((b) => isMine(b.id) && !isReading(b.id)).sort((a, b) => mineAt(b.id) - mineAt(a.id));
-  const out = [];
+  const out = [], newest = order(site, 'new');
   if (reading.length) {
     const cards = reading.slice(0, NOW).map((b) => el('li', {}, card(b)));
     if (reading.length > 1) {
@@ -131,6 +132,7 @@ function home() {
     row.setAttribute('aria-label', 'ادامهٔ خواندن');
     out.push(row);
   }
+  if (newest.length) out.push(strip('تازه‌ترین‌ها', newest, () => show('books', null, 'new')));
   if (mine.length) out.push(strip('کتابخانهٔ من', mine, () => show('library', 'mine')));
   // Then a row for each kind of book, the best-known first.
   for (const [value, n] of kindsOf(site)) {
@@ -180,13 +182,14 @@ function fill(ul, list) {
   ul.className = `books ${viewOf()}`;
   ul.replaceChildren(...list.map((b) => item(b, viewOf())));
 }
+const bookSort = () => asked ?? get('bookSort', 'known');
 function all() {
   // The link to a hidden author's books goes on leading to them.
   const from = pick?.key === 'author' ? books.filter((b) => !b.own) : site;
   const list = pick ? find(from, { by: pick }) : site;
   $('shelfNow').textContent = pick?.value ?? 'همهٔ نویسندگان و دسته‌ها';
   $('shelfN').textContent = `${fa(list.length)} کتاب`;
-  fill($('books'), order(list, get('bookSort', 'known')));
+  fill($('books'), order(list, bookSort()));
 }
 function library() {
   if (shelf === 'own' && !books.some((b) => b.own)) shelf = null;
@@ -239,7 +242,7 @@ function openSort() {
   const key = tab === 'books' ? 'bookSort' : 'libSort';
   $('mView').hidden = tab === 'library' && ledger();
   menu($('mView'), VIEWS, viewOf(), (v) => set('libView', v));
-  menu($('mSort'), SORTS[tab], get(key, SORTS[tab][0][0]), (v) => set(key, v));
+  menu($('mSort'), SORTS[tab], tab === 'books' ? bookSort() : get(key, SORTS[tab][0][0]), (v) => { if (tab === 'books') asked = null; set(key, v); });
   openEl($('sortMenu'), $('sortBtn'));
 }
 
@@ -269,11 +272,12 @@ function search() {
 const AT = { home: '/', books: '/books', library: '/my-library', search: '/search' };
 export let address = '';  // of the screen in view, without the sheet that may be over it
 const DRAW = { home, books: all, library, search };
-// `at` is what the screen is to show: for the books an author or a subject (null for all), for the library its part.
-export function show(to, at) {
+// `at` is what the screen is to show: for the books an author or a subject (null for all), for the library its part;
+// `sort` is an order for the books other than the reader's own choice.
+export function show(to, at, sort = null) {
   const again = to === tab && !$('lib').hidden, chosen = at !== undefined;
   if (!$('lib').hidden) scrolls[tab] = scrollY;
-  if (chosen) { if (to === 'books') pick = at; else shelf = at; scrolls[to] = 0; }
+  if (chosen) { if (to === 'books') { pick = at; asked = sort; } else shelf = at; scrolls[to] = 0; }
   tab = to;
   for (const v of Object.keys(TITLES)) {
     $(`v-${v}`).hidden = v !== to;
@@ -298,7 +302,7 @@ function build() {
   for (const b of $('tabs').querySelectorAll('[data-to]')) b.addEventListener('click', () => {
     const to = b.dataset.to, again = tab === to;
     // The bar's own button always leads to every book, and once more to the library's first part.
-    show(to, to === 'books' ? (pick || again ? null : undefined) : again && to === 'library' ? null : undefined);
+    show(to, to === 'books' ? (pick || asked || again ? null : undefined) : again && to === 'library' ? null : undefined);
     if (again && to === 'search') $('q').focus();
   });
   $('homeBody').addEventListener('mousedown', drag);

@@ -53,6 +53,8 @@ const SORTS = {
   // `rank` in the catalogue: 1 for a writer's best-known book. Over all writers the first of each comes before the
   // second of any.
   known: (a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9) || (a.no ?? 1e9) - (b.no ?? 1e9),
+  // `no` counts the books in the order they came to the site, so the last to come has the highest.
+  new: (a, b) => (b.no ?? 0) - (a.no ?? 0),
   title: (a, b) => collator.compare(a.title, b.title),
   author: (a, b) => collator.compare(a.author, b.author) || collator.compare(a.title, b.title),
 };
