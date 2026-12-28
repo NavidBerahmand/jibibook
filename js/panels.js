@@ -198,7 +198,7 @@ function renderThemes() {
   }));
   $('turnNow').textContent = TURNS.find(([id]) => id === s.turn)?.[1] ?? 'ورق زدن';
   $('turnBtn').setAttribute('aria-label', `شیوهٔ ورق زدن: ${$('turnNow').textContent}`);
-  $('light').value = s.light;
+  $('contrast').value = s.contrast;
   const i = SIZES.indexOf(s.size);
   $('szDown').disabled = i === 0;
   $('szUp').disabled = i === SIZES.length - 1;
@@ -210,7 +210,7 @@ const bump = (d) => {
 };
 $('szDown').addEventListener('click', () => bump(-1));
 $('szUp').addEventListener('click', () => bump(1));
-$('light').addEventListener('input', (e) => settings.set({ light: +e.target.value }));
+$('contrast').addEventListener('input', (e) => settings.set({ contrast: +e.target.value }));
 
 // Under the ways of turning: whether a turn is heard. The menu stays open, and switching it on lets it be heard once.
 function soundRow() {

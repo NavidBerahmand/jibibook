@@ -13,7 +13,7 @@ export const TURNS = [['slide', 'ورق زدن کشویی'], ['fade', 'محو س
 export const FONTS = [['kahroba', 'کهربا', '"Kahroba"'], ['vazirmatn', 'وزیرمتن', '"Vazirmatn"'], ['parastoo', 'پرستو', '"Parastoo"']];
 export const LOOKS = [['light', 'روشن'], ['dark', 'تیره'], ['auto', 'همراه دستگاه']];
 const LAYOUT = { font: 'kahroba', weight: 390, leading: 2.05, margin: 1, justify: true, fill: 1 };
-const DEFAULTS = { size: 1, page: null, appearance: 'light', turn: 'slide', sound: false, pages: 2, light: 1, ...LAYOUT };
+const DEFAULTS = { size: 1, page: null, appearance: 'light', turn: 'slide', sound: false, pages: 2, contrast: 0, ...LAYOUT };
 
 export const settings = {
   get: () => ({ ...DEFAULTS, ...get('settings', {}) }),
@@ -26,19 +26,21 @@ const hostDark = () => (root.dataset.theme === 'dark' || root.dataset.theme === 
 export const pageOf = (s = settings.get()) => (PAGES.some(([id]) => id === s.page) ? s.page : isDark(s) ? 'ink' : 'paper');
 export const isDark = (s = settings.get()) => (s.appearance === 'auto' ? hostDark() : s.appearance === 'dark');
 
-// The phone's own bars take the colour of what lies between them: the app's paper, or the book's page. The light slider
-// shades the page's own two colours, so the bars dim with it.
+// The phone's own bars take the colour of what lies between them: the app's paper, or the book's page. The contrast
+// slider takes the page's own two colours to pure black and white, whichever of the two each is nearer: paper to black on
+// white, dusk and ink to white on black. The bars go with it.
 let reading = false;
 export function setPage(on) { reading = on; root.classList.toggle('reading', on); apply(); }
-const shade = (hex, by) => `rgb(${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * by)).join(' ')})`;
+const toward = (hex, end, by) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).map((c) => Math.round(c + (end - c) * by)).join(' ')})`;
 function tint() {
   const css = getComputedStyle(root);
-  // Safari may run this before the styles are in; there is nothing to shade yet.
+  // Safari may run this before the styles are in; there is nothing to work from yet.
   if (!css.getPropertyValue('--page')) { addEventListener('load', tint, { once: true }); return; }
-  const { light } = settings.get(), of = (k, by) => shade(css.getPropertyValue(k).trim(), by);
-  root.style.setProperty('--page-lit', of('--page', light));
-  root.style.setProperty('--text-lit', of('--text', light));
-  setEdges(reading ? of('--page', light) : of('--bg', 1));
+  const s = settings.get(), dark = pageOf(s) !== 'paper', of = (k, end, by) => toward(css.getPropertyValue(k).trim(), end, by);
+  const page = of('--page', dark ? 0 : 255, s.contrast);
+  root.style.setProperty('--page-now', page);
+  root.style.setProperty('--text-now', of('--text', dark ? 255 : 0, s.contrast));
+  setEdges(reading ? page : of('--bg', 0, 0));
 }
 
 const listeners = new Set();
