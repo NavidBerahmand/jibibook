@@ -1,6 +1,6 @@
 /* The reading screen: a page between two bars of chrome. Tapping the middle of the page shows the buttons;
    turning a page hides them again, leaving only the title and the page number, faint. */
-.reader { --page: var(--page-lit); --text: var(--text-lit); position: fixed; inset: 0; overflow: hidden; background: var(--page); color: var(--text); }
+.reader { --page: var(--page-now); --text: var(--text-now); position: fixed; inset: 0; overflow: hidden; background: var(--page); color: var(--text); }
 body:has(.reader:not([hidden])) { overflow: hidden; }
 
 .chrome-top, .chrome-bot { position: absolute; left: 0; right: 0; z-index: 5; padding-inline: max(14px, env(safe-area-inset-left)); }
