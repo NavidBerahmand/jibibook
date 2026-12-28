@@ -11,7 +11,7 @@ import { openMarked } from './marked.js';
 import { begin, end, openStats } from './stats.js';
 import { install } from './install.js';
 import { isKept, keep, keepCovers } from './offline.js';
-import { openAbout, openCopyright, openSettings } from './settings.js';
+import { openAbout, openCopyright, openOpenSource, openSettings } from './settings.js';
 import { isOwn, Missing, onOwn, ownBooks, ownText } from './own.js';
 import { bookAt, go, onGo, setNames, settle, where } from './paths.js';
 import { closeAll } from './sheets.js';
@@ -20,7 +20,7 @@ import { look, update } from './update.js';
 import { $, fa, toast } from './util.js';
 
 // Shown at the foot of the home screen and nowhere else. Bump it with every release.
-const VERSION = '0.49.0';
+const VERSION = '0.50.0';
 $('siteVer').textContent = `نسخهٔ ${fa(VERSION)}`;
 history.scrollRestoration = 'manual';
 
@@ -111,7 +111,7 @@ async function openBook(id, mine, at) {
 
 // The sheets that have an address of their own, each with the screen it lies over when a link leads straight to it.
 const PAGES = {
-  about: [openAbout], copyright: [openCopyright], settings: [openSettings], goal: [openGoal],
+  about: [openAbout], copyright: [openCopyright], 'open-source': [openOpenSource], settings: [openSettings], goal: [openGoal],
   shelves: [library.openShelves, '/books'], highlights: [openMarked, '/my-library'], stats: [openStats, '/my-library'],
 };
 async function showPage([open, under = '/']) {
