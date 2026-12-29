@@ -20,7 +20,7 @@ import { look, update } from './update.js';
 import { $, fa, toast } from './util.js';
 
 // Shown at the foot of the home screen and nowhere else. Bump it with every release.
-const VERSION = '0.58.1';
+const VERSION = '0.58.2';
 $('siteVer').textContent = `نسخهٔ ${fa(VERSION)}`;
 history.scrollRestoration = 'manual';
 
@@ -77,7 +77,7 @@ async function showBook(id, at) {
   try { await openBook(id, mine, at); } catch (e) {
     if (mine !== turn) return;
     console.error(e);
-    toast(e instanceof Missing ? 'این کتاب روی این دستگاه نیست. فایلش را دوباره اضافه کنید' : isKept(id) ? 'این کتاب باز نشد' : 'این کتاب دانلود نشده است. اینترنت را بررسی کنید');
+    toast(e instanceof Missing ? 'این کتاب روی این دستگاه نیست. فایلش را دوباره اضافه کنید' : /^404 /.test(e.message) ? 'این کتاب در کتاب جیبی نیست' : isKept(id) ? 'این کتاب باز نشد' : 'این کتاب دانلود نشده است. اینترنت را بررسی کنید');
     go('/', true);
   } finally { await frame(); if (mine === turn) $('loading').hidden = true; }
 }
