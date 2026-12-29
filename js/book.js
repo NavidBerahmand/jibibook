@@ -1,6 +1,6 @@
 // A book's own sheet, over the library or the book itself: what it is, one button to read it, and what can be done with it.
 
-import { coverHTML } from './covers.js';
+import { drawCover } from './covers.js';
 import { remove } from './own.js';
 import { drop, isBusy, isKept, keep, onKept } from './offline.js';
 import { isDone, isReading, isMine, pct, setDone, setMine } from './shelf.js';
@@ -15,7 +15,7 @@ export const onMark = (f) => { changed = f; };
 
 export function openBook(b, from) {
   book = b;
-  $('bCover').innerHTML = coverHTML(b);
+  drawCover($('bCover'), b);
   $('bTitle').textContent = b.title;
   $('bAuthor').textContent = b.author;
   $('bMeta').textContent = b.own ? OWN : b.shelf ?? '';
