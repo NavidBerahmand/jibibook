@@ -31,7 +31,8 @@
 .pin[aria-pressed="true"] svg { stroke-width: 2.2; }
 
 /* ---- home */
-.home-foot { max-width: 34rem; margin: 40px auto 0; padding: 0 var(--pad) 12px; font-size: .74rem; line-height: 1.9; text-align: center; color: var(--muted); }
+.home-foot { max-width: 34rem; margin: 40px auto 0; padding: 0 20px 12px; font-size: .74rem; line-height: 1.9; text-align: center; color: var(--muted); }
+.home-foot p { text-wrap: balance; }
 .home-foot p + p { margin-top: 6px; }
 .home-foot [lang="en"] { font-family: system-ui, sans-serif; }
 .home-foot a { display: inline-block; padding: 8px; text-decoration: underline; text-underline-offset: 4px; }
