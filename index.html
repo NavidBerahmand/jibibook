@@ -106,6 +106,8 @@
   </header>
 
   <section id="v-home" class="view" aria-label="خانه">
+    <!-- On a large monitor these stand in the side column, and library.js puts the day's reading there too -->
+    <div class="side" id="side">
     <aside class="install" id="install" hidden>
       <svg aria-hidden="true"><use href="#i-logo"/></svg>
       <p id="installHow" aria-live="polite">کتاب جیبی را مثل یک برنامه نصب کنید.</p>
@@ -120,6 +122,7 @@
       </div>
       <button type="button" class="ib" id="driveNo" aria-label="بستن"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     </aside>
+    </div>
     <div id="homeBody"></div>
     <!-- Google checks that the home page says what the site is, why it asks for Drive, and links to the privacy policy -->
     <footer class="home-foot">

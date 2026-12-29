@@ -21,6 +21,7 @@ import { $, fa, toast } from './util.js';
 const TITLES = { home: 'خانه', books: 'همهٔ کتاب‌ها', library: 'کتابخانهٔ من', search: 'جست‌وجو' };
 const NOW = 5;   // books being read that get a card of their own at the top of the home screen
 const ROW = 10;  // books in a row on the home screen, before the tile that leads to the rest
+const BIG = matchMedia('(min-width: 1800px)');  // the same width as in library.css: the menu stands at the side
 const SORTS = { books: [['known', 'معروف‌ترین'], ['new', 'تازه‌ترین'], ['title', 'عنوان'], ['author', 'نویسنده']], library: [['recent', 'تازه‌ترین'], ['title', 'عنوان'], ['author', 'نویسنده']] };
 const VIEWS = [['grid', 'جلدها'], ['list', 'فهرست']];
 const SHELVES = [
@@ -137,8 +138,11 @@ function home() {
   // Then a row for each kind of book, the best-known first.
   for (const [value, n] of kindsOf(site)) {
     out.push(strip(value, order(site.filter((b) => b.shelf === value), 'known'), () => show('books', { key: 'shelf', value }), n));
+    out.at(-1).classList.add('kind');
   }
-  out.push(goal.section(reading[0], () => show('books', null)));
+  const day = goal.section(reading[0], () => show('books', null));
+  $('side').querySelector('.goal')?.remove();
+  if (BIG.matches) $('side').prepend(day); else out.push(day);
   $('homeBody').replaceChildren(...out);
 }
 function strip(title, list, go, works = 0) {
@@ -150,18 +154,20 @@ function strip(title, list, go, works = 0) {
     all.addEventListener('click', go);
     tiles.push(el('li', {}, all));
   }
-  return el('section', {}, head, el('ul', { className: 'strip' }, ...tiles));
+  const s = el('section', {}, head, el('ul', { className: 'strip' }, ...tiles));
+  s.style.setProperty('--c', Math.min(tiles.length, ROW));  // how many of a large monitor's ten columns it takes
+  return s;
 }
 // A mouse has no sideways swipe, so it takes a row and pulls it along; letting go does not open the book under it.
 function drag(e) {
   const row = e.target.closest('.strip, .nows');
   if (!row || e.button || row.scrollWidth <= row.clientWidth || matchMedia('(pointer: coarse)').matches) return;
-  const x = e.clientX, from = row.scrollLeft;
+  const x = e.clientX, from = row.scrollLeft, zoom = row.currentCSSZoom ?? 1;
   const move = (m) => {
     if (!m.buttons) { end(); return; }
     if (!row.classList.contains('dragged') && Math.abs(m.clientX - x) < 6) return;
     row.classList.add('dragged');
-    row.scrollLeft = from - (m.clientX - x);
+    row.scrollLeft = from - (m.clientX - x) / zoom;
   };
   const end = () => {
     removeEventListener('mousemove', move);
@@ -320,6 +326,7 @@ function build() {
   $('statsBtn').addEventListener('click', () => stats.openStats($('statsBtn')));
   stats.onStats(redraw);
   goal.onGoal(redraw);
+  BIG.addEventListener('change', redraw);
   onPaper(redraw);
   onMark(marked);
   onKept(() => { if (tab === 'library') { if (shelf === 'kept') redraw(); else if (!ledger()) refoot(); } });

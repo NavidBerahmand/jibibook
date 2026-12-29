@@ -182,4 +182,53 @@
   .install, #v-search { max-width: none; }
   #sortMenu { left: max(40px, calc((100vw - 1120px) / 2)); top: 76px; }
 }
+/* A large monitor: the menu and the day's reading stand in a column at the right, and the books fill the rest, ten to a
+   row. Everything grows with the window. A laptop keeps the bar at the top. library.js knows this width too. */
+@media (min-width: 1800px) {
+  :root { --z: 1; }
+  .lib, #sortMenu, .lib:not([hidden]) ~ .sheet .sh-card { zoom: var(--z); }
+  .lib:not([hidden]) ~ .sheet .sh-card:not(.low) { height: min(780px, calc(88dvh / var(--z))); }
+  .lib { --pad: 28px; min-height: calc(100svh / var(--z)); padding: 20px 352px 48px 28px; }
+  .l-head { inset: 0 0 auto auto; width: 340px; height: 88px; padding: 0 40px 0 0; }
+  .l-head h1, .l-head h1.name { display: flex; align-items: center; gap: 8px; font-size: 1.16rem; }
+  .l-head h1 svg { display: block; flex: none; width: 40px; height: 40px; --lg-bg: #231f20; --lg-fg: #fff; }
+  :root[data-rt="dark"] .l-head h1 svg { --lg-bg: #fff; --lg-fg: #231f20; }
+  .tabs { inset: 96px 40px auto auto; translate: none; width: 300px; height: auto; padding: 0; grid-template-columns: 1fr; gap: 4px; background: none; }
+  .tabs button { justify-content: flex-start; gap: 10px; height: 48px; padding: 0 18px; font-size: 1rem; }
+  .tabs svg { width: 21px; height: 21px; }
+  #sortMenu { left: auto; right: 120px; top: 76px; }  /* under its button */
+  #v-search { max-width: 860px; }  /* a name and its number, near enough to read as one line */
+
+  .side { position: fixed; z-index: 20; top: 320px; right: 40px; bottom: 0; width: 300px; display: flex; flex-direction: column; gap: 14px; padding-bottom: 20px; overflow-y: auto; scrollbar-width: none; }
+  .side::-webkit-scrollbar { display: none; }
+  .side > * { flex: none; margin: 0; }
+  .goal { display: block; padding: 14px 18px 18px; }
+  .gl-day { gap: 16px; }
+  .gl-day .leaf { width: 80px; height: 114px; padding: 14px 10px; }
+  .gl-time { font-size: 2.3rem; }
+  .goal .go-btn { min-height: 46px; }
+  .gl-run { margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .gl-week .leaf { width: 30px; height: 42px; padding: 7px 5px; }
+  /* The offer of Google Drive, kept small: its heading and a quiet button; the foot of the page says the rest */
+  .side .install { flex-wrap: wrap; padding: 12px 16px; }
+  .side .drive { flex-wrap: nowrap; }
+  .drive b { display: block; font-size: .86rem; line-height: 1.8; }
+  .drive p { display: none; }
+  .drive .go-btn { height: auto; margin-top: 2px; padding: 0; background: none; color: var(--ink-soft); font-size: .84rem; text-decoration: underline; text-underline-offset: 4px; }
+
+  #homeBody { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-auto-flow: dense; column-gap: 24px; padding: 0 var(--pad); }
+  #homeBody > section { grid-column: span var(--c); min-width: 0; }
+  #homeBody > .kind { order: calc(11 - var(--c)); }  /* the full rows first, then the short ones side by side */
+  #homeBody .sec { margin: 6px 0 10px; }
+  #homeBody .sec h2 { white-space: nowrap; }
+  .nows { grid-column: 1 / -1; padding-inline: 0; scroll-padding: 0; margin-bottom: 14px; }
+  .strip { padding-inline: 0; overflow: visible; }
+  .strip li { width: calc((100% - (var(--c) - 1) * 24px) / var(--c)); }
+  .strip li:nth-child(10):nth-last-child(2) { display: none; }  /* the tenth book gives its place to the tile that leads to the rest */
+}
+@media (min-width: 2200px) { :root { --z: 1.15; } }
+@media (min-width: 2500px) { :root { --z: 1.25; } }
+@media (min-width: 2900px) { :root { --z: 1.45; } }
+@media (min-width: 3400px) { :root { --z: 1.65; } }
+@media (min-width: 3800px) { :root { --z: 1.85; } }
 @media (prefers-reduced-motion: reduce) { .cv, .busy svg { transition: none; animation: none; } }
