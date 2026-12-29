@@ -14,7 +14,7 @@ const words = (q) => fold(q).split(/\s+/).filter(Boolean);
 
 // The kinds of book, in the order they are shown. They go by the form of the writing alone, never its tone or subject,
 // so the catalogue's satire, legends and collections stand together under the last.
-const FORMS = ['رمان', 'داستان بلند', 'داستان کوتاه', 'نمایشنامه', 'فیلم‌نامه', 'نوشته‌های دیگر'];
+const FORMS = ['رمان', 'داستان بلند', 'داستان کوتاه', 'نمایشنامه', 'فیلم‌نامه', 'نثر کهن', 'نوشته‌های دیگر'];
 const OTHER = FORMS.at(-1);
 export const formOf = (shelf) => (['طنز', 'افسانه', 'مجموعه'].includes(shelf) ? OTHER : shelf);
 // Books whose length says more than the catalogue's subject does.
