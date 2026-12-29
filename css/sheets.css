@@ -81,9 +81,11 @@
 .rows .go > svg + .t { flex: 1; }
 
 .found { padding: 0 20px 4px; color: var(--muted); font-size: .84rem; min-height: 1.6em; }
+.hits { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); }
 .hits .t { font-size: .95rem; }
 .hits mark { background: color-mix(in srgb, var(--accent) 24%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
-.sbar { display: flex; align-items: center; gap: 10px; padding: 10px 14px calc(env(safe-area-inset-bottom, 0px) + 12px); border-top: 1px solid var(--line); }
+/* Above the results, where the keyboard of a phone cannot cover it */
+.sbar { display: flex; align-items: center; gap: 10px; padding: 4px 14px 10px; }
 .sfield { flex: 1; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 99px; background: var(--surface-2); }
 .sfield svg { width: 18px; height: 18px; opacity: .6; flex: none; }
 .sfield input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; color: inherit; outline: none; }
