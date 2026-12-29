@@ -162,12 +162,12 @@ function strip(title, list, go, works = 0) {
 function drag(e) {
   const row = e.target.closest('.strip, .nows');
   if (!row || e.button || row.scrollWidth <= row.clientWidth || matchMedia('(pointer: coarse)').matches) return;
-  const x = e.clientX, from = row.scrollLeft, zoom = row.currentCSSZoom ?? 1;
+  const x = e.clientX, from = row.scrollLeft;
   const move = (m) => {
     if (!m.buttons) { end(); return; }
     if (!row.classList.contains('dragged') && Math.abs(m.clientX - x) < 6) return;
     row.classList.add('dragged');
-    row.scrollLeft = from - (m.clientX - x) / zoom;
+    row.scrollLeft = from - (m.clientX - x);
   };
   const end = () => {
     removeEventListener('mousemove', move);
