@@ -700,5 +700,53 @@
   "title": "زیبا",
   "author": "محمد حجازی",
   "pages": 451
+ },
+ {
+  "id": "monajatname",
+  "title": "مناجات‌نامه",
+  "author": "خواجه عبدالله انصاری",
+  "pages": 262
+ },
+ {
+  "id": "fihe-ma-fih",
+  "title": "فیه ما فیه",
+  "author": "مولانا",
+  "pages": 71
+ },
+ {
+  "id": "ghabusname",
+  "title": "قابوس‌نامه",
+  "author": "عنصرالمعالی کیکاووس",
+  "pages": 45
+ },
+ {
+  "id": "safarname",
+  "title": "سفرنامهٔ ناصرخسرو",
+  "author": "ناصرخسرو",
+  "pages": 100
+ },
+ {
+  "id": "marzbanname",
+  "title": "مرزبان‌نامه",
+  "author": "سعدالدین وراوینی",
+  "pages": 81
+ },
+ {
+  "id": "tazkerat-ol-owliya",
+  "title": "تذکرة الأولیاء",
+  "author": "عطار نیشابوری",
+  "pages": 96
+ },
+ {
+  "id": "tarikh-e-beyhaghi",
+  "title": "تاریخ بیهقی",
+  "author": "ابوالفضل بیهقی",
+  "pages": 228
+ },
+ {
+  "id": "kelile-va-demne",
+  "title": "کلیله و دمنه",
+  "author": "نصرالله منشی",
+  "pages": 250
  }
 ]

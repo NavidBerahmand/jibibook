@@ -19,6 +19,7 @@ export function openBook(b, from) {
   $('bTitle').textContent = b.title;
   $('bAuthor').textContent = b.author;
   $('bMeta').textContent = b.own ? OWN : b.shelf ?? '';
+  $('bFrom').hidden = b.from !== 'ganjoor';  // the licence of these texts asks for the credit
   for (const id of ['bKeep', 'bEpub', 'bShare']) $(id).hidden = !!b.own;
   $('bDel').hidden = !b.own;
   calm();

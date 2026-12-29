@@ -13,9 +13,9 @@ export const fold = (s) => String(s ?? '').toLowerCase()
 const words = (q) => fold(q).split(/\s+/).filter(Boolean);
 
 // The kinds of book, in the order they are shown. They go by the form of the writing alone, never its tone or subject,
-// so the catalogue's satire, legends and collections stand together under the last.
-const FORMS = ['رمان', 'داستان بلند', 'داستان کوتاه', 'نمایشنامه', 'فیلم‌نامه', 'نوشته‌های دیگر'];
-const OTHER = FORMS.at(-1);
+// so the catalogue's satire, legends and collections stand together under «نوشته‌های دیگر». Classical prose comes last.
+const FORMS = ['رمان', 'داستان بلند', 'داستان کوتاه', 'نمایشنامه', 'فیلم‌نامه', 'نوشته‌های دیگر', 'نثر کهن'];
+const OTHER = 'نوشته‌های دیگر', CLASSIC = 'نثر کهن';
 export const formOf = (shelf) => (['طنز', 'افسانه', 'مجموعه'].includes(shelf) ? OTHER : shelf);
 // Books whose length says more than the catalogue's subject does.
 const BY_ID = {
@@ -54,8 +54,9 @@ const SORTS = {
   // `rank` in the catalogue: 1 for a writer's best-known book. Over all writers the first of each comes before the
   // second of any.
   known: (a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9) || (a.no ?? 1e9) - (b.no ?? 1e9),
-  // `no` counts the books in the order they came to the site, so the last to come has the highest.
-  new: (a, b) => (b.no ?? 0) - (a.no ?? 0),
+  // `no` counts the books in the order they came to the site, so the last to come has the highest. Classical prose comes
+  // after all the others here, which also keeps it out of the home screen's row of the newest.
+  new: (a, b) => (a.shelf === CLASSIC) - (b.shelf === CLASSIC) || (b.no ?? 0) - (a.no ?? 0),
   title: (a, b) => collator.compare(a.title, b.title),
   author: (a, b) => collator.compare(a.author, b.author) || collator.compare(a.title, b.title),
 };
