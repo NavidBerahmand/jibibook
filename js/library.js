@@ -3,7 +3,7 @@
 // finds one. Tapping a book being read opens it where it was left; any other shows its sheet first.
 
 import { byCount, find, formOf, kinds as kindsOf, order, prepare, tally } from './catalog.js';
-import { coverHTML } from './covers.js';
+import { drawCover } from './covers.js';
 import { onMark, openBook } from './book.js';
 import { onMarked, openMarked, setBooks, total } from './marked.js';
 import * as goal from './goal.js';
@@ -58,7 +58,8 @@ function link(b, className, ...kids) {
   return a;
 }
 function front(b) {
-  const cv = el('span', { className: 'cv', innerHTML: coverHTML(b) });
+  const cv = el('span', { className: 'cv' });
+  drawCover(cv, b);
   cv.setAttribute('aria-hidden', 'true');
   const a = link(b, 'front', cv);
   a.setAttribute('aria-label', `${b.title}، ${b.author}`);
@@ -102,7 +103,8 @@ function read(b) {
   return el('li', {}, link(b, '', icon('i-book'), el('span', { className: 'tx' }, el('b', { textContent: b.title }), el('small', { textContent: b.author }))), at);
 }
 function row(b) {
-  const cv = el('span', { className: 'cv', innerHTML: coverHTML(b) });
+  const cv = el('span', { className: 'cv' });
+  drawCover(cv, b);
   cv.setAttribute('aria-hidden', 'true');
   return link(b, 'line', cv, el('span', { className: 'tx' }, el('b', { textContent: b.title }), el('small', { textContent: b.author })));
 }

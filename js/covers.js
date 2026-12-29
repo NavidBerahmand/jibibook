@@ -10,7 +10,7 @@ const size = (s) => (s.length > 32 ? ' pb-xl' : s.length > 20 ? ' pb-long' : '')
 // Beside an author, the translator takes a smaller line below.
 const author = (s) => esc(s).replace(/، (ترجمهٔ .*)$/, '<span>$1</span>');
 
-export function coverHTML(b) {
+function coverHTML(b) {
   // A book the reader brought has the front its file came with, or a plain one.
   if (b.front) return `<div class="pb"><img class="pb-whole" src="${esc(b.front)}" alt=""></div>`;
   return `<div class="pb">
@@ -19,4 +19,17 @@ export function coverHTML(b) {
       <p class="pb-author">${author(b.author)}</p>
       <svg class="pb-seal" aria-hidden="true"><use href="#i-logo"/></svg></div>
   </div>`;
+}
+
+// Everything on a front is measured by its width, which is kept in --w (covers.css). CSS has cqw for this, but Safari
+// gets a font size in cqw wrong as soon as the reader zooms the page with Cmd and minus or plus.
+const widths = new ResizeObserver((all) => {
+  for (const { target, contentRect } of all) {
+    if (contentRect.width) target.style.setProperty('--w', `${contentRect.width}px`);
+    else if (!target.isConnected) widths.unobserve(target);
+  }
+});
+export function drawCover(box, b) {
+  box.innerHTML = coverHTML(b);
+  widths.observe(box.firstElementChild);
 }

@@ -192,8 +192,8 @@
    row. Everything grows with the window. A laptop keeps the bar at the top. library.js knows this width too. */
 @media (min-width: 1800px) {
   :root { --z: 1; }
-  /* Never `zoom` on a cover or on anything around one: a cover is measured in cqw (covers.css), which Safari then gets
-     wrong, and its words fall out of place. Covers grow by their widths; only what holds none is zoomed. */
+  /* Never `zoom` on a cover or on anything around one: Safari then measures what lies in it wrongly. Covers grow by
+     their widths; only what holds none is zoomed. */
   .l-head, .tabs, .side, #sortMenu, .home-foot, .sec, .shelf, .tabrow, .nothing, .sfield, .rows, .books.reads, .ft, .line .tx, .now .tx, .more > *, .all > *,
   .lib:not([hidden]) ~ .sheet:not(#bookSheet) .sh-card, .lib:not([hidden]) ~ #bookSheet :is(.sh-head, .bk > :not(.cv)) { --pad: 28px; zoom: var(--z); }
   .lib:not([hidden]) ~ .sheet .sh-card:not(.low) { height: min(780px, calc(88dvh / var(--z))); }
