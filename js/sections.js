@@ -60,8 +60,8 @@ export function plan(book) {
   });
   if (!chapters.length) {
     let next = 0;
-    for (const { k, open } of lines) {
-      if (open === null || k < next) continue;
+    for (const { k, open, line } of lines) {
+      if (open === null || k < next || line.words.every((w) => /^\**$/.test(w.t))) continue;  // named by words, never by a section break
       const words = entries.slice(k, k + 7).map((e) => e.t).join(' ').replace(/^—\s*|[.،:؛]+$/g, '');
       chapters.push(k ? { title: `${words}…`, k, auto: true } : { title: 'آغاز کتاب', k });
       next = k + STEP;
