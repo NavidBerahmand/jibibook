@@ -184,9 +184,9 @@ function fill(ul, list) {
 }
 const bookSort = () => asked ?? get('bookSort', 'known');
 function all() {
-  // The link to a hidden author's books goes on leading to them.
-  const from = pick?.key === 'author' ? books.filter((b) => !b.own) : site;
-  const list = pick ? find(from, { by: pick }) : site;
+  let list = pick ? find(site, { by: pick }) : site;
+  // The link to an author whose books are all hidden goes on leading to them.
+  if (!list.length && pick?.key === 'author') list = find(books.filter((b) => !b.own), { by: pick });
   $('shelfNow').textContent = pick?.value ?? 'همهٔ نویسندگان و دسته‌ها';
   $('shelfN').textContent = `${fa(list.length)} کتاب`;
   fill($('books'), order(list, bookSort()));

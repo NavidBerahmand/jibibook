@@ -26,15 +26,16 @@ const BY_ID = {
 // A translator counts too.
 export const authorsOf = (b) => String(b.author ?? '').split(/[،,]| و /).map((a) => a.trim().replace(/^ترجمهٔ /, '')).filter(Boolean);
 
-// Authors whose books are not shown for now: a visitor does not come across them on any screen, while their links go on
-// working and a reader who has one keeps it (library.js). Take a name out of the list to show the books again.
-const HIDDEN = ['بهرام بیضایی'];
+// Books not shown for now, by author or one by one: a visitor does not come across them on any screen, while their links
+// go on working and a reader who has one keeps it (library.js). Take a line out to show the books again.
+const HIDDEN = ['بهرام بیضایی', 'هوشنگ گلشیری', 'ایرج پزشک‌زاد'];
+const HIDDEN_IDS = ['dastan-e-yek-shahr'];
 
 export const prepare = (books) => books.map((b) => ({
   ...b,
   shelf: BY_ID[b.id] ?? formOf(b.shelf),
   authors: authorsOf(b),
-  hidden: !b.own && authorsOf(b).some((a) => HIDDEN.includes(a)),
+  hidden: !b.own && (HIDDEN_IDS.includes(b.id) || authorsOf(b).some((a) => HIDDEN.includes(a))),
   hay: fold([b.title, b.author, b.shelf, BY_ID[b.id]].filter(Boolean).join(' ')),
 }));
 
