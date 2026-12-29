@@ -177,6 +177,11 @@
   .goal header { grid-column: 1 / -1; }
   .gl-run { align-self: center; margin: 0; padding: 0; border: 0; }
   .gl-week .leaf { width: 40px; height: 56px; padding: 9px 7px; }
+  /* Persian at the right edge, English at the left, and under them the links and the version the same way */
+  .home-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 40px; align-items: baseline; max-width: none; padding: 0 var(--pad) 12px; font-size: .78rem; text-align: start; }
+  .home-foot p { margin: 0; text-wrap: pretty; }
+  .home-foot a { padding: 8px 0; margin-inline-end: 20px; }
+  #siteVer { padding: 8px 0; text-align: end; }
   .strip { gap: 24px; }
   .strip li { width: 150px; }
   .books.grid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 28px 32px; }
@@ -194,7 +199,7 @@
   .lib:not([hidden]) ~ .sheet .sh-card:not(.low) { height: min(780px, calc(88dvh / var(--z))); }
   .lib:not([hidden]) ~ #bookSheet .sh-card { width: calc(640px * var(--z)); height: min(780px * var(--z), 88dvh); }
   .lib:not([hidden]) ~ #bookSheet .cv { width: calc(176px * var(--z)); margin-bottom: calc(20px * var(--z)); }
-  .home-foot, .lib:not([hidden]) ~ #bookSheet :is(.bk-blurb, .bk-meta) { max-width: 577px; }  /* 34rem: older Safari leaves a rem here unzoomed */
+  .lib:not([hidden]) ~ #bookSheet :is(.bk-blurb, .bk-meta) { max-width: 577px; }  /* 34rem: older Safari leaves a rem here unzoomed */
   .lib { --pad: calc(28px * var(--z)); padding: calc(20px * var(--z)) calc(352px * var(--z)) calc(48px * var(--z)) calc(28px * var(--z)); }
   .l-head { inset: 0 0 auto auto; width: 340px; height: 88px; padding: 0 40px 0 0; }
   .l-head h1, .l-head h1.name { display: flex; align-items: center; gap: 8px; font-size: 1.16rem; }
