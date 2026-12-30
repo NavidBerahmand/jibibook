@@ -204,6 +204,13 @@ function columnOf(el) {
   return Math.max(0, Math.floor((f.right - r.right + 1) / step));
 }
 const screenOf = (el) => (mode === 'scroll' ? columnOf(el) : Math.floor((columnOf(el) + off) / n));
+// The screen the text in the page ends on. The last paragraph may run over many screens, so where it starts will not do:
+// tidy() would take the reader to be near the end, bring in a section, find it far off, let it go, and so on for ever.
+function lastScreen() {
+  const r = flow.lastElementChild.getBoundingClientRect(), f = flow.getBoundingClientRect();
+  if (mode === 'scroll') return Math.max(0, Math.floor((r.bottom - f.top - top - 1) / H));
+  return Math.max(0, Math.floor((Math.floor((f.right - r.left - 1) / step) + off) / n));
+}
 const base = () => (cur * n - off) * step;
 
 function firstK(screen) {  // the first word on a screen; words run in page order, so halve the range
@@ -251,7 +258,7 @@ function layout() {
   measure();
 }
 function measure() {
-  total = screenOf(flow.lastElementChild) + 1;
+  total = lastScreen() + 1;
   for (let s = lo; s <= hi; s++) meas[s] = (s < hi ? screenOf(nodes[s + 1][0]) : total) - screenOf(nodes[s][0]);
   if (fixed === null && (hi === last() || meas.reduce((w, m, s) => w + book.sections[s].words, 0) >= ENOUGH)) fixed = rate();
   const f = mode === 'scroll' ? null : flow.getBoundingClientRect();
