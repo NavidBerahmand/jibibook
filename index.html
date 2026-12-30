@@ -94,6 +94,7 @@
   <symbol id="i-sort" viewBox="0 0 24 24"><path d="M4.500 7h15M7.500 12h9M10.500 17h3"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 19l1-4L16.500 4.500l3 3L9 18zM14 7l3 3"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11" height="11" rx="2"/><path d="M15.500 8.500v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="4.500" width="16" height="15" rx="2.500"/><circle cx="9" cy="9.500" r="1.500"/><path d="M4.500 17l4.500-4 3 2.500 3.500-3.500 4.500 4"/></symbol>
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M15.500 5.500L20 10l-4.500 4.500M20 10H9.500a5 5 0 0 0 0 10H13"/></symbol>
 </svg>
 
@@ -451,6 +452,7 @@
     <div class="dots" id="dots"></div>
     <button type="button" id="selEdit"><svg aria-hidden="true"><use href="#i-note"/></svg>یادداشت</button>
     <button type="button" id="selCopy"><svg aria-hidden="true"><use href="#i-copy"/></svg>کپی</button>
+    <button type="button" id="selShot"><svg aria-hidden="true"><use href="#i-image"/></svg>اسکرین‌شات</button>
     <button type="button" id="selDel" class="red" hidden><svg aria-hidden="true"><use href="#i-trash"/></svg>حذف هایلایت</button>
   </div>
 </div>
@@ -465,6 +467,20 @@
     <div class="sh-scroll h-body">
       <blockquote class="h-text" id="hText"></blockquote>
       <textarea id="hNote" rows="6" placeholder="یادداشت شما" aria-label="یادداشت شما"></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="shotSheet" role="dialog" aria-modal="true" aria-labelledby="shotH" hidden>
+  <div class="sh-card">
+    <header class="sh-head">
+      <button type="button" class="cbtn" data-close aria-label="بستن"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      <div><h2 id="shotH">اسکرین‌شات</h2></div>
+    </header>
+    <div class="sh-scroll shot"><img id="shotImg" alt="تصویر متن انتخاب‌شده" hidden></div>
+    <div class="shot-acts">
+      <button type="button" id="shotSend"><svg aria-hidden="true"><use href="#i-share"/></svg><span>فرستادن</span></button>
+      <button type="button" id="shotSave"><svg aria-hidden="true"><use href="#i-image"/></svg><span>ذخیرهٔ تصویر</span></button>
     </div>
   </div>
 </div>
