@@ -120,8 +120,8 @@ async function draw(book, a, b) {
     do ctx.font = `${weight} ${px}px ${ui}`; while (ctx.measureText(text).width > width && --px > 18);
     ctx.fillText(text, W / 2, at, width);
   };
-  name(book.title, 54, 500, 225, 1);
-  name(author, 36, 390, 308, .75);
+  name(book.title, 38, 500, 225, 1);
+  name(author, 25, 390, 283, .75);
   name('کتاب جیبی', 32, 500, H - 196, .75);
   ctx.direction = 'ltr';
   name('jibibook.com', 26, 390, H - 150, .75);
