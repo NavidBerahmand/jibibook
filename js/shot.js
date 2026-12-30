@@ -1,20 +1,16 @@
-// «اسکرین‌شات», after سُرایش: the chosen words as a picture the size of a phone's screen, to send or to keep. The book's
-// front at the top, the words in the middle as they stand on the page, in its colours and letters, and under them the
-// author. It is shown in a sheet first: a phone only lets a tap that finds the picture ready send it on.
+// «اسکرین‌شات», after سُرایش: the chosen words as a picture the size of a phone's screen, to send or to keep. The book
+// and its author at the top, the words in the middle as they stand on the page, in its colours and letters, and the
+// site's name at the foot. It is shown in a sheet first: a phone only lets a tap that finds the picture ready send it on.
 
-import { paintCover } from './covers.js';
-import { isOwn, ownBooks } from './own.js';
 import { closeEl, openEl } from './sheets.js';
 import { $, PUNCT, toast } from './util.js';
 
-const W = 1080, H = 1920, SIDE = 110, FOOT = 370, TOP = 130;  // always 9 by 16, a phone's story
-// The front's width and the least size of letters: a passage too long for the first gets a smaller front and smaller
-// letters, and what does not fit even then is left off, with an ellipsis.
-const FITS = [[330, 38], [220, 30]], BIG = 56;
+const W = 1080, H = 1920, SIDE = 110, HEAD = 420, FOOT = 320;  // always 9 by 16, a phone's story
+const BIG = 56, SMALL = 30;  // a long passage gets smaller letters; what does not fit even then gives way to an ellipsis
 const LATIN = /^[^\u0600-\u06ff]*[A-Za-z]/;
 
-// Words a..b in paragraphs: { words, kind }, kind being '' for running text, 'c' for what stands centred, 'v' for verse,
-// 'who' for a speaker's name and 'ltr' for Latin lines. Closing punctuation stays with its word, and Latin words in a row stay one piece, for they
+// Words a..b in paragraphs: { words, kind }, kind being 'v' for verse, 'who' for a speaker's name, 'ltr' for Latin
+// lines and '' for the rest. Closing punctuation stays with its word, and Latin words in a row stay one piece, for they
 // run the other way.
 function paragraphs(book, a, b) {
   const all = [];
@@ -24,7 +20,7 @@ function paragraphs(book, a, b) {
     if (open !== null) p = null;
     if (k + line.words.length <= a) continue;
     const cls = (open ?? '').split(' ');
-    if (!p) all.push(p = { words: [], kind: line.ltr ? 'ltr' : ['v', 'who'].find((c) => cls.includes(c)) ?? (cls.includes('h') || cls.includes('c') ? 'c' : '') });
+    if (!p) all.push(p = { words: [], kind: line.ltr ? 'ltr' : ['v', 'who'].find((c) => cls.includes(c)) ?? '' });
     line.words.forEach(({ t }, i) => {
       if (!t || k + i < a || k + i > b) return;
       const last = p.words.at(-1);
@@ -37,36 +33,34 @@ function paragraphs(book, a, b) {
 }
 
 // The paragraphs cut into lines, at the size of letters now set.
-function cut(ctx, paras, width) {
-  const space = ctx.measureText(' ').width, lines = [];
-  paras.forEach(({ words, kind }, i) => {
-    let line = null;
-    const before = paras[i - 1]?.kind, gap = i > 0 && before !== 'who' && !(kind === 'v' && before === 'v');
-    for (const text of words) {
-      const w = ctx.measureText(text).width;
-      if (!line || line.w + space + w > width) lines.push(line = { words: [], w: -space, kind, gap: gap && !line, last: false });
-      line.words.push({ text, w });
-      line.w += space + w;
-    }
-    line.last = true;
-  });
-  return { lines, space };
+function cut(ctx, paras, width, even = false) {
+  const space = ctx.measureText(' ').width;
+  return { space, lines: paras.flatMap(({ words, kind }, i) => {
+    const all = words.map((text) => ({ text, w: ctx.measureText(text).width })), before = paras[i - 1]?.kind;
+    const gap = i > 0 && before !== 'who' && !(kind === 'v' && before === 'v');
+    const wrap = (max) => all.reduce((lines, x) => {
+      const l = lines.at(-1);
+      if (l && l.w + space + x.w <= max) { l.words.push(x); l.w += space + x.w; } else lines.push({ words: [x], w: x.w, kind, gap: gap && !lines.length });
+      return lines;
+    }, []);
+    // Centred lines look best about as long as each other: the narrowest width that takes no more of them.
+    let lo = 0, hi = width;
+    if (even) for (const n = wrap(width).length; hi - lo > 2;) { const m = (lo + hi) / 2; if (wrap(m).length > n) lo = m; else hi = m; }
+    return wrap(hi);
+  }) };
 }
 
-// A justified line widens its spaces only: the letters are never drawn apart.
-function drawLine(ctx, { words, w, kind, last }, y, space, centred) {
-  const width = W - 2 * SIDE;
+// Every line stands in the middle, its spaces as they are.
+function drawLine(ctx, { words, w, kind }, y, space) {
   if (kind === 'ltr') {
-    ctx.direction = 'ltr'; ctx.textAlign = 'left';
-    ctx.fillText(words.map((x) => x.text).join(' '), SIDE, y, width);
+    ctx.direction = 'ltr'; ctx.textAlign = 'center';
+    ctx.fillText(words.map((x) => x.text).join(' '), W / 2, y, W - 2 * SIDE);
     ctx.direction = 'rtl';
     return;
   }
-  const middle = centred || kind === 'c' || kind === 'v';
-  const gap = middle || last || words.length < 2 ? space : space + (width - w) / (words.length - 1);
-  let x = W - SIDE - (middle ? (width - w) / 2 : 0);
+  let x = (W + w) / 2;
   ctx.textAlign = 'right';
-  for (const word of words) { ctx.fillText(word.text, x, y, width); x -= word.w + gap; }
+  for (const word of words) { ctx.fillText(word.text, x, y, W - 2 * SIDE); x -= word.w + space; }
 }
 
 async function draw(book, a, b) {
@@ -74,25 +68,22 @@ async function draw(book, a, b) {
   const letters = getComputedStyle($('prose')).fontFamily, ui = '"Kahroba", system-ui, sans-serif';
   const c = document.createElement('canvas'), ctx = c.getContext('2d');
   const tr = book.imprint?.translator, by = book.author ?? '', author = tr && !by.includes(tr) ? `${by}، ترجمهٔ ${tr}` : by;
-  const own = isOwn(book.id), front = own ? (await ownBooks()).find((x) => x.id === book.id)?.front : '';
   await Promise.all([`390 40px ${letters}`, `390 40px ${ui}`, `500 40px ${ui}`].map((f) => document.fonts.load(f, 'کتاب').catch(() => {})));
 
   c.width = W; c.height = H;
   ctx.direction = 'rtl'; ctx.textBaseline = 'middle';
   const paras = paragraphs(book, a, b), width = W - 2 * SIDE;
-  let size = BIG + 2, set, lead, tall, cover, head, room;
-  for (const [w, least] of FITS) {
-    cover = w; head = TOP + Math.round(w * 1.616) + 75; room = H - head - FOOT;
-    do {
-      size -= 2; lead = size * 1.9;
-      ctx.font = `390 ${size}px ${letters}`;
-      set = cut(ctx, paras, width);
-      tall = set.lines.reduce((t, l) => t + lead * (l.gap ? 1.4 : 1), 0);
-    } while (tall > room && size > least);
-    if (tall <= room) break;
-  }
+  const room = H - HEAD - FOOT;
+  let size = BIG + 2, set, lead, tall;
+  do {
+    size -= 2; lead = size * 1.9;
+    ctx.font = `390 ${size}px ${letters}`;
+    set = cut(ctx, paras, width);
+    tall = set.lines.reduce((t, l) => t + lead * (l.gap ? 1.4 : 1), 0);
+  } while (tall > room && size > SMALL);
   const part = tall > room;
-  if (part) {
+  if (!part) set = cut(ctx, paras, width, true);
+  else {
     while (tall > room) tall -= lead * (set.lines.pop().gap ? 1.4 : 1);
     const l = set.lines.at(-1), text = '…', w = ctx.measureText(text).width;
     while (l.words.length > 1 && l.w + set.space + w > width) l.w -= l.words.pop().w + set.space;
@@ -102,14 +93,11 @@ async function draw(book, a, b) {
 
   ctx.fillStyle = page; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = ink;
-
-  await paintCover(ctx, { id: book.id, title: book.title, author, own, front }, (W - cover) / 2, TOP, cover);
-
   ctx.font = `390 ${size}px ${letters}`;
-  let y = head + (room - tall) / 2 + lead / 2;
+  let y = HEAD + (room - tall) / 2 + lead / 2;
   for (const l of set.lines) {
     if (l.gap) y += lead * .4;
-    drawLine(ctx, l, y, set.space, set.lines.length === 1);
+    drawLine(ctx, l, y, set.space);
     y += lead;
   }
 
@@ -118,12 +106,11 @@ async function draw(book, a, b) {
     if (!text) return;
     ctx.globalAlpha = alpha; ctx.textAlign = 'center';
     do ctx.font = `${weight} ${px}px ${ui}`; while (ctx.measureText(text).width > width && --px > 18);
-    ctx.fillText(text, W / 2, H - at, width);
+    ctx.fillText(text, W / 2, at, width);
   };
-  name(author, 38, 450, 290, 1);
-  name('کتاب جیبی', 30, 500, 192, .75);
-  ctx.direction = 'ltr';
-  name('jibibook.com', 25, 390, 150, .75);
+  name(book.title, 54, 500, 225, 1);
+  name(author, 36, 390, 308, .75);
+  name('کتاب جیبی', 34, 500, H - 180, .75);
 
   const blob = await new Promise((ok) => { c.toBlob(ok, 'image/png'); });
   c.width = c.height = 0;  // Safari holds on to a canvas's memory otherwise
