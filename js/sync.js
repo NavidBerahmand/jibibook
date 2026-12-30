@@ -148,7 +148,7 @@ function paint() {
   $('sDrive').hidden = !CLIENT;
   $('sDriveNow').hidden = !linked;
   $('sDriveNow').textContent = lost ? 'اتصال قطع شده است' : at ? `آخرین همگام‌سازی: ${ago(at)}` : 'وصل است';
-  $('sDriveGo').textContent = !linked ? 'ذخیره در گوگل درایو من' : lost ? 'دوباره وصل شدن' : 'همگام‌سازی حالا';
+  $('sDriveGo').textContent = !linked ? 'ذخیره در گوگل درایو' : lost ? 'دوباره وصل شدن' : 'همگام‌سازی حالا';
   $('sDriveOff').hidden = $('sDriveWipe').hidden = !linked;
   $('sDriveWipe').hidden ||= !!lost;
 }
