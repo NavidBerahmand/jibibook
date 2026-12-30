@@ -1,11 +1,11 @@
 // «اسکرین‌شات», after سُرایش: the chosen words as a picture the size of a phone's screen, to send or to keep. The book
 // and its author at the top, the words in the middle as they stand on the page, in its colours and letters, and the
-// site's name at the foot. It is shown in a sheet first: a phone only lets a tap that finds the picture ready send it on.
+// site's mark, name and address at the foot. It is shown in a sheet first: a phone only lets a tap that finds the picture ready send it on.
 
 import { closeEl, openEl } from './sheets.js';
 import { $, PUNCT, toast } from './util.js';
 
-const W = 1080, H = 1920, SIDE = 110, HEAD = 420, FOOT = 320;  // always 9 by 16, a phone's story
+const W = 1080, H = 1920, SIDE = 110, HEAD = 420, FOOT = 380;  // always 9 by 16, a phone's story
 const BIG = 56, SMALL = 30;  // a long passage gets smaller letters; what does not fit even then gives way to an ellipsis
 const LATIN = /^[^\u0600-\u06ff]*[A-Za-z]/;
 
@@ -63,12 +63,24 @@ function drawLine(ctx, { words, w, kind }, y, space) {
   for (const word of words) { ctx.fillText(word.text, x, y, W - 2 * SIDE); x -= word.w + space; }
 }
 
+// The site's mark, in white on a dark page as it is on the site.
+async function mark(dark) {
+  try {
+    let svg = await (await fetch('/icons/logo.svg')).text();
+    if (dark) svg = svg.replaceAll('#231f20', '#000').replaceAll('#fff', '#231f20').replaceAll('#000', '#fff');
+    const img = new Image();
+    img.src = `data:image/svg+xml,${encodeURIComponent(svg.replace('<svg', '<svg width="242" height="242"'))}`;
+    await img.decode();
+    return img;
+  } catch { return null; }
+}
+
 async function draw(book, a, b) {
   const css = getComputedStyle(document.documentElement), page = css.getPropertyValue('--page-now'), ink = css.getPropertyValue('--text-now');
   const letters = getComputedStyle($('prose')).fontFamily, ui = '"Kahroba", system-ui, sans-serif';
   const c = document.createElement('canvas'), ctx = c.getContext('2d');
   const tr = book.imprint?.translator, by = book.author ?? '', author = tr && !by.includes(tr) ? `${by}، ترجمهٔ ${tr}` : by;
-  await Promise.all([`390 40px ${letters}`, `390 40px ${ui}`, `500 40px ${ui}`].map((f) => document.fonts.load(f, 'کتاب').catch(() => {})));
+  const [logo] = await Promise.all([mark(document.documentElement.dataset.rt === 'dark'), ...[`390 40px ${letters}`, `390 40px ${ui}`, `500 40px ${ui}`].map((f) => document.fonts.load(f, 'کتاب').catch(() => {}))]);
 
   c.width = W; c.height = H;
   ctx.direction = 'rtl'; ctx.textBaseline = 'middle';
@@ -110,7 +122,11 @@ async function draw(book, a, b) {
   };
   name(book.title, 54, 500, 225, 1);
   name(author, 36, 390, 308, .75);
-  name('کتاب جیبی', 34, 500, H - 180, .75);
+  name('کتاب جیبی', 32, 500, H - 196, .75);
+  ctx.direction = 'ltr';
+  name('jibibook.com', 26, 390, H - 150, .75);
+  ctx.globalAlpha = 1;
+  if (logo) ctx.drawImage(logo, W / 2 - 38, H - 312, 76, 76);
 
   const blob = await new Promise((ok) => { c.toBlob(ok, 'image/png'); });
   c.width = c.height = 0;  // Safari holds on to a canvas's memory otherwise
