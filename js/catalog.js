@@ -29,8 +29,11 @@ export const authorsOf = (b) => String(b.author ?? '').split(/[،,]| و /).map((
 // Books not shown for now, by author or one by one: a visitor does not come across them on any screen, while their links
 // go on working and a reader who has one keeps it (library.js). Take a line out to show the books again.
 // The files of all of these are off the site too since 0.58.1; the workshop's pipeline/away.py brings them back.
-const HIDDEN = ['بهرام بیضایی', 'هوشنگ گلشیری', 'ایرج پزشک‌زاد'];
+const HIDDEN = ['بهرام بیضایی', 'هوشنگ گلشیری'];
 const HIDDEN_IDS = ['dastan-e-yek-shahr'];
+// Authors whose books stay out of the home screen's rows, but stand everywhere else: all books, the index, search.
+const OFF_HOME = ['ایرج پزشک‌زاد'];
+export const onHome = (b) => !b.authors.some((a) => OFF_HOME.includes(a));
 
 export const prepare = (books) => books.map((b) => ({
   ...b,

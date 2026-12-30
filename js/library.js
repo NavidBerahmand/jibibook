@@ -2,7 +2,7 @@
 // newest books and the best-known of each kind, the books screen holds every book there is, the library only those the reader put there, and search
 // finds one. Tapping a book being read opens it where it was left; any other shows its sheet first.
 
-import { byCount, find, formOf, kinds as kindsOf, order, prepare, tally } from './catalog.js';
+import { byCount, find, formOf, kinds as kindsOf, order, prepare, tally, onHome } from './catalog.js';
 import { drawCover } from './covers.js';
 import { onMark, openBook } from './book.js';
 import { onMarked, openMarked, setBooks, total } from './marked.js';
@@ -123,7 +123,7 @@ function card(b) {
 function home() {
   const reading = books.filter((b) => isReading(b.id)).sort(recent);
   const mine = books.filter((b) => isMine(b.id) && !isReading(b.id)).sort((a, b) => mineAt(b.id) - mineAt(a.id));
-  const out = [], newest = order(site, 'new');
+  const out = [], shown = site.filter(onHome), newest = order(shown, 'new');
   if (reading.length) {
     const cards = reading.slice(0, NOW).map((b) => el('li', {}, card(b)));
     if (reading.length > 1) {
@@ -139,7 +139,7 @@ function home() {
   if (mine.length) out.push(strip('کتابخانهٔ من', mine, () => show('library', 'mine')));
   // Then a row for each kind of book, the best-known first.
   for (const [value, n] of kindsOf(site)) {
-    out.push(strip(value, order(site.filter((b) => b.shelf === value), 'known'), () => show('books', { key: 'shelf', value }), n));
+    out.push(strip(value, order(shown.filter((b) => b.shelf === value), 'known'), () => show('books', { key: 'shelf', value }), n));
     out.at(-1).classList.add('kind');
   }
   const day = goal.section(reading[0], () => show('books', null));
