@@ -14,6 +14,7 @@ import { onApply, settings } from './theme.js';
 import { marks } from './notes.js';
 import { paint } from './select.js';
 import { render } from './sections.js';
+import { finish, keepFinished } from './shelf.js';
 import { toRead } from './stats.js';
 import { $, fa, textOf } from './util.js';
 
@@ -46,6 +47,7 @@ export async function open(b) {
   clearCards(); going = 0;
   flow.replaceChildren();
   reader.classList.add('chrome');
+  keepFinished(b.id);
   anchor = Math.min(get('progress', {})[b.id]?.k ?? 0, b.entries.length - 1);
   await document.fonts.ready;
   if (book !== b) return;
@@ -417,6 +419,8 @@ export function go(i, anim = true) {
   if (changed && anim) reader.classList.remove('chrome');
   if (changed) document.dispatchEvent(new Event('reader:turn'));
   if (changed && anim) document.dispatchEvent(new Event('reader:leaf'));  // turned by hand, as a leaf
+  // Read to its end; a leap there, to look something up, does not finish a book.
+  if (changed > 0 && anim && cur === total - 1 && hi === last()) finish(book.id);
   settle();
 }
 
