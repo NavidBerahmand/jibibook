@@ -15,6 +15,11 @@ export const stop = (id) => ({ say: '', ch: '', left: 0, ...entry(id) });
 export const pct = (id) => `٪${fa(Math.max(1, Math.min(99, Math.round(frac(id) * 100))))}`;
 
 export const setDone = (id, on) => set('done', { ...get('done', {}), [id]: on });
+// Written down, not only told from the place in the book: a finished book opened again at an earlier page, for a note
+// say, stays finished until the reader says otherwise on its sheet.
+export const finish = (id) => { if (get('done', {})[id] !== true) setDone(id, true); };
+// One left at its end before this was written down.
+export const keepFinished = (id) => { if (!(id in get('done', {})) && isDone(id)) finish(id); };
 export function setMine(id, on) {
   const { [id]: _, ...rest } = get('want', {});
   set('want', on ? { ...rest, [id]: Date.now() } : rest);
