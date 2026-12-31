@@ -1,8 +1,10 @@
-// Highlights: selecting words opens a bar of four colours, a note, copy and a picture; tapping a highlight opens the same bar
+// Highlights: selecting words opens a bar of four colours, a note, copy, a picture and a report of a mistake; tapping a highlight opens the same bar
 // for it, with its note and a way to remove it. With a mouse the bar stands by the words. On a touch screen the
 // browser puts a menu of its own there, so the bar keeps to the foot of the screen, out of its way; on Android, where
 // Chrome raises its search panel over the foot, it goes to the head, over the buttons of the page.
 
+import { isOwn } from './own.js';
+import { openReport } from './report.js';
 import { closeEl, openEl } from './sheets.js';
 import { openShot } from './shot.js';
 import { get, onChange, set } from './store.js';
@@ -13,7 +15,7 @@ const prose = $('prose'), bar = $('selbar'), field = $('hNote');
 let book = null;
 let cur = null;  // the words the bar acts on: { a, b, id }, id being the highlight's if they are one
 
-export function setBook(b) { book = b; hide(); paint(); }
+export function setBook(b) { book = b; $('selRep').hidden = isOwn(b.id); hide(); paint(); }
 export const list = () => (book ? get('highlights', {})[book.id] ?? [] : []);
 export function save(next) { set('highlights', { ...get('highlights', {}), [book.id]: next }); paint(); }
 const byId = (id) => list().find((h) => h.id === id);
@@ -186,6 +188,7 @@ function mark(color) {
 }
 $('selCopy').addEventListener('click', () => { if (cur) { copy(textOf(book.entries, cur.a, cur.b)); done(); } });
 $('selShot').addEventListener('click', () => { if (cur) { const { a, b } = cur; done(); openShot(book, a, b, $('moreBtn')); } });
+$('selRep').addEventListener('click', () => { if (cur) { const { a, b } = cur; done(); openReport(book, a, b, $('moreBtn')); } });
 $('selDel').addEventListener('click', () => { if (cur) { const gone = touched(); save(list().filter((h) => !gone.includes(h))); done(); } });
 
 // ---- the note, kept as it is typed so that no way of closing the sheet loses it

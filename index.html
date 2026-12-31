@@ -92,6 +92,7 @@
   <symbol id="i-kept" viewBox="0 0 24 24"><path d="M6.800 18.500a4 4 0 0 1-.500-7.970 5.700 5.700 0 0 1 11.100-.7A4.400 4.400 0 0 1 17 18.500zM9.300 13.700l2 2 3.500-3.900"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.500 3.500H6.500v17h11v-13zM13.500 3.500v4h4M12 10.800v6M9.600 14.600l2.400 2.400 2.400-2.400"/></symbol>
   <symbol id="i-sort" viewBox="0 0 24 24"><path d="M4.500 7h15M7.500 12h9M10.500 17h3"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 4.500h11.500l-2.500 4 2.500 4H6"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 19l1-4L16.500 4.500l3 3L9 18zM14 7l3 3"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11" height="11" rx="2"/><path d="M15.500 8.500v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="4.500" width="16" height="15" rx="2.500"/><circle cx="9" cy="9.500" r="1.500"/><path d="M4.500 17l4.500-4 3 2.500 3.500-3.500 4.500 4"/></symbol>
@@ -314,7 +315,7 @@
       <p>کتاب جیبی ثبت‌نام، تبلیغ، کوکی و آمارگیر ندارد. جای شما در کتاب‌ها، نشانک‌ها، هایلایت‌ها، آمار خواندن، کتاب‌های دانلودشده و کتاب‌هایی که خودتان اضافه می‌کنید فقط روی دستگاه خودتان می‌ماند. با پاک کردن داده‌های مرورگر، این‌ها هم پاک می‌شوند. برای نگه داشتنشان از «تنظیمات» فایل پشتیبان بگیرید، یا اگر خواستید آن‌ها را در گوگل درایو خودتان ذخیره کنید تا روی همهٔ دستگاه‌هایتان یکی باشند. فایل کتاب‌های خودتان در هیچ‌کدام از این دو نیست. در این صورت هم فقط در درایو شما می‌مانند و ما چیزی نگه نمی‌داریم. <a href="/privacy.html">توضیح کامل</a></p>
 
       <h3>گزارش غلط و پیشنهاد</h3>
-      <p>اگر غلطی دیدید یا پیشنهادی داشتید، <a href="https://github.com/NavidBerahmand/jibibook/issues" target="_blank" rel="noopener">این‌جا بنویسید</a>.</p>
+      <p>اگر در کتابی غلطی دیدید، همان کلمه‌ها را انتخاب کنید و «گزارش غلط» را بزنید. اگر پیشنهادی دارید، <a href="https://github.com/NavidBerahmand/jibibook/issues" target="_blank" rel="noopener">این‌جا بنویسید</a>.</p>
 
       <h3>تماس با ما</h3>
       <p>برای هر حرف یا سؤال دیگری به <a href="mailto:contact@jibibook.com" dir="ltr">contact@jibibook.com</a> بنویسید.</p>
@@ -465,6 +466,7 @@
     <button type="button" id="selEdit"><svg aria-hidden="true"><use href="#i-note"/></svg>یادداشت</button>
     <button type="button" id="selCopy"><svg aria-hidden="true"><use href="#i-copy"/></svg>کپی</button>
     <button type="button" id="selShot"><svg aria-hidden="true"><use href="#i-image"/></svg>اسکرین‌شات</button>
+    <button type="button" id="selRep"><svg aria-hidden="true"><use href="#i-flag"/></svg>گزارش غلط</button>
     <button type="button" id="selDel" class="red" hidden><svg aria-hidden="true"><use href="#i-trash"/></svg>حذف هایلایت</button>
   </div>
 </div>
@@ -479,6 +481,21 @@
     <div class="sh-scroll h-body">
       <blockquote class="h-text" id="hText"></blockquote>
       <textarea id="hNote" rows="6" placeholder="یادداشت شما" aria-label="یادداشت شما"></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="repSheet" role="dialog" aria-modal="true" aria-labelledby="repTitle" hidden>
+  <div class="sh-card">
+    <header class="sh-head">
+      <button type="button" class="cbtn" data-close aria-label="بستن"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      <div><h2 id="repTitle">گزارش غلط</h2></div>
+    </header>
+    <div class="sh-scroll h-body">
+      <blockquote class="h-text" id="repText"></blockquote>
+      <textarea id="repNote" rows="4" maxlength="1000" placeholder="چه چیزی غلط است؟ درستش چیست؟" aria-label="چه چیزی غلط است و درستش چیست"></textarea>
+      <button type="button" class="go-btn rep-send" id="repSend">ارسال</button>
+      <p class="rep-hint">این متن، جایش در کتاب و نوشتهٔ شما بدون نام برای ما فرستاده می‌شود.</p>
     </div>
   </div>
 </div>
