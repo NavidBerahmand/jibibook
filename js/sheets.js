@@ -55,7 +55,7 @@ export function leave(to) {
   const held = entry;
   entry = false;
   closeAll();
-  go(to, held);
+  go(to, held, { in: true });
 }
 addEventListener('popstate', () => {
   if (skip) { skip--; const f = after; after = null; f?.(); return; }

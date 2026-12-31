@@ -1,24 +1,24 @@
-// The app outside a book: four screens under one bar. Home goes on with what is being read and shows the
+// The app outside a book: four screens under one bar, and a page for each author. Home goes on with what is being read and shows the
 // newest books and the best-known of each kind, the books screen holds every book there is, the library only those the reader put there, and search
 // finds one. Tapping a book being read opens it where it was left; any other shows its sheet first.
 
 import { byCount, find, formOf, kinds as kindsOf, order, prepare, tally, onHome } from './catalog.js';
 import { drawCover } from './covers.js';
-import { onMark, openBook } from './book.js';
+import { onAuthor, onMark, openBook } from './book.js';
 import { onMarked, openMarked, setBooks, total } from './marked.js';
 import * as goal from './goal.js';
 import { add } from './own.js';
 import { onPaper } from './paper.js';
 import { isBusy, isKept, keep, onKept, scan } from './offline.js';
 import { setIds } from './settings.js';
-import { nameOf, slugOf, where } from './paths.js';
-import { closeAll, closeEl, closed, openEl } from './sheets.js';
+import { go as goTo, nameOf, slugOf, where } from './paths.js';
+import { closeAll, closeEl, closed, leave, openEl } from './sheets.js';
 import { frac, isDone, isMine, isReading, mineAt, pct, readAt, setMine, stop } from './shelf.js';
 import * as stats from './stats.js';
 import { get, onChange, set } from './store.js';
 import { $, fa, toast } from './util.js';
 
-const TITLES = { home: 'خانه', books: 'همهٔ کتاب‌ها', library: 'کتابخانهٔ من', search: 'جست‌وجو' };
+const TITLES = { home: 'خانه', books: 'همهٔ کتاب‌ها', library: 'کتابخانهٔ من', search: 'جست‌وجو', author: 'نویسنده' };
 const NOW = 5;   // books being read that get a card of their own at the top of the home screen
 const ROW = 10;  // books in a row on the home screen, before the tile that leads to the rest
 const BIG = matchMedia('(min-width: 1800px)');  // the same width as in library.css: the menu stands at the side
@@ -34,12 +34,15 @@ const SHELVES = [
 
 // Every book, and those of the site that everyone is shown.
 let books = [], site = [], tab = 'home', built = false;
-let pick = null;  // what the books screen is narrowed to: { key: 'author' or 'shelf', value }, or everything
+let pick = null;  // what the books screen is narrowed to: { key: 'shelf', value }, or everything
+let person = '';  // whose page the author screen is
+let bios = {};  // library/bios.json: an author's name -> { years, place, about }
+export const setBios = (b) => { bios = b; };
 let asked = null;  // the order the books screen was opened in from the newest row, until the reader leaves it or chooses another
 let shelf = null;  // the part of the library that is open; until one is chosen, the books being read if there are any
 let kind = null;   // the subject those are narrowed to
 const ledger = () => shelf === 'reading' || shelf === 'done';
-const scrolls = { home: 0, books: 0, library: 0, search: 0 };
+const scrolls = { home: 0, books: 0, library: 0, search: 0, author: 0 };
 
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const icon = (id) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = `<use href="#${id}"/>`; return s; };
@@ -186,18 +189,28 @@ function drag(e) {
 
 // ---- every book, and the reader's own library
 const viewOf = () => (get('libView') === 'list' ? 'list' : 'grid');
-function fill(ul, list) {
-  ul.className = `books ${viewOf()}`;
-  ul.replaceChildren(...list.map((b) => item(b, viewOf())));
+function fill(ul, list, view = viewOf()) {
+  ul.className = `books ${view}`;
+  ul.replaceChildren(...list.map((b) => item(b, view)));
 }
 const bookSort = () => asked ?? get('bookSort', 'known');
 function all() {
-  let list = pick ? find(site, { by: pick }) : site;
-  // The link to an author whose books are all hidden goes on leading to them.
-  if (!list.length && pick?.key === 'author') list = find(books.filter((b) => !b.own), { by: pick });
+  const list = pick ? find(site, { by: pick }) : site;
   $('shelfNow').textContent = pick?.value ?? 'همهٔ نویسندگان و دسته‌ها';
   $('shelfN').textContent = `${fa(list.length)} کتاب`;
   fill($('books'), order(list, bookSort()));
+}
+// ---- an author: the name, a few words about them, and their books, the best-known first
+function author() {
+  const by = { key: 'author', value: person }, { years, place, about } = bios[person] ?? {};
+  let list = find(site, { by });
+  // The link to an author whose books are all hidden goes on leading to them.
+  if (!list.length) list = find(books.filter((b) => !b.own), { by });
+  $('auName').textContent = person;
+  $('auMeta').textContent = [years, place].filter(Boolean).join(' · ');
+  $('auAbout').textContent = about ?? '';
+  $('auN').textContent = `${fa(list.length)} کتاب`;
+  fill($('auBooks'), order(list, 'known'), 'grid');
 }
 function library() {
   if (shelf === 'own' && !books.some((b) => b.own)) shelf = null;
@@ -232,10 +245,10 @@ function library() {
 }
 // After a download or a mark only the line under each front changes, so no cover flickers.
 function refoot() {
-  for (const li of $(tab === 'books' ? 'books' : 'mine').children) li.lastElementChild.replaceWith(foot(books.find((b) => b.id === li.dataset.id)));
+  for (const li of $({ books: 'books', author: 'auBooks' }[tab] ?? 'mine').children) li.lastElementChild.replaceWith(foot(books.find((b) => b.id === li.dataset.id)));
 }
 const redraw = () => { if (!$('lib').hidden) DRAW[tab](); };
-const marked = () => (tab === 'books' ? refoot() : redraw());
+const marked = () => (tab === 'books' || tab === 'author' ? refoot() : redraw());
 
 function menu(ul, items, now, choose) {
   ul.replaceChildren(...items.map(([id, name]) => {
@@ -256,7 +269,10 @@ function openSort() {
 
 function shelfRow(to, name, n) {
   const go = el('button', { type: 'button', className: 'go' }, el('span', { className: 't', textContent: name }), el('span', { className: 'n', textContent: fa(n) }));
-  go.addEventListener('click', () => { closeEl($('shelves')); closed(() => show('books', to)); });
+  go.addEventListener('click', () => {
+    if (to?.key === 'author') { leave(pageOf(to.value)); return; }
+    closeEl($('shelves')); closed(() => show('books', to));
+  });
   const here = !$('shelves').hidden && (pick?.key ?? null) === (to?.key ?? null) && (pick?.value ?? null) === (to?.value ?? null);
   return el('li', { className: here ? 'here' : '' }, go);
 }
@@ -278,29 +294,34 @@ function search() {
 
 // ---- moving between the screens
 const AT = { home: '/', books: '/books', library: '/my-library', search: '/search' };
+const pageOf = (name) => (slugOf(name) ? `/${slugOf(name)}` : `/books?${new URLSearchParams({ author: name })}`);
 export let address = '';  // of the screen in view, without the sheet that may be over it
-const DRAW = { home, books: all, library, search };
-// `at` is what the screen is to show: for the books an author or a subject (null for all), for the library its part;
+const DRAW = { home, books: all, library, search, author };
+// `at` is what the screen is to show: for the books a subject (null for all), for the library its part, for an author the name;
 // `sort` is an order for the books other than the reader's own choice.
 export function show(to, at, sort = null) {
   const again = to === tab && !$('lib').hidden, chosen = at !== undefined;
   if (!$('lib').hidden) scrolls[tab] = scrollY;
-  if (chosen) { if (to === 'books') { pick = at; asked = sort; } else shelf = at; scrolls[to] = 0; }
+  if (chosen) { if (to === 'books') { pick = at; asked = sort; } else if (to === 'author') person = at; else shelf = at; scrolls[to] = 0; }
+  if (to !== 'author') scrolls.author = 0;  // each visit to an author begins at the name
   tab = to;
   for (const v of Object.keys(TITLES)) {
     $(`v-${v}`).hidden = v !== to;
     const b = $('tabs').querySelector(`[data-to="${v}"]`);
+    if (!b) continue;
     if (v === to) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   }
   $('lTitle').lastElementChild.textContent = to === 'home' ? 'کتاب جیبی' : TITLES[to];
   $('lTitle').classList.toggle('name', to === 'home');
   $('gear').hidden = to !== 'home';
+  $('look').hidden = to === 'author';
+  $('auClose').hidden = to !== 'author';
   $('sortBtn').hidden = !SORTS[to];
-  document.title = to === 'home' ? 'کتاب جیبی' : `${TITLES[to]} · کتاب جیبی`;
+  document.title = to === 'home' ? 'کتاب جیبی' : `${to === 'author' ? person : TITLES[to]} · کتاب جیبی`;
   DRAW[to]();
   // Tabs are not steps to go back through: each takes the place of the one before in the address.
-  const by = to === 'books' && pick, slug = by && by.key === 'author' && slugOf(by.value);
-  address = slug ? `/${slug}` : AT[to] + (by ? `?${new URLSearchParams({ [by.key]: by.value })}` : '');
+  const by = to === 'books' && pick;
+  address = to === 'author' ? pageOf(person) : AT[to] + (by ? `?${new URLSearchParams({ [by.key]: by.value })}` : '');
   if (address !== where()) history.replaceState(history.state, '', address);
   scrollTo(0, again && !chosen ? 0 : scrolls[to]);
 }
@@ -331,6 +352,8 @@ function build() {
   BIG.addEventListener('change', redraw);
   onPaper(redraw);
   onMark(marked);
+  onAuthor((to) => (!$('lib').hidden && to === address ? closeAll() : leave(to)));
+  $('auClose').addEventListener('click', () => { if (history.state?.in) history.back(); else goTo('/', true); });
   onKept(() => { if (tab === 'library') { if (shelf === 'kept') redraw(); else if (!ledger()) refoot(); } });
   onChange(redraw);
 }
@@ -363,12 +386,11 @@ async function bring() {
 export function open(list) {
   if (!built) build();
   take(list);
-  const url = new URL(where(), location.origin), p = url.searchParams, author = nameOf(url.pathname.slice(1));
-  if (author) p.set('author', author);
-  const key = ['author', 'shelf'].find((k) => p.get(k));
-  const to = key ? 'books' : Object.keys(AT).find((k) => AT[k] === url.pathname) ?? 'home';
-  const at = scrolls[to];
-  show(to, key && formOf(p.get(key)) !== pick?.value ? { key, value: key === 'shelf' ? formOf(p.get(key)) : p.get(key) } : undefined);
+  const url = new URL(where(), location.origin), p = url.searchParams, name = nameOf(url.pathname.slice(1)) ?? p.get('author'), kindOf = p.get('shelf');
+  const to = name ? 'author' : kindOf ? 'books' : Object.keys(AT).find((k) => AT[k] === url.pathname) ?? 'home';
+  const other = name ? name !== person : kindOf && formOf(kindOf) !== pick?.value;
+  const at = name && other ? 0 : scrolls[to];
+  show(to, other ? (name ?? { key: 'shelf', value: formOf(kindOf) }) : undefined);
   scrollTo(0, at);
   scan();
 }

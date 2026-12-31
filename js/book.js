@@ -1,8 +1,10 @@
 // A book's own sheet, over the library or the book itself: what it is, one button to read it, and what can be done with it.
 
+import { peopleOf } from './catalog.js';
 import { drawCover } from './covers.js';
 import { ownWords, remove } from './own.js';
 import { drop, isBusy, isKept, keep, onKept } from './offline.js';
+import { slugOf } from './paths.js';
 import { isDone, isReading, isMine, pct, setDone, setMine } from './shelf.js';
 import { closeEl, leave, openEl } from './sheets.js';
 import { toRead } from './stats.js';
@@ -13,12 +15,33 @@ import { $, isApp, isApple, share, toast, wordCount } from './util.js';
 const OWN = `این کتاب فقط روی همین دستگاه است و جایی فرستاده نمی‌شود.${isApple && !isApp() ? ' آیفون و آیپد ممکن است بعد از مدتی آن را از مرورگر پاک کنند. برای این‌که بماند، اول کتاب جیبی را روی صفحهٔ اصلی نصب کنید و کتاب را همان‌جا اضافه کنید.' : ''}`;
 let book = null, changed = () => {};
 export const onMark = (f) => { changed = f; };
+let toAuthor = leave;
+export const onAuthor = (f) => { toAuthor = f; };  // the library steps aside instead when that author's page is under the sheet
+
+// Each author on a line of their own that leads to their page; a book the reader brought keeps its line as it came.
+function by(b) {
+  const people = b.own ? [] : peopleOf(b);
+  if (!people.some((p) => slugOf(p.name))) return [b.author ?? ''];
+  return people.map(({ say, name }) => {
+    const slug = slugOf(name), line = document.createElement(slug ? 'a' : 'span');
+    line.textContent = say;
+    if (!slug) return line;
+    line.href = `/${slug}`;
+    line.insertAdjacentHTML('beforeend', '<svg aria-hidden="true"><use href="#i-chev"/></svg>');
+    line.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      toAuthor(line.getAttribute('href'));
+    });
+    return line;
+  });
+}
 
 export function openBook(b, from) {
   book = b;
   drawCover($('bCover'), b);
   $('bTitle').textContent = b.title;
-  $('bAuthor').textContent = b.author;
+  $('bAuthor').replaceChildren(...by(b));
   size(b.words);
   if (b.own) ownWords(b.id).then((n) => { if (book === b) size(n); }).catch(() => {});
   $('bMeta').textContent = b.own ? OWN : b.shelf ?? '';

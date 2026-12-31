@@ -26,7 +26,8 @@ export function settle() {
 
 let route = () => {};
 export const onGo = (f) => { route = f; };
-export function go(to, replace = false) {
-  history[replace ? 'replaceState' : 'pushState'](null, '', to);
+// An entry with `in` was reached from inside the app, so there is a screen of it to go back to.
+export function go(to, replace = false, state = replace ? null : { in: true }) {
+  history[replace ? 'replaceState' : 'pushState'](state, '', to);
   route();
 }

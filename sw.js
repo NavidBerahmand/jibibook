@@ -3,7 +3,7 @@
 // of their own that a release leaves alone; the app decides which books are kept there (js/offline.js).
 
 const SHELL = `shell-${new URL(location).searchParams.get('v')}`, BOOKS = 'books', WAIT = 3000, SLOW = 15000;
-const FILES = ['./', 'manifest.webmanifest', 'library/index.json', 'library/catalog.json', 'library/authors.json',
+const FILES = ['./', 'manifest.webmanifest', 'library/index.json', 'library/catalog.json', 'library/authors.json', 'library/bios.json',
   ...['app', 'themes', 'reader', 'sheets', 'covers', 'library'].map((f) => `css/${f}.css`),
   ...['app', 'awake', 'book', 'catalog', 'covers', 'edges', 'epub', 'gestures', 'goal', 'install', 'jump', 'library', 'marked', 'notes', 'offline', 'own', 'pager', 'panels', 'paper', 'paths',
     'sections', 'select', 'settings', 'sheets', 'shelf', 'shot', 'sound', 'stats', 'store', 'sync', 'theme', 'update', 'util'].map((f) => `js/${f}.js`)];

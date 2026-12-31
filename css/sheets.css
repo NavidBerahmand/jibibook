@@ -131,6 +131,11 @@
 .bk .cv { width: min(176px, 46vw); margin: 0 auto 20px; box-shadow: var(--shadow); }
 .bk h2 { font-size: 1.4rem; font-weight: 700; line-height: 1.6; text-wrap: balance; }
 .bk-by { color: var(--muted); text-wrap: balance; }
+/* An author's name leads to their page; the arrow hangs outside the line, so the name itself stays in the middle */
+.bk-by > * { display: block; width: fit-content; margin-inline: auto; }
+.bk-by a { position: relative; padding: 4px 24px; margin-block: -4px; border-radius: 10px; }
+.bk-by a svg { position: absolute; inset-inline-end: 3px; top: 50%; width: 16px; height: 16px; margin-top: -8px; stroke-width: 2.2; }
+.bk-by a:active { opacity: .6; }
 .bk-size { margin-top: 6px; font-size: .84rem; color: var(--muted); }
 .bk-size:empty { display: none; }
 .go-btn { height: 34px; padding: 0 18px; border-radius: 99px; background: var(--ink); color: var(--bg); font-weight: 600; }
