@@ -1,8 +1,8 @@
 // Cuts the running text into screen pages with CSS columns: every column is as tall as the viewport, a screen
 // holds one column (two side by side on a wide screen), and turning a page moves the text by a screen's width.
 // The text runs right to left, so the next page lies to the left and is brought in by moving the text right.
-// In scroll mode the pages turn upwards, one at a time. The columns lie side by side all the same, so the page that goes
-// out, or that is looked at under a finger, is shown by a copy of its paragraphs, laid over or under the text (`twin`).
+// In scroll mode the pages turn upwards, one at a time. The columns lie side by side all the same, so the pages
+// over and under the open one are shown by copies of their paragraphs (`cards`), which move along with the text.
 // Only a few sections of the book (sections.js) are in the page at once: the next comes in as the reader nears
 // the end of what is there, and a far one goes. Page numbers for the rest of the book are reckoned from how many
 // words the sections in the page fit on a screen.
@@ -43,7 +43,7 @@ export const chapterAt = (k) => book.chapters.findLast((c) => c.k <= k);
 
 export async function open(b) {
   book = b; active = true; cur = 0; off = 0; lo = 0; hi = -1; nodes = []; meas = []; measKey = ''; blocks = []; held = false;
-  clearTwin();
+  clearCards(); going = 0;
   flow.replaceChildren();
   reader.classList.add('chrome');
   anchor = Math.min(get('progress', {})[b.id]?.k ?? 0, b.entries.length - 1);
@@ -128,7 +128,7 @@ const starts = (s) => screenOf(nodes[s][0]);
 // the page is under a finger or on its way.
 function tidy() {
   if (!book) return;
-  if (held || performance.now() < rests) { later(); return; }
+  if (held || going || performance.now() < rests) { later(); return; }
   if (cur >= total - NEAR && hi < last()) reshape(lo, hi + 1);
   else if (cur < NEAR && lo > 0) reshape(lo - 1, hi);
   else {
@@ -136,7 +136,7 @@ function tidy() {
     let a = lo, b = hi;
     while (b > a && starts(b) > cur + FAR) b--;
     while (a < b && starts(a + 1) < cur - FAR) a++;
-    if (a === lo && b === hi) { if (mode === 'scroll' && !twin) copy(); return; }
+    if (a === lo && b === hi) { if (mode === 'scroll') deal(); return; }
     reshape(a, b);
   }
   status(anchor, cur + 1 < total ? firstK(cur + 1) - 1 : book.sections[hi].k1);
@@ -204,7 +204,7 @@ function lastScreen() {
   const r = flow.lastElementChild.getBoundingClientRect(), f = flow.getBoundingClientRect();
   return Math.max(0, Math.floor((Math.floor((f.right - r.left - 1) / step) + off) / n));
 }
-const base = () => (cur * n - off) * step;
+const base = () => ((cur - going) * n - off) * step;  // `going`: see below; 0 but for pages that turn upwards
 // The text moved to the open screen, and `by` off its place: sideways, or down where pages turn upwards.
 const at = (by = 0) => (mode === 'scroll' ? `translate(${base()}px, ${by}px)` : `translateX(${base() + by}px)`);
 
@@ -245,7 +245,7 @@ function layout() {
   measure();
 }
 function measure() {
-  clearTwin();
+  clearCards();
   total = lastScreen() + 1;
   for (let s = lo; s <= hi; s++) meas[s] = (s < hi ? screenOf(nodes[s + 1][0]) : total) - screenOf(nodes[s][0]);
   if (fixed === null && (hi === last() || meas.reduce((w, m, s) => w + book.sections[s].words, 0) >= ENOUGH)) fixed = rate();
@@ -270,7 +270,7 @@ let fading = null;
 export function place(anim, changed) {
   held = false;
   const put = (transition) => { flow.style.transition = transition; flow.style.transform = at(); };
-  if (!anim || still.matches) { put('none'); clearTwin(); return; }
+  if (!anim || still.matches) { going = 0; put('none'); clearCards(); if (mode === 'scroll') deal(SLIDE); return; }
   if (mode === 'fade') {
     // A page turned while one is still fading out only changes which page comes in.
     if (!changed || fading) return;
@@ -293,67 +293,108 @@ export function place(anim, changed) {
 const away = () => {
   if (mode === 'fade') return 0;
   const m = new DOMMatrixReadOnly(getComputedStyle(flow).transform);
-  return mode === 'scroll' ? m.m42 : m.m41 - base();
+  return mode === 'scroll' ? m.m42 + going * leap() : m.m41 - base();
 };
 
 // ---- turning upwards
-// The paragraphs of the open screen and of the one either side, in columns like those of the text, so that every line
-// falls where it does there: the first begins as far down its column as in the text. a..b: the screens in the copy.
-// Made in a pause (tidy), unseen, or a weak phone would keep a finger waiting where paragraphs are very long.
-let twin = null, twinTimer = null;
+// Each card is a sheet the size of the screen, the colour of the page, with the paragraphs of one screen on it, in columns
+// like those of the text, so that every line falls where it does there. The cards of the pages before and after are laid
+// out in a pause, over and under the open page, and are painted by the time a finger comes: a turn then only moves
+// what is there. Painting anything as the finger sets off, or as it lets go, made the page tremble on an iPhone.
+// So the text itself changes screens only once the turn is over, under the card that has come to rest above it. Until
+// then it still shows the page before, and `going` is which way the turn goes, 1 or -1.
+const cards = new Map();  // by the number of their screen
+let going = 0, landTimer = null, dealTimer = null;
 const leap = () => vp.clientHeight + 40;  // from one page to the next; the gap keeps marks over a first line out of sight
-function clearTwin() { clearTimeout(twinTimer); twin?.el.remove(); twin = null; }
-function copy() {
-  clearTwin();
-  const from = (cur - 1) * n - off, to = (cur + 2) * n - off, some = blocks.filter((x) => x.b >= from && x.a < to);
-  const el = flow.cloneNode(false), first = some[0].a, space = document.createElement('div');
+function clearCards() {
+  clearTimeout(landTimer);
+  clearTimeout(dealTimer);
+  for (const el of cards.values()) el.remove();
+  cards.clear();
+}
+function need(screen) {
+  if (cards.has(screen) || screen < 0 || screen >= total) return;
+  const from = screen * n - off, some = blocks.filter((x) => x.b >= from && x.a < from + n);
+  if (!some.length) return;
+  const card = Object.assign(document.createElement('div'), { className: 'card' }), el = flow.cloneNode(false), space = document.createElement('div');
+  card.setAttribute('aria-hidden', 'true');
   el.removeAttribute('id');
-  el.classList.add('twin');
-  el.setAttribute('aria-hidden', 'true');
-  el.style.visibility = 'hidden';
+  el.style.transition = 'none';
+  el.style.transform = `translateX(${(from - some[0].a) * step}px)`;
+  // The first paragraph begins as far down its column as in the text.
   space.style.height = `${Math.max(0, some[0].el.getClientRects()[0].top - flow.getBoundingClientRect().top)}px`;
   el.append(space, ...some.map((x) => { const c = x.el.cloneNode(true); c.style.visibility = ''; return c; }));
   Object.assign(space.nextSibling.style, { marginTop: '0', breakBefore: 'auto', webkitColumnBreakBefore: 'auto' });
   // The colour behind highlighted words (select.js) is measured from the head of the text.
   const inks = flow.querySelector(':scope > .inks')?.cloneNode(true);
-  if (inks) { inks.style.transform = `translateX(${first * step}px)`; el.prepend(inks); }
-  vp.append(el);
-  twin = { el, first, a: cur - 1, b: cur + 1 };
+  if (inks) { inks.style.transform = `translateX(${some[0].a * step}px)`; el.prepend(inks); }
+  card.append(el);
+  card.style.transform = `translateY(${(screen - cur) * leap()}px)`;
+  vp.append(card);
+  cards.set(screen, card);
 }
-// Highlights have changed: the copy no longer looks like the text.
-document.addEventListener('reader:inks', () => { if (!held && performance.now() > rests) clearTwin(); });
-// Puts the text `y` below its place, and the screen that then shows beside it, `side` of the open one, in the copy.
-function lift(y, side, transition) {
+// In a pause: away with the cards that are no longer next to the open page, and the missing ones made, one at a time.
+function deal(ms = 0) {
+  clearTimeout(dealTimer);
+  dealTimer = setTimeout(() => {
+    if (!book || mode !== 'scroll' || held || going) return;
+    for (const [s, el] of cards) if (Math.abs(s - cur) !== 1) { el.remove(); cards.delete(s); }
+    const s = [cur + 1, cur - 1].find((x) => x >= 0 && x < total && !cards.has(x));
+    if (s === undefined) return;
+    need(s);
+    if (cards.has(s)) deal(30);
+  }, ms);
+}
+// Highlights have changed: the cards no longer look like the text.
+document.addEventListener('reader:inks', () => { if (cards.size && !held && !going) { clearCards(); deal(100); } });
+// Puts the text `y` below its place, and the cards along with it.
+function pose(y, transition) {
+  const far = leap();
   flow.style.transition = transition;
   flow.style.transform = at(y);
-  if (!twin) return;
-  twin.el.style.visibility = '';
-  twin.el.style.transition = transition;
-  twin.el.style.transform = `translate(${((cur + side) * n - off - twin.first) * step}px, ${y + side * leap()}px)`;
+  for (const [s, el] of cards) {
+    el.style.transition = transition;
+    el.style.transform = `translateY(${y + (s - cur + going) * far}px)`;
+  }
 }
-const need = (screen) => { clearTimeout(twinTimer); if (!twin || screen < twin.a || screen > twin.b) copy(); };
+// The turn is over: the text goes to the open page, beneath its card, which is taken away once the text is painted.
+function land() {
+  clearTimeout(landTimer);
+  if (!going) return;
+  going = 0;
+  pose(0, 'none');
+  deal(100);
+}
 // Brings the open screen to its place, from where the finger left it or, just turned to (`by` 1 or -1), from a page away.
 function rise(by) {
-  const far = leap(), y = Math.max(-far, Math.min(far, away() + by * far)), side = y > 0 ? -1 : 1;
-  if (!y) { lift(0, side, 'none'); clearTwin(); return; }
-  need(cur + side);
-  lift(y, side, 'none');
-  void flow.offsetWidth;
-  lift(0, side, EASE);
-  rests = performance.now() + SLIDE;
-  twinTimer = setTimeout(clearTwin, SLIDE + 50);
+  if (by) {
+    need(cur);
+    const far = leap(), y = new DOMMatrixReadOnly(getComputedStyle(flow).transform).m42;
+    going = by;
+    pose(Math.max(-far, Math.min(far, y)), 'none');
+    void flow.offsetWidth;
+    pose(-by * far, EASE);
+  } else pose(0, EASE);
+  rests = performance.now() + SLIDE + 150;
+  clearTimeout(landTimer);
+  landTimer = setTimeout(by ? land : deal, SLIDE + 20);
 }
 
 // Follows a finger or trackpad dragging the page, from wherever it is if it was still moving; past the book's first or
 // last page it gives only a little. dx: how far towards the next page, which is to the right, or up.
 export function drag(dx) {
-  if (!held) { lag = away(); held = true; }
+  if (!held) {
+    lag = away();
+    held = true;
+    clearTimeout(dealTimer);
+    land();
+  }
   const edge = (dx > 0 && cur === total - 1 && hi === last()) || (dx < 0 && cur === 0 && lo === 0);
   const by = edge ? dx / 3 : dx;
   if (mode === 'scroll') {
-    const far = leap(), y = Math.max(-far, Math.min(far, lag - by)), side = y > 0 ? -1 : 1;
-    if (y) need(cur + side);
-    lift(y, side, 'none');
+    const far = leap(), y = Math.max(-far, Math.min(far, lag - by));
+    if (y) need(cur + (y > 0 ? -1 : 1));
+    pose(y, 'none');
     return edge;
   }
   flow.style.transition = 'none';
@@ -363,6 +404,7 @@ export function drag(dx) {
 
 export function go(i, anim = true) {
   if (!book) return;
+  land();  // a turn still on its way is over
   const by = i - cur;
   // The first and the last screen of what is in the page may be half empty until more text comes, so neither is shown.
   while (cur + by >= total - 1 && hi < last()) reshape(lo, hi + 1);

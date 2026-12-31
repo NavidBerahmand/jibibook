@@ -51,8 +51,10 @@ body:has(.reader:not([hidden])) { overflow: hidden; }
 .viewport { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 60px); bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
   clip-path: inset(-8px 0); touch-action: none; }  /* clipped a little outside itself: marks over a page's first line reach above it */
 .flow { position: absolute; top: var(--top, 0px); height: var(--col-h, 100%); margin: 0; column-fill: auto; will-change: transform; }
-/* Pages that turn upwards: a copy of the page going out or coming in (pager.js) */
-.twin { pointer-events: none; user-select: none; -webkit-user-select: none; }
+/* Pages that turn upwards: the page before and the one after, each on a sheet of its own (pager.js). The sheet is what the
+   browser paints once and moves; the text on it, wider than the screen, must not become a layer itself. */
+.card { position: absolute; inset: -8px 0; overflow: hidden; background: var(--page); will-change: transform; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.card .flow { top: calc(var(--top, 0px) + 8px); will-change: auto; }
 
 /* Arrows for a mouse, in the margins either side of the text */
 .turn { position: absolute; z-index: 3; top: calc(env(safe-area-inset-top, 0px) + 60px); bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);

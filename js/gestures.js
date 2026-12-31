@@ -33,10 +33,11 @@ vp.addEventListener('pointermove', (e) => {
     if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
     if (e.timeStamp - down.t > 450 || String(getSelection()).trim()) { down = null; return; }  // a long press is selecting text
     down.moved = true;
+    down.slack = dx;  // the page sets off from where it lies, not with a leap to the finger
     vp.setPointerCapture(e.pointerId);
   }
   down.dx = dx;
-  if (mode !== 'fade') drag(dx);
+  if (mode !== 'fade') drag(dx - down.slack);
 });
 function release(e) {
   if (e.pointerId !== down?.id) return;
