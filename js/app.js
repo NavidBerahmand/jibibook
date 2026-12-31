@@ -20,7 +20,7 @@ import { look, update } from './update.js';
 import { $, fa, toast } from './util.js';
 
 // Shown at the foot of the home screen and nowhere else. Bump it with every release.
-const VERSION = '0.70.6';
+const VERSION = '0.71.0';
 $('siteVer').textContent = `نسخهٔ ${fa(VERSION)}`;
 history.scrollRestoration = 'manual';
 
@@ -28,8 +28,9 @@ const cache = {};
 const json = (url) => (cache[url] ??= fetch(url).then((r) => { if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); })
   .catch((e) => { delete cache[url]; throw e; }));
 const everyBook = async () => {
-  const [index, own, catalog, names] = await Promise.all([json('/library/index.json'), ownBooks(), ...['catalog', 'authors'].map((f) => json(`/library/${f}.json`).catch(() => ({})))]);
+  const [index, own, catalog, names, bios] = await Promise.all([json('/library/index.json'), ownBooks(), ...['catalog', 'authors', 'bios'].map((f) => json(`/library/${f}.json`).catch(() => ({})))]);
   setNames(names);
+  library.setBios(bios);
   return [...index.map((b) => ({ ...b, ...catalog[b.id], at: bookAt(b.id, authorsOf(b)[0]) })), ...own];
 };
 // The reader's code is fetched with the first book, not with the library.

@@ -23,8 +23,9 @@ const BY_ID = {
   'sargozasht-e-kanduha': 'داستان بلند', 'khaneha-ye-shahr-e-rey': 'داستان بلند', 'kalate-nan': 'داستان کوتاه',
 };
 
-// A translator counts too.
-export const authorsOf = (b) => String(b.author ?? '').split(/[،,]| و /).map((a) => a.trim().replace(/^ترجمهٔ /, '')).filter(Boolean);
+// The people of a book, each as its author line writes them (`say`: «ترجمهٔ صادق هدایت») and by name. A translator counts too.
+export const peopleOf = (b) => String(b.author ?? '').split(/[،,]| و /).map((a) => a.trim()).filter(Boolean).map((say) => ({ say, name: say.replace(/^ترجمهٔ /, '') }));
+export const authorsOf = (b) => peopleOf(b).map((p) => p.name);
 
 // Books not shown for now, by author or one by one: a visitor does not come across them on any screen, while their links
 // go on working and a reader who has one keeps it (library.js). Take a line out to show the books again.

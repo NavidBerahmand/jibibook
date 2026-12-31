@@ -104,6 +104,7 @@
     <button type="button" class="cbtn" id="sortBtn" aria-label="ترتیب و شیوهٔ نمایش" aria-haspopup="menu" aria-expanded="false" hidden><svg aria-hidden="true"><use href="#i-sort"/></svg></button>
     <button type="button" class="cbtn" id="gear" aria-label="تنظیمات"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
     <button type="button" class="cbtn" id="look"><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <button type="button" class="cbtn" id="auClose" aria-label="بستن" hidden><svg aria-hidden="true"><use href="#i-x"/></svg></button>
   </header>
 
   <section id="v-home" class="view" aria-label="خانه">
@@ -137,6 +138,16 @@
   <section id="v-books" class="view" aria-label="همهٔ کتاب‌ها" hidden>
     <button type="button" class="shelf" id="shelfBtn"><b id="shelfNow"></b><span id="shelfN"></span><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
     <ul class="books" id="books"></ul>
+  </section>
+
+  <section id="v-author" class="view" aria-labelledby="auName" hidden>
+    <header class="au">
+      <h2 id="auName"></h2>
+      <p class="au-meta" id="auMeta"></p>
+      <p class="au-about" id="auAbout"></p>
+    </header>
+    <p class="au-n" id="auN"></p>
+    <ul class="books" id="auBooks"></ul>
   </section>
 
   <section id="v-library" class="view" aria-label="کتابخانهٔ من" hidden>

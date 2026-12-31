@@ -152,6 +152,15 @@
 
 #markedBtn:not([hidden]) + #statsBtn, #statsBtn:not([hidden]) + #ownBtn, #markedBtn:not([hidden]) + #statsBtn[hidden] + #ownBtn { margin-top: -18px; }
 
+/* ---- an author's page, after the poets' pages of سُرایش */
+.lib:has(#v-author:not([hidden])) .l-head h1 span { visibility: hidden; }  /* the name stands large in the page itself */
+.au { max-width: 40rem; margin: 0 auto; padding: 14px var(--pad) 0; text-align: center; }
+.au h2 { font-size: 1.8rem; font-weight: 800; line-height: 1.5; text-wrap: balance; }
+.au-meta { margin-top: 2px; font-size: .92rem; color: var(--muted); text-wrap: balance; }
+.au-about { margin-top: 16px; line-height: 2; text-align: start; color: var(--ink-soft); }
+.au p:empty { display: none; }
+.au-n { margin: 26px var(--pad) 18px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-size: .84rem; color: var(--muted); }
+
 /* ---- search */
 .lib .sfield { margin: 2px var(--pad) 14px; padding-inline-end: 6px; }
 .lib .sfield:focus-within { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 30%, transparent); }
@@ -194,7 +203,7 @@
   :root { --z: 1; }
   /* Never `zoom` on a cover or on anything around one: Safari then measures what lies in it wrongly. Covers grow by
      their widths; only what holds none is zoomed. */
-  .l-head, .tabs, .side, #sortMenu, .home-foot, .sec, .shelf, .tabrow, .nothing, .sfield, .rows, .books.reads, .ft, .line .tx, .now .tx, .more > *, .all > *,
+  .l-head, .tabs, .side, #sortMenu, .home-foot, .sec, .shelf, .tabrow, .nothing, .sfield, .rows, .au, .au-n, .books.reads, .ft, .line .tx, .now .tx, .more > *, .all > *,
   .lib:not([hidden]) ~ .sheet:not(#bookSheet) .sh-card, .lib:not([hidden]) ~ #bookSheet :is(.sh-head, .bk > :not(.cv)) { --pad: 28px; zoom: var(--z); }
   .lib:not([hidden]) ~ .sheet .sh-card:not(.low) { height: min(780px, calc(88dvh / var(--z))); }
   .lib:not([hidden]) ~ #bookSheet .sh-card { width: calc(640px * var(--z)); height: min(780px * var(--z), 88dvh); }
@@ -205,6 +214,7 @@
   .l-head h1, .l-head h1.name { display: flex; align-items: center; gap: 8px; font-size: 1.16rem; }
   .l-head h1 svg { display: block; flex: none; width: 40px; height: 40px; --lg-bg: #231f20; --lg-fg: #fff; }
   :root[data-rt="dark"] .l-head h1 svg { --lg-bg: #fff; --lg-fg: #231f20; }
+  #auClose { position: fixed; top: 24px; left: 28px; }  /* close stands at the left of the page, not in the side column */
   .tabs { inset: 96px 40px auto auto; translate: none; width: 300px; height: auto; padding: 0; grid-template-columns: 1fr; gap: 4px; background: none; }
   .tabs button { justify-content: flex-start; gap: 10px; height: 48px; padding: 0 18px; font-size: 1rem; }
   .tabs svg { width: 21px; height: 21px; }
