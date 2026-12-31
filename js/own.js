@@ -48,6 +48,12 @@ export async function ownText(id) {
   return { ...row.book, pics };
 }
 
+// The number of words in a book, counted as the workshop's publish.py does for the site's own (`words` in index.json).
+export async function ownWords(id) {
+  const { book } = await get('text', id);
+  return book.pages.reduce((n, p) => p.lines.reduce((m, l) => m + (Array.isArray(l) ? l[0] : l).split(' ').filter(Boolean).length, n), 0);
+}
+
 // Answers the book's id, and whether it was here already.
 export async function add(file) {
   const { read, Unreadable } = await import('./epub.js');

@@ -3,438 +3,511 @@
   "id": "don-kishot",
   "title": "دن کیشوت",
   "author": "میگل د سروانتس، ترجمهٔ محمد قاضی",
-  "pages": 1278
+  "pages": 1278,
+  "words": 454629
  },
  {
   "id": "boof-e-kour",
   "title": "بوف کور",
   "author": "صادق هدایت",
-  "pages": 107
+  "pages": 107,
+  "words": 27118
  },
  {
   "id": "zende-be-gur",
   "title": "زنده به گور",
   "author": "صادق هدایت",
-  "pages": 119
+  "pages": 119,
+  "words": 24541
  },
  {
   "id": "parvin",
   "title": "پروین دختر ساسان",
   "author": "صادق هدایت",
-  "pages": 28
+  "pages": 28,
+  "words": 9231
  },
  {
   "id": "se-ghatre-khun",
   "title": "سه قطره خون",
   "author": "صادق هدایت",
-  "pages": 230
+  "pages": 230,
+  "words": 32983
  },
  {
   "id": "sayeh-roshan",
   "title": "سایه روشن",
   "author": "صادق هدایت",
-  "pages": 168
+  "pages": 168,
+  "words": 35744
  },
  {
   "id": "alaviyeh-khanom",
   "title": "علویه خانم",
   "author": "صادق هدایت",
-  "pages": 26
+  "pages": 26,
+  "words": 10675
  },
  {
   "id": "maziar",
   "title": "مازیار",
   "author": "صادق هدایت",
-  "pages": 134
+  "pages": 134,
+  "words": 33270
  },
  {
   "id": "vagh-vagh-sahab",
   "title": "وغ‌وغ ساهاب",
   "author": "صادق هدایت و مسعود فرزاد",
-  "pages": 64
+  "pages": 64,
+  "words": 26195
  },
  {
   "id": "sag-e-velgard",
   "title": "سگ ولگرد",
   "author": "صادق هدایت",
-  "pages": 163
+  "pages": 163,
+  "words": 34244
  },
  {
   "id": "karnameh-ardeshir",
   "title": "زند وهومن یسن و کارنامهٔ اردشیر بابکان",
   "author": "صادق هدایت",
-  "pages": 207
+  "pages": 207,
+  "words": 54138
  },
  {
   "id": "haji-agha",
   "title": "حاجی آقا",
   "author": "صادق هدایت",
-  "pages": 35
+  "pages": 35,
+  "words": 32503
  },
  {
   "id": "afsane-afarinesh",
   "title": "افسانهٔ آفرینش",
   "author": "صادق هدایت",
-  "pages": 29
+  "pages": 29,
+  "words": 4388
  },
  {
   "id": "gorouh-e-mahkumin",
   "title": "گروه محکومین و پیام کافکا",
   "author": "فرانتس کافکا، ترجمهٔ صادق هدایت",
-  "pages": 142
+  "pages": 142,
+  "words": 26273
  },
  {
   "id": "masakh",
   "title": "مسخ",
   "author": "فرانتس کافکا، ترجمهٔ صادق هدایت",
-  "pages": 39
+  "pages": 39,
+  "words": 19924
  },
  {
   "id": "neveshteha-ye-parakande",
   "title": "نوشته‌های پراکنده",
   "author": "صادق هدایت",
-  "pages": 670
+  "pages": 670,
+  "words": 135918
  },
  {
   "id": "toop-e-morvari",
   "title": "توپ مرواری",
   "author": "صادق هدایت",
-  "pages": 65
+  "pages": 65,
+  "words": 32498
  },
  {
   "id": "al-besat",
   "title": "البعثة الاسلامیة الی البلاد الافرنجیة",
   "author": "صادق هدایت",
-  "pages": 113
+  "pages": 113,
+  "words": 25669
  },
  {
   "id": "chand-dastan",
   "title": "چند داستان",
   "author": "صادق هدایت",
-  "pages": 75
+  "pages": 75,
+  "words": 22254
  },
  {
   "id": "gerakus",
   "title": "گراکوس شکارچی و داستان‌های دیگر",
   "author": "ترجمهٔ صادق هدایت",
-  "pages": 151
+  "pages": 151,
+  "words": 34938
  },
  {
   "id": "dandil",
   "title": "دندیل",
   "author": "غلامحسین ساعدی",
-  "pages": 123
+  "pages": 123,
+  "words": 20609
  },
  {
   "id": "gur-o-gahvare",
   "title": "گور و گهواره",
   "author": "غلامحسین ساعدی",
-  "pages": 196
+  "pages": 196,
+  "words": 36389
  },
  {
   "id": "khaneha-ye-shahr-e-rey",
   "title": "خانه‌های شهر ری",
   "author": "غلامحسین ساعدی",
-  "pages": 82
+  "pages": 82,
+  "words": 9780
  },
  {
   "id": "tup",
   "title": "توپ",
   "author": "غلامحسین ساعدی",
-  "pages": 182
+  "pages": 182,
+  "words": 36585
  },
  {
   "id": "kalate-nan",
   "title": "کلاته نان",
   "author": "غلامحسین ساعدی",
-  "pages": 26
+  "pages": 26,
+  "words": 3930
  },
  {
   "id": "fasl-e-gostakhi",
   "title": "فصل گستاخی",
   "author": "غلامحسین ساعدی",
-  "pages": 135
+  "pages": 135,
+  "words": 16222
  },
  {
   "id": "behtarin-baba",
   "title": "بهترین بابای دنیا",
   "author": "غلامحسین ساعدی",
-  "pages": 92
+  "pages": 92,
+  "words": 11064
  },
  {
   "id": "parvarbandan",
   "title": "پرواربندان",
   "author": "غلامحسین ساعدی",
-  "pages": 121
+  "pages": 121,
+  "words": 17681
  },
  {
   "id": "cheshm-dar-barabar",
   "title": "چشم در برابر چشم",
   "author": "غلامحسین ساعدی",
-  "pages": 45
+  "pages": 45,
+  "words": 5497
  },
  {
   "id": "ghalamfarsayi",
   "title": "عاقبت قلم‌فرسایی",
   "author": "غلامحسین ساعدی",
-  "pages": 95
+  "pages": 95,
+  "words": 14163
  },
  {
   "id": "mah-e-asal",
   "title": "ماه عسل",
   "author": "غلامحسین ساعدی",
-  "pages": 113
+  "pages": 113,
+  "words": 16782
  },
  {
   "id": "hengame-arayan",
   "title": "هنگامه‌آرایان و باران",
   "author": "غلامحسین ساعدی",
-  "pages": 88
+  "pages": 88,
+  "words": 12904
  },
  {
   "id": "lalbazi-ha",
   "title": "لال‌بازی‌ها",
   "author": "غلامحسین ساعدی",
-  "pages": 81
+  "pages": 81,
+  "words": 9401
  },
  {
   "id": "karbafak-ha",
   "title": "کاربافک‌ها در سنگر",
   "author": "غلامحسین ساعدی",
-  "pages": 94
+  "pages": 94,
+  "words": 14090
  },
  {
   "id": "vahemeha",
   "title": "واهمه‌های بی‌نام‌ونشان",
   "author": "غلامحسین ساعدی",
-  "pages": 216
+  "pages": 216,
+  "words": 44980
  },
  {
   "id": "hamsayeha",
   "title": "همسایه‌ها",
   "author": "احمد محمود",
-  "pages": 479
+  "pages": 479,
+  "words": 131388
  },
  {
   "id": "modir-e-madrese",
   "title": "مدیر مدرسه",
   "author": "جلال آل‌احمد",
-  "pages": 166
+  "pages": 166,
+  "words": 26187
  },
  {
   "id": "nun-valghalam",
   "title": "نون والقلم",
   "author": "جلال آل‌احمد",
-  "pages": 187
+  "pages": 187,
+  "words": 47951
  },
  {
   "id": "sargozasht-e-kanduha",
   "title": "سرگذشت کندوها",
   "author": "جلال آل‌احمد",
-  "pages": 59
+  "pages": 59,
+  "words": 15693
  },
  {
   "id": "az-ranji-ke-mibarim",
   "title": "از رنجی که می‌بریم",
   "author": "جلال آل‌احمد",
-  "pages": 74
+  "pages": 74,
+  "words": 22117
  },
  {
   "id": "panj-dastan",
   "title": "پنج داستان",
   "author": "جلال آل‌احمد",
-  "pages": 87
+  "pages": 87,
+  "words": 21782
  },
  {
   "id": "bubul",
   "title": "بوبول",
   "author": "ایرج پزشک‌زاد",
-  "pages": 123
+  "pages": 123,
+  "words": 29280
  },
  {
   "id": "mashallah-khan",
   "title": "ماشاءالله خان در بارگاه هارون‌الرشید",
   "author": "ایرج پزشک‌زاد",
-  "pages": 377
+  "pages": 377,
+  "words": 59908
  },
  {
   "id": "dayi-jan-napoleon",
   "title": "دایی‌جان ناپلئون",
   "author": "ایرج پزشک‌زاد",
-  "pages": 455
+  "pages": 455,
+  "words": 146985
  },
  {
   "id": "sangar-o-ghomghome",
   "title": "سنگر و قمقمه‌های خالی",
   "author": "بهرام صادقی",
-  "pages": 424
+  "pages": 424,
+  "words": 106122
  },
  {
   "id": "malakut",
   "title": "ملکوت",
   "author": "بهرام صادقی",
-  "pages": 87
+  "pages": 87,
+  "words": 28477
  },
  {
   "id": "bahar-e-omr",
   "title": "بهار عمر",
   "author": "محمد مسعود",
-  "pages": 174
+  "pages": 174,
+  "words": 35547
  },
  {
   "id": "dar-talash-e-maash",
   "title": "در تلاش معاش",
   "author": "محمد مسعود",
-  "pages": 126
+  "pages": 126,
+  "words": 36205
  },
  {
   "id": "golhayi-dar-jahannam",
   "title": "گل‌هایی که در جهنم می‌روید",
   "author": "محمد مسعود",
-  "pages": 165
+  "pages": 165,
+  "words": 32284
  },
  {
   "id": "rashk-e-porbaha",
   "title": "رشک پربها",
   "author": "مرتضی مشفق کاظمی",
-  "pages": 142
+  "pages": 142,
+  "words": 27191
  },
  {
   "id": "yadgar-e-yek-shab",
   "title": "یادگار یک شب",
   "author": "مرتضی مشفق کاظمی",
-  "pages": 288
+  "pages": 288,
+  "words": 106742
  },
  {
   "id": "tehran-e-makhuf",
   "title": "تهران مخوف",
   "author": "مرتضی مشفق کاظمی",
-  "pages": 370
+  "pages": 370,
+  "words": 138130
  },
  {
   "id": "babakuhi",
   "title": "باباکوهی",
   "author": "محمد حجازی",
-  "pages": 59
+  "pages": 59,
+  "words": 11741
  },
  {
   "id": "homa",
   "title": "هما",
   "author": "محمد حجازی",
-  "pages": 175
+  "pages": 175,
+  "words": 47690
  },
  {
   "id": "ziba",
   "title": "زیبا",
   "author": "محمد حجازی",
-  "pages": 451
+  "pages": 451,
+  "words": 167772
  },
  {
   "id": "monajatname",
   "title": "مناجات‌نامه",
   "author": "خواجه عبدالله انصاری",
-  "pages": 262
+  "pages": 262,
+  "words": 10821
  },
  {
   "id": "fihe-ma-fih",
   "title": "فیه ما فیه",
   "author": "مولانا",
-  "pages": 71
+  "pages": 71,
+  "words": 67226
  },
  {
   "id": "ghabusname",
   "title": "قابوس‌نامه",
   "author": "عنصرالمعالی کیکاووس",
-  "pages": 45
+  "pages": 45,
+  "words": 57909
  },
  {
   "id": "safarname",
   "title": "سفرنامهٔ ناصرخسرو",
   "author": "ناصرخسرو",
-  "pages": 100
+  "pages": 100,
+  "words": 37281
  },
  {
   "id": "marzbanname",
   "title": "مرزبان‌نامه",
   "author": "سعدالدین وراوینی",
-  "pages": 81
+  "pages": 81,
+  "words": 84177
  },
  {
   "id": "tazkerat-ol-owliya",
   "title": "تذکرة الأولیاء",
   "author": "عطار نیشابوری",
-  "pages": 96
+  "pages": 96,
+  "words": 229250
  },
  {
   "id": "tarikh-e-beyhaghi",
   "title": "تاریخ بیهقی",
   "author": "ابوالفضل بیهقی",
-  "pages": 228
+  "pages": 228,
+  "words": 230918
  },
  {
   "id": "kelile-va-demne",
   "title": "کلیله و دمنه",
   "author": "نصرالله منشی",
-  "pages": 250
+  "pages": 250,
+  "words": 85207
  },
  {
   "id": "shalvarha-ye-vasledar",
   "title": "شلوارهای وصله‌دار",
   "author": "رسول پرویزی",
-  "pages": 197
+  "pages": 197,
+  "words": 41432
  },
  {
   "id": "dokhtar-e-sarvan",
   "title": "دختر سروان",
   "author": "الکساندر پوشکین، ترجمهٔ پرویز ناتل خانلری",
-  "pages": 168
+  "pages": 168,
+  "words": 39903
  },
  {
   "id": "nime-rah-e-behesht",
   "title": "نیمه‌راه بهشت",
   "author": "سعید نفیسی",
-  "pages": 292
+  "pages": 292,
+  "words": 107800
  },
  {
   "id": "majera-haye-sherlock-holmes",
   "title": "ماجراهای شرلوک هولمز",
   "author": "آرتور کانن دویل",
-  "pages": 504
+  "pages": 504,
+  "words": 154992
  },
  {
   "id": "shams-o-toghra",
   "title": "شمس و طغرا",
   "author": "محمدباقر خسروی",
-  "pages": 933
+  "pages": 933,
+  "words": 306168
  },
  {
   "id": "jafarkhan",
   "title": "جعفرخان از فرنگ آمده",
   "author": "حسن مقدم",
-  "pages": 43
+  "pages": 43,
+  "words": 6726
  },
  {
   "id": "parichehr",
   "title": "پریچهر",
   "author": "محمد حجازی",
-  "pages": 123
+  "pages": 123,
+  "words": 30256
  },
  {
   "id": "farangis",
   "title": "فرنگیس",
   "author": "سعید نفیسی",
-  "pages": 182
+  "pages": 182,
+  "words": 61072
  },
  {
   "id": "darughe-ye-esfahan",
   "title": "صادق ممقلی، داروغهٔ اصفهان",
   "author": "کاظم مستعان‌السلطان",
-  "pages": 154
+  "pages": 154,
+  "words": 35749
  },
  {
   "id": "haji-baba",
   "title": "سرگذشت حاجی‌بابای اصفهانی",
   "author": "جیمز موریه، ترجمهٔ میرزا حبیب اصفهانی",
-  "pages": 232
+  "pages": 232,
+  "words": 114458
  }
 ]

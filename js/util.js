@@ -4,9 +4,11 @@ export const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[
 export function minutes(m) {
   if (m < 1) return 'کمتر از یک دقیقه';
   if (m < 55) return `حدود ${fa(Math.round(m))} دقیقه`;
-  const h = Math.round(m / 30) / 2, whole = Math.floor(h), n = whole === 1 ? 'یک' : fa(whole);
+  const h = m < 600 ? Math.round(m / 30) / 2 : Math.round(m / 60), whole = Math.floor(h), n = whole === 1 ? 'یک' : fa(whole);
   return h === whole ? `حدود ${n} ساعت` : `حدود ${n} ساعت و نیم`;
 }
+// A count of words, as roughly as it is of use: «۸۰۰ کلمه», «۳۷ هزار کلمه».
+export const wordCount = (n) => (n < 1000 ? `${fa(Math.max(1, Math.round(n / 100)) * 100)} کلمه` : `${fa(Math.round(n / 1000))} هزار کلمه`);
 export const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 export const isApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;  // opened from the home screen
 export const PUNCT = /^[.،:؛!؟)»\]]+$/;
