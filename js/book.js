@@ -1,11 +1,12 @@
 // A book's own sheet, over the library or the book itself: what it is, one button to read it, and what can be done with it.
 
 import { drawCover } from './covers.js';
-import { remove } from './own.js';
+import { ownWords, remove } from './own.js';
 import { drop, isBusy, isKept, keep, onKept } from './offline.js';
 import { isDone, isReading, isMine, pct, setDone, setMine } from './shelf.js';
 import { closeEl, leave, openEl } from './sheets.js';
-import { $, isApp, isApple, share, toast } from './util.js';
+import { toRead } from './stats.js';
+import { $, isApp, isApple, share, toast, wordCount } from './util.js';
 
 // Safari clears what a site keeps after a week without a visit, but not what an app on the home screen does; and the two
 // do not share it, so the book has to be added in the app itself.
@@ -18,6 +19,8 @@ export function openBook(b, from) {
   drawCover($('bCover'), b);
   $('bTitle').textContent = b.title;
   $('bAuthor').textContent = b.author;
+  size(b.words);
+  if (b.own) ownWords(b.id).then((n) => { if (book === b) size(n); }).catch(() => {});
   $('bMeta').textContent = b.own ? OWN : b.shelf ?? '';
   $('bFrom').hidden = b.from !== 'ganjoor';  // the licence of these texts asks for the credit
   for (const id of ['bKeep', 'bEpub', 'bShare']) $(id).hidden = !!b.own;
@@ -31,6 +34,9 @@ export function openBook(b, from) {
   openEl($('bookSheet'), from, $('reader').hidden ? `${b.at}?info` : '');  // over the book itself the address stays the book's
   $('bRead').focus({ preventScroll: true });
 }
+
+// How long the book is, before it is begun: the time it takes, at the reader's own pace once that is known, and its words.
+function size(words) { $('bSize').textContent = words ? `${toRead(words)} خواندن · ${wordCount(words)}` : ''; }
 
 function act(id, on, label, busy = false) {
   $(id).setAttribute('aria-pressed', String(on));
