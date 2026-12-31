@@ -51,10 +51,8 @@ body:has(.reader:not([hidden])) { overflow: hidden; }
 .viewport { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 60px); bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
   clip-path: inset(-8px 0); touch-action: none; }  /* clipped a little outside itself: marks over a page's first line reach above it */
 .flow { position: absolute; top: var(--top, 0px); height: var(--col-h, 100%); margin: 0; column-fill: auto; will-change: transform; }
-.reader[data-turn="scroll"] .viewport { overflow: hidden auto; clip-path: none; touch-action: pan-y; overscroll-behavior: contain; overflow-anchor: none; }
-.reader[data-turn="scroll"] .flow { position: static; height: auto; margin: 0 auto; padding: calc(var(--top, 0px) + 6px) var(--side-in, 22px) calc(var(--top, 0px) + 45%); will-change: auto; }
-/* Less of the page: the text shows in a band across the middle. A mask, so that a finger still works above and below it. */
-.reader[data-turn="scroll"] .viewport.part { --cut: linear-gradient(transparent var(--top), #000 0 calc(100% - var(--top)), transparent 0); mask-image: var(--cut); -webkit-mask-image: var(--cut); }
+/* Pages that turn upwards: a copy of the page going out or coming in (pager.js) */
+.twin { pointer-events: none; user-select: none; -webkit-user-select: none; }
 
 /* Arrows for a mouse, in the margins either side of the text */
 .turn { position: absolute; z-index: 3; top: calc(env(safe-area-inset-top, 0px) + 60px); bottom: calc(env(safe-area-inset-bottom, 0px) + 64px);
@@ -65,7 +63,8 @@ body:has(.reader:not([hidden])) { overflow: hidden; }
 .turn svg { width: 26px; height: 26px; stroke-width: 1.5; }
 @media (hover: hover) and (pointer: fine) { .turn:hover { opacity: .5; } }
 @media (pointer: coarse) { .turn { pointer-events: none; } }
-.reader[data-turn="scroll"] .turn { display: none; }
+.reader[data-turn="scroll"] .t-next svg { transform: rotate(-90deg); }
+.reader[data-turn="scroll"] .t-prev svg { transform: rotate(90deg); }
 
 /* Selected text: a wash of the olive, spelled out. With var()/color-mix() here the selection
    vanished on a phone, so nothing in these rules depends on how a browser resolves them inside ::selection. */

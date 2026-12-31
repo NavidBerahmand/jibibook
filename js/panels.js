@@ -188,7 +188,7 @@ function renderThemes() {
     b.addEventListener('click', () => { settings.set({ fill }); renderThemes(); });
     return b;
   }));
-  $('spread').hidden = s.turn === 'scroll' || !pager.wide();
+  $('spread').hidden = !pager.wide();
   $('spread').replaceChildren(...SPREADS.map(([pages, name]) => {
     const b = Object.assign(document.createElement('button'), { type: 'button', textContent: name });
     b.setAttribute('role', 'radio');
@@ -238,7 +238,7 @@ function choice(btn, items, key) {
     b.addEventListener('click', () => { settings.set({ [key]: id }); menu.hidden = true; renderThemes(); });
     menu.append(b);
   }
-  if (key === 'turn' && s.turn !== 'scroll') menu.append(soundRow());
+  if (key === 'turn') menu.append(soundRow());
   menu.style.setProperty('--x', `${btn.getBoundingClientRect().left - $('themes').getBoundingClientRect().left}px`);
   menu.hidden = false;
 }

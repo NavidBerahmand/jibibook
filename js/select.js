@@ -31,6 +31,7 @@ export function paint() {
     }
   }
   reink();
+  document.dispatchEvent(new Event('reader:inks'));
 }
 onChange(paint);
 
@@ -208,5 +209,4 @@ field.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey |
 
 // A turned page puts the bar away, and the selection with it.
 document.addEventListener('reader:turn', () => { if (cur) done(); });
-$('viewport').addEventListener('scroll', () => { if (cur && !touch.matches) hide(); }, { passive: true });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bar.hidden) done(); });

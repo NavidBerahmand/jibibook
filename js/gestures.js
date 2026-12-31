@@ -8,6 +8,7 @@ import { $ } from './util.js';
 
 const reader = $('reader'), vp = $('viewport');
 const turn = (d) => go(view().cur + d);
+const reach = () => { const { mode, W, tall } = view(); return mode === 'scroll' ? tall : W; };  // the screen's length, the way pages turn
 
 const overlay = () => !!String(getSelection()).trim() || !!document.querySelector('.popmenu:not([hidden]), .panel:not([hidden]), .selbar:not([hidden])');
 const busy = () => overlay() || !!document.querySelector('.pop.open');
@@ -25,8 +26,9 @@ vp.addEventListener('pointerdown', (e) => {
 });
 vp.addEventListener('pointermove', (e) => {
   const { mode } = view();
-  if (!down || e.pointerId !== down.id || down.type === 'mouse' || mode === 'scroll' || wasBusy) return;
-  const dx = e.clientX - down.x, dy = e.clientY - down.y;
+  if (!down || e.pointerId !== down.id || down.type === 'mouse' || wasBusy) return;
+  // dx: the way pages turn, towards the next one: right, or up. dy: across it.
+  const x = e.clientX - down.x, y = e.clientY - down.y, [dx, dy] = mode === 'scroll' ? [-y, x] : [x, y];
   if (!down.moved) {
     if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy)) return;
     if (e.timeStamp - down.t > 450 || String(getSelection()).trim()) { down = null; return; }  // a long press is selecting text
@@ -34,16 +36,16 @@ vp.addEventListener('pointermove', (e) => {
     vp.setPointerCapture(e.pointerId);
   }
   down.dx = dx;
-  if (mode === 'slide') drag(dx);
+  if (mode !== 'fade') drag(dx);
 });
 function release(e) {
   if (e.pointerId !== down?.id) return;
   if (!down?.moved) { down = null; return; }
-  const { dx, t } = down, v = dx / Math.max(1, e.timeStamp - t), { W } = view();
+  const { dx, t } = down, v = dx / Math.max(1, e.timeStamp - t), far = reach() * .18;
   down = null; swallow = true;
   if (e.type === 'pointercancel') place(true, false);  // the phone took the touch for something of its own
-  else if (dx > W * .18 || (dx > 30 && v > .4)) turn(1);
-  else if (dx < -W * .18 || (dx < -30 && v < -.4)) turn(-1);
+  else if (dx > far || (dx > 30 && v > .4)) turn(1);
+  else if (dx < -far || (dx < -30 && v < -.4)) turn(-1);
   else place(true, false);
 }
 vp.addEventListener('pointerup', release);
@@ -56,8 +58,8 @@ vp.addEventListener('click', (e) => {
   if (wasBusy || String(getSelection()).trim()) return;
   const hl = e.target.closest('.hl');
   if (hl) { openHighlight(hl); return; }
-  const { mode, W } = view(), f = (e.clientX - vp.getBoundingClientRect().left) / W;
-  if (mode !== 'scroll' && lastType !== 'mouse') {
+  const { W } = view(), f = (e.clientX - vp.getBoundingClientRect().left) / W;
+  if (lastType !== 'mouse') {
     if (f < .25) { turn(1); return; }
     if (f > .75) { turn(-1); return; }
   }
@@ -71,19 +73,20 @@ $('turnPrev').addEventListener('click', () => turn(-1));
 
 addEventListener('keydown', (e) => {
   if (!view().open || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea') || (e.key === ' ' && e.target.closest('.fn')) || document.querySelector('.sheet:not([hidden])')) return;
-  const next = { ArrowLeft: 1, PageDown: 1, ' ': 1, ArrowRight: -1, PageUp: -1 }[e.key];
-  if (!next || (view().mode === 'scroll' && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  const next = { ArrowLeft: 1, PageDown: 1, ' ': 1, ArrowRight: -1, PageUp: -1, ...(view().mode === 'scroll' && { ArrowDown: 1, ArrowUp: -1 }) }[e.key];
+  if (!next) return;
   e.preventDefault();
   turn(e.shiftKey && e.key === ' ' ? -1 : next);
 });
 
-// A sideways trackpad swipe drags the page under the fingers, as a finger does on a phone, and turns it once it has
-// gone far enough; the momentum that follows is ignored until it dies away or the fingers come down again.
-// A mouse wheel, or an up-and-down swipe, turns one page per run of notches.
+// A trackpad swipe the way pages turn, sideways or up, drags the page under the fingers, as a finger does on a phone,
+// and turns it once it has gone far enough; the momentum that follows is ignored until it dies away or the fingers
+// come down again.
+// A mouse wheel, or a swipe across that way, turns one page per run of notches.
 let wheelDrag = 0, wheelSum = 0, wheelLock = false, wheelLast = 0, wheelTimer = null;
 vp.addEventListener('wheel', (e) => {
-  const { mode, W } = view();
-  if (mode === 'scroll' || e.ctrlKey) return;
+  const { mode } = view();
+  if (e.ctrlKey) return;
   e.preventDefault();
   const side = Math.abs(e.deltaX) > Math.abs(e.deltaY), size = Math.abs(side ? e.deltaX : e.deltaY);
   if (wheelLock && size > Math.max(8, wheelLast * 2)) wheelLock = false;  // momentum only shrinks: a jump is a new swipe
@@ -91,10 +94,10 @@ vp.addEventListener('wheel', (e) => {
   clearTimeout(wheelTimer);
   wheelTimer = setTimeout(wheelEnd, 140);
   if (wheelLock) return;
-  if (side && mode === 'slide' && e.deltaMode === 0) {
-    wheelDrag -= e.deltaX;
+  if (side === (mode === 'slide') && mode !== 'fade' && e.deltaMode === 0) {
+    wheelDrag += side ? -e.deltaX : e.deltaY;
     const edge = drag(wheelDrag);
-    if (!edge && Math.abs(wheelDrag) > Math.min(W * .2, 140)) wheelTurn(Math.sign(wheelDrag));
+    if (!edge && Math.abs(wheelDrag) > Math.min(reach() * .2, side ? 140 : 90)) wheelTurn(Math.sign(wheelDrag));
     return;
   }
   wheelSum += side ? -e.deltaX : e.deltaY;
@@ -106,5 +109,5 @@ function wheelEnd() {
   if (!wheelDrag) return;
   const d = wheelDrag;
   wheelDrag = 0;
-  if (Math.abs(d) > Math.min(view().W * .08, 60)) turn(Math.sign(d)); else place(true, false);
+  if (Math.abs(d) > Math.min(reach() * .08, 60)) turn(Math.sign(d)); else place(true, false);
 }
