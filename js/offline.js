@@ -43,7 +43,7 @@ export async function keep(id) {
 }
 // Its cover stays: the library shows it offline all the same.
 export async function drop(id) {
-  if (has) await (await caches.open(CACHE)).delete(text(id));
+  if (has) { const c = await caches.open(CACHE); await c.delete(text(id)); await c.delete(`/library/${id}/fixes.json`); }
   kept.delete(id);
   tell();
 }

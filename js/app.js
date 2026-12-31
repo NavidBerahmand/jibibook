@@ -6,6 +6,7 @@ import { authorsOf, prepare } from './catalog.js';
 import { openBook as openInfo } from './book.js';
 import * as library from './library.js';
 import { rest } from './awake.js';
+import { applyFixes, fixesOf } from './fixes.js';
 import { openGoal } from './goal.js';
 import { openMarked } from './marked.js';
 import { begin, end, openStats } from './stats.js';
@@ -20,7 +21,7 @@ import { look, update } from './update.js';
 import { $, fa, toast } from './util.js';
 
 // Shown at the foot of the home screen and nowhere else. Bump it with every release.
-const VERSION = '0.71.0';
+const VERSION = '0.72.0';
 $('siteVer').textContent = `نسخهٔ ${fa(VERSION)}`;
 history.scrollRestoration = 'manual';
 
@@ -84,10 +85,11 @@ async function showBook(id, at) {
 }
 
 async function openBook(id, mine, at) {
-  const [book, { pager, panels, select, notes, sections, jump }, list] = await Promise.all([isOwn(id) ? ownText(id) : json(`/library/${id}/text.json`), reader(), everyBook().catch(() => [])]);
+  const [book, { pager, panels, select, notes, sections, jump }, list, fixes] = await Promise.all([isOwn(id) ? ownText(id) : json(`/library/${id}/text.json`), reader(), everyBook().catch(() => []), isOwn(id) ? [] : fixesOf(id)]);
   await frame();  // let the loading screen paint before the long synchronous layout
   if (mine !== turn) return;
   book.id = id;
+  applyFixes(book, fixes);
   document.title = book.title;
   address = list.find((b) => b.id === id)?.at ?? (isOwn(id) ? `/my/${id}` : bookAt(id));
   history.replaceState(history.state, '', address);

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c4c9c2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#312f2d" media="(prefers-color-scheme: dark)">
+<title>گزارش‌های غلط · کتاب جیبی</title>
+<style>
+  @font-face { font-family: "Kahroba"; src: url(https://jibibook.com/fonts/kahroba-vf.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+  :root { --bg: #c4c9c2; --surface: #d4d9d2; --surface-2: #b4bab2; --ink: #242622; --muted: #4c514a; --line: #abb1a9; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #312f2d; --surface: #3f3c39; --surface-2: #262422; --ink: #c4c9c2; --muted: #a3a9a1; --line: #4c4844; color-scheme: dark; } }
+  * { box-sizing: border-box; font-variation-settings: "CNTR" 50; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink); font: 380 1.06rem/1.8 "Kahroba", system-ui, sans-serif; }
+  main { max-width: 44rem; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 20px) 16px 90px; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: 1.4rem; font-weight: 700; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { border: 0; background: none; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  #out { color: var(--muted); font-size: .9rem; padding: 8px; }
+  .tabs { display: flex; padding: 3px; border-radius: 12px; background: var(--surface-2); margin-bottom: 18px; }
+  .tabs button { flex: 1; padding: 8px 4px; border-radius: 9px; font-size: .92rem; }
+  .tabs [aria-selected="true"] { background: var(--surface); font-weight: 600; }
+  .empty { padding: 70px 0; text-align: center; color: var(--muted); }
+  .card { padding: 16px; margin-bottom: 14px; border-radius: 18px; background: var(--surface); }
+  .card h2 { font-size: 1.06rem; font-weight: 700; }
+  .meta { font-size: .84rem; color: var(--muted); }
+  .meta a { color: inherit; }
+  .context { margin: 10px 0; line-height: 2.05; }
+  .context mark { background: color-mix(in srgb, #efcb45 48%, transparent); color: inherit; border-radius: 4px; padding: 2px; }
+  .say { padding: 10px 14px; border-radius: 12px; background: var(--bg); white-space: pre-line; overflow-wrap: anywhere; }
+  .cap { display: block; margin: 12px 0 4px; font-size: .84rem; color: var(--muted); }
+  textarea, input { display: block; width: 100%; padding: 12px 14px; border: 0; border-radius: 12px; background: var(--bg); line-height: 2; }
+  textarea { resize: vertical; field-sizing: content; min-height: 5.4em; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .acts button, .in button { min-height: 46px; padding: 0 20px; border-radius: 14px; background: var(--bg); }
+  .acts .main, .in button { flex: 1; background: var(--ink); color: var(--bg); font-weight: 600; }
+  button:disabled { opacity: .45; }
+  .in { display: grid; gap: 12px; max-width: 22rem; margin: 18vh auto 0; }
+  .in button { width: 100%; }
+  #toast { position: fixed; z-index: 9; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); left: 16px; right: 16px; width: fit-content; margin: auto; padding: 10px 18px; border-radius: 14px; background: var(--ink); color: var(--bg); opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<main>
+  <form class="in" id="in" hidden>
+    <h1>گزارش‌های غلط</h1>
+    <input type="text" name="username" autocomplete="username" value="jibibook" hidden>
+    <input type="password" id="password" autocomplete="current-password" placeholder="رمز" aria-label="رمز" dir="ltr" required>
+    <button>ورود</button>
+  </form>
+  <div id="panel" hidden>
+    <header><h1>گزارش‌های غلط</h1><button type="button" id="out">خروج</button></header>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-state="open">تازه</button>
+      <button type="button" role="tab" data-state="fixed">اصلاح‌شده</button>
+      <button type="button" role="tab" data-state="rejected">ردشده</button>
+    </div>
+    <div id="list"></div>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+<script type="module" src="/panel.js"></script>
+</body>
+</html>

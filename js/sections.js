@@ -15,12 +15,13 @@ const STEP = 1800;
 // Paragraphs follow the print: a line indented at the start opens one, a line stopping short ends it, a centred
 // line stands alone. Each chapter (edits.py marks them) starts a new page, its heading a third of the way down.
 export function plan(book) {
+  // A no-break space holds two words together as one, and a word may be empty: js/fixes.js.
   // slim.py writes a line as its text, or [text, flags, { ch, mk, n }]. A book the reader brought (epub.js) has more: a
   // chapter that takes no new page (sub), a new page without one (br), bold and italic words (st), a picture (pic), a
   // line in Latin letters (ltr), and verse, flagged v.
   const read = (l) => {
     const [text, f = '', more = {}] = Array.isArray(l) ? l : [l];
-    return { f, ch: more.ch, mk: more.mk, sub: more.sub, br: more.br, ltr: more.ltr, words: text.split(' ').map((t, i) => ({ t, n: more.n?.[i], st: more.st?.[i], pic: more.pic })) };
+    return { f, ch: more.ch, mk: more.mk, sub: more.sub, br: more.br, ltr: more.ltr, words: text.split(' ').map((t, i) => ({ t: t.replaceAll('\u00a0', ' '), n: more.n?.[i], st: more.st?.[i], pic: more.pic })) };
   };
   const entries = [], chapters = [], lines = [], sections = [];
   let para = false, opening = false, count = 0, afterHead = false;
@@ -83,7 +84,7 @@ export function render(book, s, marks) {
       const el = Object.assign(document.createElement('span'), { className: w.st ? `w ${w.st}` : 'w', textContent: w.t });
       if (w.pic) el.append(picture(book, w.pic));
       book.entries[k + i].el = el;
-      if (para.lastChild && !PUNCT.test(w.t)) para.append(SPACE.cloneNode(true));
+      if (para.lastChild && w.t && !PUNCT.test(w.t)) para.append(SPACE.cloneNode(true));
       para.append(el, ...marks(page, w));
     });
   }
