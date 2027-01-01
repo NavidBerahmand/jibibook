@@ -123,15 +123,22 @@ function card(b) {
   a.querySelector('.pg').style.setProperty('--f', frac(b.id));
   const x = el('button', { type: 'button', className: 'ib off' }, icon('i-x'));
   x.setAttribute('aria-label', `برداشتن «${b.title}» از صفحهٔ خانه`);
-  x.addEventListener('click', () => {
-    const all = [...document.querySelectorAll('.nows .off')], at = all.indexOf(x);
+  x.addEventListener('click', () => askOff(b, x));
+  return el('li', {}, a, x);
+}
+// A finger may land on the x by chance, so it asks first.
+function askOff(b, x) {
+  $('offText').textContent = `«${b.title}» با جایی که در آن هستید در کتابخانه‌تان می‌ماند. هر وقت دوباره بازش کنید، به اینجا برمی‌گردد.`;
+  $('offYes').onclick = () => {
+    const at = [...document.querySelectorAll('.nows .off')].indexOf(x);
+    closeEl($('offSheet'));
     putAway(b.id);
     redraw();
     const left = document.querySelectorAll('.nows .off');
-    left[Math.min(at, left.length - 1)]?.focus({ preventScroll: true });
-    toast('از اینجا برداشته شد. در کتابخانه‌تان هست');
-  });
-  return el('li', {}, a, x);
+    left[Math.min(Math.max(at, 0), left.length - 1)]?.focus({ preventScroll: true });
+  };
+  openEl($('offSheet'), x);
+  $('offYes').focus({ preventScroll: true });
 }
 function home() {
   const reading = books.filter((b) => isReading(b.id)).sort(recent);
