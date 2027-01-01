@@ -19,9 +19,10 @@ import { closeAll } from './sheets.js';
 import { onMoved, start } from './sync.js';
 import { look, update } from './update.js';
 import { $, fa, toast } from './util.js';
+import { countVisits } from './visits.js';
 
 // Shown at the foot of the home screen and nowhere else. Bump it with every release.
-const VERSION = '0.92.0';
+const VERSION = '0.93.0';
 $('siteVer').textContent = `نسخهٔ ${fa(VERSION)}`;
 history.scrollRestoration = 'manual';
 
@@ -169,6 +170,7 @@ $('cTitle').addEventListener('click', async () => {
 $('close').addEventListener('click', () => { if (inside) history.back(); else go('/', true); });
 settle();
 route();
+countVisits();
 install(VERSION);
 update(VERSION);
 setTimeout(() => json('/library/index.json').then((l) => keepCovers(l.map((b) => b.id))).catch(() => {}), 5000);
