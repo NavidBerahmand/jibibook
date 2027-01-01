@@ -22,7 +22,7 @@ import { $, fa, toast } from './util.js';
 import { countVisits } from './visits.js';
 
 // Shown at the foot of the home screen and nowhere else. Bump it with every release.
-const VERSION = '0.95.0';
+const VERSION = '0.96.0';
 $('siteVer').textContent = `نسخهٔ ${fa(VERSION)}`;
 history.scrollRestoration = 'manual';
 
