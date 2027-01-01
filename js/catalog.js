@@ -33,10 +33,11 @@ export const authorsOf = (b) => peopleOf(b).map((p) => p.name);
 // go on working and a reader who has one keeps it (library.js). Take a line out to show the books again.
 // The files of all of these are off the site too since 0.58.1; the workshop's pipeline/away.py brings them back.
 const HIDDEN = ['بهرام بیضایی', 'هوشنگ گلشیری'];
-const HIDDEN_IDS = ['dastan-e-yek-shahr'];
-// Authors whose books stay out of the home screen's rows, but stand everywhere else: all books, the index, search.
+const HIDDEN_IDS = [];
+// Books that stay out of the home screen's rows, by author or one by one, but stand everywhere else: all books, the index, search.
 const OFF_HOME = ['ایرج پزشک‌زاد'];
-export const onHome = (b) => !b.authors.some((a) => OFF_HOME.includes(a));
+const OFF_HOME_IDS = ['dastan-e-yek-shahr'];
+export const onHome = (b) => !OFF_HOME_IDS.includes(b.id) && !b.authors.some((a) => OFF_HOME.includes(a));
 
 export const prepare = (books) => books.map((b) => ({
   ...b,
