@@ -13,7 +13,7 @@ import { isBusy, isKept, keep, onKept, scan } from './offline.js';
 import { setIds } from './settings.js';
 import { go as goTo, nameOf, slugOf, where } from './paths.js';
 import { closeAll, closeEl, closed, leave, openEl } from './sheets.js';
-import { frac, isDone, isMine, isReading, mineAt, pct, readAt, setMine, stop } from './shelf.js';
+import { frac, isAway, isDone, isMine, isReading, mineAt, pct, putAway, readAt, setMine, stop } from './shelf.js';
 import * as stats from './stats.js';
 import { get, onChange, set } from './store.js';
 import { $, fa, toast } from './util.js';
@@ -121,14 +121,25 @@ function card(b) {
     el('span', { textContent: b.author }), ...(say ? [el('q', { textContent: say })] : []), el('i', { className: 'pg' }),
     el('small', { textContent: [ch !== b.title && ch, pct(b.id), left && `${stats.toRead(left)} مانده`].filter(Boolean).join(' · ') })));
   a.querySelector('.pg').style.setProperty('--f', frac(b.id));
-  return a;
+  const x = el('button', { type: 'button', className: 'ib off' }, icon('i-x'));
+  x.setAttribute('aria-label', `برداشتن «${b.title}» از صفحهٔ خانه`);
+  x.addEventListener('click', () => {
+    const all = [...document.querySelectorAll('.nows .off')], at = all.indexOf(x);
+    putAway(b.id);
+    redraw();
+    const left = document.querySelectorAll('.nows .off');
+    left[Math.min(at, left.length - 1)]?.focus({ preventScroll: true });
+    toast('از اینجا برداشته شد. در کتابخانه‌تان هست');
+  });
+  return el('li', {}, a, x);
 }
 function home() {
   const reading = books.filter((b) => isReading(b.id)).sort(recent);
   const mine = books.filter((b) => isMine(b.id) && !isReading(b.id)).sort((a, b) => mineAt(b.id) - mineAt(a.id));
   const out = [], shown = site.filter(onHome), newest = order(shown, 'new');
-  if (reading.length) {
-    const cards = reading.slice(0, NOW).map((b) => el('li', {}, card(b)));
+  const fresh = reading.filter((b) => !isAway(b.id)), was = $('homeBody').querySelector('.nows')?.scrollLeft ?? 0;
+  if (fresh.length) {
+    const cards = fresh.slice(0, NOW).map(card);
     if (reading.length > 1) {
       const more = el('button', { type: 'button', className: 'more' }, el('b', { textContent: 'بیشتر' }), el('small', { textContent: `${fa(reading.length)} کتاب در حال خواندن` }), icon('i-chev'));
       more.addEventListener('click', () => show('library', 'reading'));
@@ -149,6 +160,7 @@ function home() {
   $('side').querySelector('.goal')?.remove();
   if (BIG.matches) $('side').prepend(day); else out.push(day);
   $('homeBody').replaceChildren(...out);
+  if (was) $('homeBody').querySelector('.nows')?.scrollTo(was, 0);  // where the reader had moved the cards to
 }
 function strip(title, list, go, works = 0) {
   const head = el('button', { type: 'button', className: 'sec' }, el('h2', { textContent: title }), icon('i-chev'));

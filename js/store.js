@@ -44,6 +44,7 @@ const CHECK = {
   goal: (o) => (plain(o) && num(o.min) && o.min >= 5 && o.min <= 240 ? { min: Math.round(o.min) } : {}),
   paper: (o) => each(o, (x) => Array.isArray(x) && x.every((p) => plain(p) && num(p.at) && num(p.min) && p.min > 0 && p.min <= 600)),
   want: (o) => each(o, num),
+  away: (o) => each(o, num),
   done: (o) => each(o, (x) => typeof x === 'boolean'),
 };
 export function restore(file) {
@@ -64,7 +65,7 @@ const tell = () => listeners.forEach((f) => f());
 
 // ---- one entry at a time, for sync. An entry is named by its list, its book and, where a book has many, its own id.
 const LISTS = {
-  progress: null, want: null, done: null, goal: null,
+  progress: null, want: null, away: null, done: null, goal: null,
   marks: (m) => m.at, paper: (p) => p.at, highlights: (h) => h.id,
 };
 const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
