@@ -9,6 +9,9 @@ export const frac = (id) => entry(id)?.frac ?? 0;
 export const readAt = (id) => entry(id)?.at ?? 0;
 export const isDone = (id) => get('done', {})[id] ?? frac(id) >= 1;
 export const isReading = (id) => frac(id) > 0 && !isDone(id);
+// A book being read whose card the reader took off the home screen. Reading on in it writes a later time, and the card is back.
+export const isAway = (id) => (get('away', {})[id] ?? 0) >= readAt(id);
+export const putAway = (id) => set('away', { ...get('away', {}), [id]: Math.max(Date.now(), readAt(id)) });
 export const isMine = (id) => id in get('want', {});
 // The words the reader stopped at, the chapter and how many words are left; missing until a book is opened again after 0.11.
 export const stop = (id) => ({ say: '', ch: '', left: 0, ...entry(id) });

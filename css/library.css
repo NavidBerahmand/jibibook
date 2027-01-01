@@ -56,7 +56,7 @@
 /* The books being read, a card each, moved aside with a finger; the edge of the next one shows there is more */
 .nows { display: flex; gap: 12px; margin: 0; padding: 4px var(--pad) 8px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--pad); scrollbar-width: none; }
 .nows::-webkit-scrollbar { display: none; }
-.nows li { flex: none; display: flex; width: calc(100% - 28px); scroll-snap-align: start; }
+.nows li { position: relative; flex: none; display: flex; width: calc(100% - 28px); scroll-snap-align: start; }
 .nows.one li { width: 100%; }
 .nows li:has(.more) { width: 150px; }
 .more { display: grid; align-content: center; justify-items: center; gap: 4px; width: 100%; padding: 14px; border-radius: 20px; background: var(--surface-2); line-height: 1.7; }
@@ -64,6 +64,9 @@
 .more small { font-size: .8rem; color: var(--ink-soft); }
 .more svg { width: 20px; height: 20px; margin-top: 6px; stroke-width: 2.2; }
 .now { display: flex; align-items: center; gap: 18px; width: 100%; padding: 16px; border-radius: 20px; background: var(--surface); }
+/* Takes the card off the home screen: faint, in the empty corner, with a finger's worth of room */
+.nows .off { position: absolute; top: 0; left: 0; width: 44px; height: 44px; opacity: .6; }
+.nows .off svg { width: 17px; height: 17px; }
 .now .cv { flex: none; width: 104px; }
 .now .tx { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .now b { font-size: 1.24rem; font-weight: 700; line-height: 1.6; }
